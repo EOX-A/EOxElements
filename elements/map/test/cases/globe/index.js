@@ -2,7 +2,15 @@ export {
   testTranslateColorExpression,
   testGeoTIFFMaskRendering,
 } from "./translate-color-expression.js";
-export { testGlobeSelect, testGlobeSelectStyle } from "./globe-select.js";
+export {
+  testGlobeSelect,
+  testGlobeSelectStyle,
+  testGlobeHighlightById,
+  testGlobeClickSelection,
+  testGlobeHoverSelection,
+  testGlobeSelectEvent,
+  testGlobeSelectRemove,
+} from "./globe-select.js";
 export {
   testGeoTIFFSourceOptions,
   testGeoTIFFRenderOptions,

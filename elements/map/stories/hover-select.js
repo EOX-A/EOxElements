@@ -5,6 +5,7 @@
  */
 const HoverSelectStory = {
   args: {
+    controls: { GlobeSwitcher: {} },
     layers: [
       {
         type: "Vector",
