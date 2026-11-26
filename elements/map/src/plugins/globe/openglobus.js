@@ -51,8 +51,10 @@ import { createStarsSkyBox } from "./stars.js";
 import {
   attachGlobeSelect,
   mountGlobeTooltip,
+  mountGlobeSelection,
   unmountGlobeTooltip,
   reapplyGlobeHighlight,
+  highlightGlobeEntitiesById,
 } from "./select.js";
 
 /** @typedef {import("./types").ExtendedOLLayer} ExtendedOLLayer */
@@ -882,6 +884,7 @@ export const createGlobusLayer = (olLayer, mapPool, EOxMap) => {
           syncGlobeLayerOrder(EOxMap, targetGlobe);
           attachGlobeSelect(EOxMap, olLayer, vectorLayer);
           vectorLayer.addEntities(entities);
+          highlightGlobeEntitiesById(EOxMap, olLayer);
           return vectorLayer;
         } else {
           return undefined;
@@ -1005,6 +1008,7 @@ export const enableGlobe = (map) => {
       target: globeDiv,
     });
     mountGlobeTooltip(map, globeDiv);
+    mountGlobeSelection(map, globeDiv);
 
     /** @type {HTMLElement} */
     (map.shadowRoot.querySelector("#map")).style.display = "none";
@@ -1334,9 +1338,10 @@ function debounce(func, wait) {
  * @param {ExtendedOLLayer} olLayer
  * @param {import("@openglobus/og").Globe} globe
  * @param {Array<any>} mapPool
+ * @param {import("../../main").EOxMap} EOxMap - The map of the layer, for its select interactions.
  * @returns {() => void} Disposes layer listeners and cancels queued refreshes.
  */
-export const setupLayerListeners = (olLayer, globe, mapPool) => {
+export const setupLayerListeners = (olLayer, globe, mapPool, EOxMap) => {
   let disposed = false;
   /** @type {Map<CanvasTiles, ReturnType<typeof setTimeout>>} */
   const animationTimers = new Map();
@@ -1525,6 +1530,7 @@ export const setupLayerListeners = (olLayer, globe, mapPool) => {
           createGlobeEntities(feature, styleFunction),
         ),
       );
+      highlightGlobeEntitiesById(EOxMap, olLayer);
     }
   });
 

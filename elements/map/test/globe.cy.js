@@ -7,6 +7,11 @@ import {
   testGeoTIFFMaskRendering,
   testGlobeSelect,
   testGlobeSelectStyle,
+  testGlobeHighlightById,
+  testGlobeClickSelection,
+  testGlobeHoverSelection,
+  testGlobeSelectEvent,
+  testGlobeSelectRemove,
   testGeoTIFFSourceOptions,
   testGeoTIFFRenderOptions,
   testGlobeLayerOrder,
@@ -181,4 +186,19 @@ describe("globe", () => {
   it("draws stars around the globe when enabled", () => testGlobeStars());
 
   it("draws and removes the atmosphere glow", () => testGlobeAtmosphere());
+
+  it("highlights globe vectors selected by id, as from a list", () =>
+    testGlobeHighlightById());
+
+  it("selects, replaces and clears features by clicking the globe", () =>
+    testGlobeClickSelection());
+
+  it("highlights the hovered feature on the globe and clears it on leave", () =>
+    testGlobeHoverSelection());
+
+  it("fires the same select events on the globe as in 2D", () =>
+    testGlobeSelectEvent());
+
+  it("removes the globe highlight with its select interaction", () =>
+    testGlobeSelectRemove());
 });

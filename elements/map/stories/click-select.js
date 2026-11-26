@@ -5,6 +5,7 @@
  */
 const ClickSelectStory = {
   args: {
+    controls: { GlobeSwitcher: {} },
     layers: [
       {
         type: "Vector",

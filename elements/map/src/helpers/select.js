@@ -14,6 +14,11 @@ import { register } from "ol/proj/proj4.js";
 import { get as getProjection, transform } from "ol/proj.js";
 import proj4 from "proj4";
 import { unByKey } from "ol/Observable.js";
+import {
+  highlightGlobeEntitiesById,
+  placeGlobeTooltip,
+  hideGlobeTooltip,
+} from "../plugins/globe/select.js";
 
 /**
  * @typedef {import('../main').EOxMap} EOxMap
@@ -88,6 +93,7 @@ export class EOxSelectInteraction {
       if (this.selectedFids?.length) {
         this.selectedFids = [];
         this.selectStyleLayer?.changed();
+        highlightGlobeEntitiesById(this.eoxMap, this.selectLayer);
       }
     };
     const updatePointerLeaveTarget = () => {
@@ -107,7 +113,7 @@ export class EOxSelectInteraction {
     updatePointerLeaveTarget();
 
     const pickedCoordinate = (
-      /** @type {import("ol/MapBrowserEvent").default} */ event,
+      /** @type {{ coordinate: import("ol/coordinate").Coordinate }} */ event,
     ) => {
       // If a projection is specified, use it to transform the coordinates
       // Otherwise, default to EPSG:4326
@@ -217,13 +223,12 @@ export class EOxSelectInteraction {
       );
 
       /**
-       * Listener to handle selection events
-       * @param {import("ol/MapBrowserEvent").default} event
-       * **/
-      this.listener = (event) => {
-        if (!this.active || event.dragging) {
-          return;
-        }
+       * Selects a feature, or clears the selection without one, as a pointer event on the map does.
+       * @param {import("ol/Feature").FeatureLike | undefined} feature
+       * @param {import("../types").SelectPointer} pointer
+       */
+      this.selectFeature = (feature, pointer) => {
+        if (!this.active) return;
         const currentZoom = this.eoxMap.map.getView().getZoom();
         if (
           currentZoom < this.selectLayer.getMinZoom() ||
@@ -232,51 +237,73 @@ export class EOxSelectInteraction {
           return;
         }
 
-        // Fetch features at the clicked pixel
-        const feature = this.eoxMap.map.forEachFeatureAtPixel(
-          event.pixel,
-          (feature) => feature,
-          { layerFilter: (candidate) => candidate === this.selectLayer },
-        );
-
+        const hadSelection = this.selectedFids.length > 0;
         const newSelectFids = feature ? [this.getId(feature)] : [];
         const idChanged = this.selectedFids[0] !== newSelectFids[0];
         this.selectedFids = newSelectFids;
         if (idChanged) {
           this.selectStyleLayer.changed();
+          highlightGlobeEntitiesById(this.eoxMap, this.selectLayer);
           if (feature && this.panIn) this.panIntoFeature(feature);
         }
 
-        // Fetch features at the clicked pixel
-        if (overlay) {
-          const xPosition =
-            event.pixel[0] > this.eoxMap.offsetWidth / 2 ? "right" : "left";
-          const yPosition =
-            event.pixel[1] > this.eoxMap.offsetHeight / 2 ? "bottom" : "top";
-          overlay.setPositioning(`${yPosition}-${xPosition}`);
-          overlay.setPosition(feature ? event.coordinate : null);
-          if (feature && this.tooltipElement) {
-            // @ts-expect-error TODO
-            this.tooltipElement.feature = feature;
-            if (options?.coordinates) {
-              // add the picked coordinates to the html
+        if (feature && this.tooltipElement) {
+          // @ts-expect-error TODO
+          this.tooltipElement.feature = feature;
+          if (options?.coordinates && pointer.coordinate) {
+            // add the picked coordinates to the html
+            Object.assign(
               // @ts-expect-error TODO
-              Object.assign(feature?.values_, pickedCoordinate(event));
-            }
+              feature?.values_,
+              pickedCoordinate({ coordinate: pointer.coordinate }),
+            );
           }
+        }
+        if (this.eoxMap.globe) {
+          if (feature)
+            placeGlobeTooltip(this.eoxMap, this, feature, pointer.pixel);
+          // Only its own tooltip, not one another layer showed for the same event.
+          else if (hadSelection && this.tooltip) hideGlobeTooltip(this.eoxMap);
+        } else if (overlay) {
+          const xPosition =
+            pointer.pixel[0] > this.eoxMap.offsetWidth / 2 ? "right" : "left";
+          const yPosition =
+            pointer.pixel[1] > this.eoxMap.offsetHeight / 2 ? "bottom" : "top";
+          overlay.setPositioning(`${yPosition}-${xPosition}`);
+          overlay.setPosition(feature ? pointer.coordinate : null);
         }
         const isHover = options.condition === "pointermove";
         const isInternalSelect = options.id === "SelectLayerClickInteraction";
         dispatchElementEvent(this.eoxMap, "select", {
           detail: {
             id: options.id,
-            originalEvent: event,
+            originalEvent: pointer.originalEvent,
             feature: feature,
           },
           bubbles: false,
           composed: false,
           activity: !isHover && !isInternalSelect,
           action: "select",
+          originalEvent: pointer.originalEvent,
+        });
+      };
+
+      /**
+       * Listener to handle selection events
+       * @param {import("ol/MapBrowserEvent").default} event
+       * **/
+      this.listener = (event) => {
+        if (!this.active || event.dragging) {
+          return;
+        }
+        const feature = this.eoxMap.map.forEachFeatureAtPixel(
+          event.pixel,
+          (feature) => feature,
+          { layerFilter: (candidate) => candidate === this.selectLayer },
+        );
+        this.selectFeature(feature, {
+          pixel: event.pixel,
+          coordinate: event.coordinate,
           originalEvent: event,
         });
       };
@@ -488,6 +515,7 @@ export class EOxSelectInteraction {
    */
   setActive(active) {
     this.active = active;
+    highlightGlobeEntitiesById(this.eoxMap, this.selectLayer);
   }
 
   /**
@@ -540,6 +568,7 @@ export class EOxSelectInteraction {
       }
     }
     this.selectStyleLayer.changed();
+    highlightGlobeEntitiesById(this.eoxMap, this.selectLayer);
   }
 
   /**
@@ -562,6 +591,7 @@ export class EOxSelectInteraction {
       delete this.eoxMap.selectInteractions[this.options.id];
       this.selectLayer.un("change:source", this.changeSourceListener);
       this.eoxMap.map.un("pointermove", this.pointerMoveListener);
+      highlightGlobeEntitiesById(this.eoxMap, this.selectLayer);
     }
   }
 
