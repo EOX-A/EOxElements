@@ -1,27 +1,36 @@
-# Draw tools
+# eox-drawtools
 
-## Usage
+Draw and edit geographic features directly on a map.
 
-```
-npm install @eox/drawtools
-```
+- [API documentation](https://eox-a.github.io/EOxElements/?path=/docs/elements-eox-drawtools--docs)
+- [Interactive example](https://eox-a.github.io/EOxElements/?path=/story/elements-eox-drawtools--primary)
 
-```
-// for setups with bundlers e.g. Vite
-import "@eox/drawtools"
+This element is a framework-agnostic web component. See Storybook for [React, Angular, Svelte, and Vue examples](https://eox-a.github.io/EOxElements/?path=/docs/usage--docs#using-web-components-with-frameworks) and the [Jupyter notebook wrapper](https://eox-a.github.io/EOxElements/?path=/docs/about--docs#jupyter-wrapper).
 
-// or, for e.g. single HTML files without bundler
-import "@eox/drawtools/dist/eox-drawtools.js"
+## Quickstart
 
-<eox-drawtools></eox-drawtools>
+```sh
+npm install @eox/map @eox/drawtools
 ```
 
-Please refer to the [drawtools docs](https://eox-a.github.io/EOxElements/?path=/docs/elements-eox-drawtools--docs) for more details.
+Add this to an HTML page in your Vite app. Select **Draw**, then click the map to place a point.
 
-## Development
+```html
+<eox-drawtools for="#map" type="Point"></eox-drawtools>
+<eox-map id="map" style="display: block; height: 320px"></eox-map>
 
-For a development setup, please check the [root-level readme](../../README.md).
+<script type="module">
+  import "@eox/map";
+  import "@eox/drawtools";
 
-## Changelog
+  document.querySelector("#map").layers = [
+    { type: "Tile", source: { type: "OSM" } },
+  ];
+</script>
+```
 
-Created automatically [here](./CHANGELOG.md)
+## Project links
+
+- [Changelog](https://github.com/EOX-A/EOxElements/blob/main/elements/drawtools/CHANGELOG.md)
+- [Repository](https://github.com/EOX-A/EOxElements)
+- [Contributing](https://github.com/EOX-A/EOxElements/blob/main/CONTRIBUTING.md)

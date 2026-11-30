@@ -1,81 +1,61 @@
-# Geo Search
+# eox-geosearch
 
-An autocompleted search input for geographic locations.
+Search for geographic places and zoom a map to the selected result.
 
-The element comes with a configurable button mode which can be enabled with the boolean attributes `button` and, additionally, `small`, to use the button in a map toolbar.
+- [API documentation](https://eox-a.github.io/EOxElements/?path=/docs/elements-eox-geosearch--docs)
+- [Interactive example](https://eox-a.github.io/EOxElements/?path=/story/elements-eox-geosearch--primary)
 
-Real-time OpenCage API access is enabled by setting the `endpoint` attribute. Optionally, a `limit` attribute may be set to restrict the number of fetched locations.
+This element is a framework-agnostic web component. See Storybook for [React, Angular, Svelte, and Vue examples](https://eox-a.github.io/EOxElements/?path=/docs/usage--docs#using-web-components-with-frameworks) and the [Jupyter notebook wrapper](https://eox-a.github.io/EOxElements/?path=/docs/about--docs#jupyter-wrapper).
 
-## Usage
+## Quickstart
 
-```
-npm install @eox/geosearch
-```
-
-```
-// for setups with bundlers e.g. Vite
-import "@eox/geosearch"
-
-// or, for e.g. single HTML files without bundler
-import "@eox/geosearch/dist/eox-geosearch.js"
-
-<eox-geosearch></eox-geosearch>
+```sh
+npm install @eox/map @eox/geosearch
 ```
 
-## Configuration
-
-### Geographic Extent
-
-You can limit search results to a specific geographic area using the `extent` attribute. This is particularly useful when your application only supports specific regions. The format is `minLon,minLat,maxLon,maxLat`:
+Add this to an HTML page in your Vite app. Type `Vienna` and select **Vienna, Austria** to zoom the map to the result.
 
 ```html
-<eox-geosearch extent="-125.0,24.0,-66.0,49.0"></eox-geosearch>
+<eox-geosearch for="#map" endpoint="/places.json"></eox-geosearch>
+<eox-map id="map" style="display: block; height: 320px"></eox-map>
+
+<script type="module">
+  import "@eox/map";
+  import "@eox/geosearch";
+
+  document.querySelector("#map").layers = [
+    { type: "Tile", source: { type: "OSM" } },
+  ];
+</script>
 ```
 
-This example would limit results to approximately North America.
+Save this fixed demo response as `public/places.json`:
 
-### Tooltip
-
-Add a BeerCSS tooltip to the search button using the `tooltip` attribute (only works in button mode). You can also control the tooltip direction with `tooltip-direction`:
-
-```html
-<eox-geosearch
-  tooltip="Search for locations"
-  tooltip-direction="bottom"
-  button
-  small
-></eox-geosearch>
+```json
+{
+  "results": [
+    {
+      "formatted": "Vienna, Austria",
+      "bounds": {
+        "southwest": { "lat": 48.12, "lng": 16.18 },
+        "northeast": { "lat": 48.32, "lng": 16.58 }
+      }
+    }
+  ]
+}
 ```
 
-Supported tooltip directions: `left` (default), `top`, `bottom`, `right`
+For live search, point `endpoint` to a backend that returns OpenCage-compatible results. The demo returns the same result for every query. Keep provider credentials on the backend.
 
-### Alignment
+## Configuration examples
 
-Furthermore, the alignment of the input and search results can be configured to align straight or in a 90-degree angle in any direction with the `input-direction` and `results-direction` attributes and the following directions:
+- [Bound search to a geographic extent](https://eox-a.github.io/EOxElements/?path=/story/elements-eox-geosearch--extent-limit) using `extent="minLon,minLat,maxLon,maxLat"`.
+- [Use a compact search button](https://eox-a.github.io/EOxElements/?path=/story/elements-eox-geosearch--button-mode). Set `tooltip` and `tooltip-direction` on the button to add a hint.
+- [Change the input and results alignment](https://eox-a.github.io/EOxElements/?path=/story/elements-eox-geosearch--custom-alignments).
+- [Pass additional geocoding parameters](https://eox-a.github.io/EOxElements/?path=/story/elements-eox-geosearch--additional-parameters) such as a result limit.
 
-- `left`
-- `up`
-- `right`
-- `down`
+## Project links
 
-To style the component, the following CSS variables are supported:
-
-- `--button-bg`
-- `--button-fg`
-- `--input-fg`
-- `--input-bg`
-- `--results-fg`
-- `--results-bg`
-- `--results-border-color`
-
-## Screenshots/Videos
-
-![Screen Recording 2024-05-21 at 12 11 02](https://github.com/EOX-A/EOxElements/assets/94269527/5d207fbb-6abf-42d5-b053-74ad4e75f930)
-
-## Development
-
-For a development setup, please check the [root-level readme](../../README.md).
-
-## Changelog
-
-Created automatically [here](./CHANGELOG.md)
+- [Changelog](https://github.com/EOX-A/EOxElements/blob/main/elements/geosearch/CHANGELOG.md)
+- [Repository](https://github.com/EOX-A/EOxElements)
+- [Contributing](https://github.com/EOX-A/EOxElements/blob/main/CONTRIBUTING.md)

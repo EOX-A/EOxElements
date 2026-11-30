@@ -1384,6 +1384,83 @@
       ],
       "unevaluatedProperties": false
     },
+    "EOxLayout": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "EOxLayout"
+            },
+            "column-width": {
+              "description": "Width of each grid column (e.g., \"200px\", \"1fr\").",
+              "type": "string"
+            },
+            "fill-grid": {
+              "description": "If present, the layout will automatically fill available space.",
+              "type": "boolean"
+            },
+            "gap": {
+              "description": "Gap between layout items in pixels.",
+              "type": "string"
+            },
+            "row-height": {
+              "description": "Height of each grid row (e.g., \"100px\", \"1fr\").",
+              "type": "string"
+            },
+            "mediaBreakpoints": {
+              "description": "The breakpoints for small/medium/large screens (in pixel).",
+              "type": "array",
+              "items": {}
+            }
+          },
+          "required": [
+            "component"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "EOxLayoutItem": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "EOxLayoutItem"
+            },
+            "x": {
+              "description": "The x coordinate (zero-indexed) of the layout item.",
+              "type": "string"
+            },
+            "y": {
+              "description": "The y coordinate (zero-indexed) of the layout item.",
+              "type": "string"
+            },
+            "w": {
+              "description": "The width (in grid slots) of the layout item.",
+              "type": "string"
+            },
+            "h": {
+              "description": "The height (in grid slots) of the layout item.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "component"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
     "EOxLayercontrol": {
       "type": "object",
       "allOf": [
@@ -1456,83 +1533,6 @@
             },
             "colormapRegistry": {
               "description": "",
-              "type": "string"
-            }
-          },
-          "required": [
-            "component"
-          ]
-        }
-      ],
-      "unevaluatedProperties": false
-    },
-    "EOxLayout": {
-      "type": "object",
-      "allOf": [
-        {
-          "$ref": "common_types.json#/$defs/ComponentCommon"
-        },
-        {
-          "type": "object",
-          "properties": {
-            "component": {
-              "const": "EOxLayout"
-            },
-            "column-width": {
-              "description": "Width of each grid column (e.g., \"200px\", \"1fr\").",
-              "type": "string"
-            },
-            "fill-grid": {
-              "description": "If present, the layout will automatically fill available space.",
-              "type": "boolean"
-            },
-            "gap": {
-              "description": "Gap between layout items in pixels.",
-              "type": "string"
-            },
-            "row-height": {
-              "description": "Height of each grid row (e.g., \"100px\", \"1fr\").",
-              "type": "string"
-            },
-            "mediaBreakpoints": {
-              "description": "The breakpoints for small/medium/large screens (in pixel).",
-              "type": "array",
-              "items": {}
-            }
-          },
-          "required": [
-            "component"
-          ]
-        }
-      ],
-      "unevaluatedProperties": false
-    },
-    "EOxLayoutItem": {
-      "type": "object",
-      "allOf": [
-        {
-          "$ref": "common_types.json#/$defs/ComponentCommon"
-        },
-        {
-          "type": "object",
-          "properties": {
-            "component": {
-              "const": "EOxLayoutItem"
-            },
-            "x": {
-              "description": "The x coordinate (zero-indexed) of the layout item.",
-              "type": "string"
-            },
-            "y": {
-              "description": "The y coordinate (zero-indexed) of the layout item.",
-              "type": "string"
-            },
-            "w": {
-              "description": "The width (in grid slots) of the layout item.",
-              "type": "string"
-            },
-            "h": {
-              "description": "The height (in grid slots) of the layout item.",
               "type": "string"
             }
           },
