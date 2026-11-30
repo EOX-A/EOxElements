@@ -409,7 +409,7 @@
       ],
       "unevaluatedProperties": false
     },
-    "EOxLayout": {
+    "EOxJsonform": {
       "type": "object",
       "allOf": [
         {
@@ -419,63 +419,43 @@
           "type": "object",
           "properties": {
             "component": {
-              "const": "EOxLayout"
+              "const": "EOxJsonform"
             },
-            "column-width": {
-              "description": "Width of each grid column (e.g., \"200px\", \"1fr\").",
+            "schema": {
+              "description": "Schema for the form editor. Supports full JSON Schema draft-04/07 specs plus JSON-Editor extensions (e.g., `options`, `watch`, `template`, `format: \"minmax\"`).",
               "type": "string"
             },
-            "fill-grid": {
-              "description": "If present, the layout will automatically fill available space.",
-              "type": "boolean"
-            },
-            "gap": {
-              "description": "Gap between layout items in pixels.",
+            "value": {
+              "description": "JSON value of the form editor",
               "type": "string"
             },
-            "row-height": {
-              "description": "Height of each grid row (e.g., \"100px\", \"1fr\").",
+            "defaults": {
+              "description": "Default values for the JSONEditor instance",
               "type": "string"
             },
-            "mediaBreakpoints": {
-              "description": "The breakpoints for small/medium/large screens (in pixel).",
+            "options": {
+              "description": "Configuration options for the JSONEditor instance (e.g., `keep_oneof_values: false`, `no_additional_properties: true`, `removeProperties: [...]`).\nSee JSON-Editor options: https://raw.githubusercontent.com/json-editor/json-editor/refs/heads/master/README.md",
+              "type": "string"
+            },
+            "customEditorInterfaces": {
+              "description": "List of custom editor interface\nRead more about the implementation of custom editor interfaces here:\nhttps://github.com/json-editor/json-editor/blob/master/docs/custom-editor.html",
               "type": "array",
               "items": {}
-            }
-          },
-          "required": [
-            "component"
-          ]
-        }
-      ],
-      "unevaluatedProperties": false
-    },
-    "EOxLayoutItem": {
-      "type": "object",
-      "allOf": [
-        {
-          "$ref": "common_types.json#/$defs/ComponentCommon"
-        },
-        {
-          "type": "object",
-          "properties": {
-            "component": {
-              "const": "EOxLayoutItem"
             },
-            "x": {
-              "description": "The x coordinate (zero-indexed) of the layout item.",
-              "type": "string"
+            "noShadow": {
+              "description": "Renders the element without a shadow root",
+              "type": "boolean"
             },
-            "y": {
-              "description": "The y coordinate (zero-indexed) of the layout item.",
-              "type": "string"
+            "propertiesToggle": {
+              "description": "Shows a toggle for showing/hiding object properties editing buttons\nTo be used in combination with `options.disable_properties = false`",
+              "type": "boolean"
             },
-            "w": {
-              "description": "The width (in grid slots) of the layout item.",
-              "type": "string"
+            "unstyled": {
+              "description": "Render the element without additional styles",
+              "type": "boolean"
             },
-            "h": {
-              "description": "The height (in grid slots) of the layout item.",
+            "editor": {
+              "description": "Getter for the JSONEditor instance",
               "type": "string"
             }
           },
@@ -568,7 +548,7 @@
       ],
       "unevaluatedProperties": false
     },
-    "EOxJsonform": {
+    "EOxLayout": {
       "type": "object",
       "allOf": [
         {
@@ -578,43 +558,63 @@
           "type": "object",
           "properties": {
             "component": {
-              "const": "EOxJsonform"
+              "const": "EOxLayout"
             },
-            "schema": {
-              "description": "Schema for the form editor. Supports full JSON Schema draft-04/07 specs plus JSON-Editor extensions (e.g., `options`, `watch`, `template`, `format: \"minmax\"`).",
+            "column-width": {
+              "description": "Width of each grid column (e.g., \"200px\", \"1fr\").",
               "type": "string"
             },
-            "value": {
-              "description": "JSON value of the form editor",
+            "fill-grid": {
+              "description": "If present, the layout will automatically fill available space.",
+              "type": "boolean"
+            },
+            "gap": {
+              "description": "Gap between layout items in pixels.",
               "type": "string"
             },
-            "defaults": {
-              "description": "Default values for the JSONEditor instance",
+            "row-height": {
+              "description": "Height of each grid row (e.g., \"100px\", \"1fr\").",
               "type": "string"
             },
-            "options": {
-              "description": "Configuration options for the JSONEditor instance (e.g., `keep_oneof_values: false`, `no_additional_properties: true`, `removeProperties: [...]`).\nSee JSON-Editor options: https://raw.githubusercontent.com/json-editor/json-editor/refs/heads/master/README.md",
-              "type": "string"
-            },
-            "customEditorInterfaces": {
-              "description": "List of custom editor interface\nRead more about the implementation of custom editor interfaces here:\nhttps://github.com/json-editor/json-editor/blob/master/docs/custom-editor.html",
+            "mediaBreakpoints": {
+              "description": "The breakpoints for small/medium/large screens (in pixel).",
               "type": "array",
               "items": {}
+            }
+          },
+          "required": [
+            "component"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "EOxLayoutItem": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "EOxLayoutItem"
             },
-            "noShadow": {
-              "description": "Renders the element without a shadow root",
-              "type": "boolean"
+            "x": {
+              "description": "The x coordinate (zero-indexed) of the layout item.",
+              "type": "string"
             },
-            "propertiesToggle": {
-              "description": "Shows a toggle for showing/hiding object properties editing buttons\nTo be used in combination with `options.disable_properties = false`",
-              "type": "boolean"
+            "y": {
+              "description": "The y coordinate (zero-indexed) of the layout item.",
+              "type": "string"
             },
-            "unstyled": {
-              "description": "Render the element without additional styles",
-              "type": "boolean"
+            "w": {
+              "description": "The width (in grid slots) of the layout item.",
+              "type": "string"
             },
-            "editor": {
-              "description": "Getter for the JSONEditor instance",
+            "h": {
+              "description": "The height (in grid slots) of the layout item.",
               "type": "string"
             }
           },
@@ -725,6 +725,73 @@
             "globe": {
               "description": "The globe instance when using globe projection.\ntodo: define proper type",
               "type": "string"
+            }
+          },
+          "required": [
+            "component"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "EOxStacinfo": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "EOxStacinfo"
+            },
+            "allowHtml": {
+              "description": "Whether to allow HTML in the property display",
+              "type": "boolean"
+            },
+            "unstyled": {
+              "description": "Whether to use unstyled mode",
+              "type": "boolean"
+            },
+            "for": {
+              "description": "The identifier for the STAC resource to fetch",
+              "type": "string"
+            },
+            "header": {
+              "description": "Keys of properties to display in the header",
+              "type": "array",
+              "items": {}
+            },
+            "tags": {
+              "description": "Keys of properties to display to display as tags",
+              "type": "array",
+              "items": {}
+            },
+            "body": {
+              "description": "Keys of properties to display to display in the main body",
+              "type": "array",
+              "items": {}
+            },
+            "featured": {
+              "description": "Keys of properties to display in the featured section",
+              "type": "array",
+              "items": {}
+            },
+            "footer": {
+              "description": "Keys of properties to display in the footer",
+              "type": "array",
+              "items": {}
+            },
+            "stacInfo": {
+              "description": "The state object containing the fetched STAC information",
+              "type": "array",
+              "items": {}
+            },
+            "stacProperties": {
+              "description": "The state object containing the parsed STAC properties",
+              "type": "array",
+              "items": {}
             }
           },
           "required": [
@@ -878,73 +945,6 @@
             "filter": {
               "description": "Handler for filter events from eox-itemfilter. Updates timeline item visibility based on filter results.",
               "type": "string"
-            }
-          },
-          "required": [
-            "component"
-          ]
-        }
-      ],
-      "unevaluatedProperties": false
-    },
-    "EOxStacinfo": {
-      "type": "object",
-      "allOf": [
-        {
-          "$ref": "common_types.json#/$defs/ComponentCommon"
-        },
-        {
-          "type": "object",
-          "properties": {
-            "component": {
-              "const": "EOxStacinfo"
-            },
-            "allowHtml": {
-              "description": "Whether to allow HTML in the property display",
-              "type": "boolean"
-            },
-            "unstyled": {
-              "description": "Whether to use unstyled mode",
-              "type": "boolean"
-            },
-            "for": {
-              "description": "The identifier for the STAC resource to fetch",
-              "type": "string"
-            },
-            "header": {
-              "description": "Keys of properties to display in the header",
-              "type": "array",
-              "items": {}
-            },
-            "tags": {
-              "description": "Keys of properties to display to display as tags",
-              "type": "array",
-              "items": {}
-            },
-            "body": {
-              "description": "Keys of properties to display to display in the main body",
-              "type": "array",
-              "items": {}
-            },
-            "featured": {
-              "description": "Keys of properties to display in the featured section",
-              "type": "array",
-              "items": {}
-            },
-            "footer": {
-              "description": "Keys of properties to display in the footer",
-              "type": "array",
-              "items": {}
-            },
-            "stacInfo": {
-              "description": "The state object containing the fetched STAC information",
-              "type": "array",
-              "items": {}
-            },
-            "stacProperties": {
-              "description": "The state object containing the parsed STAC properties",
-              "type": "array",
-              "items": {}
             }
           },
           "required": [
