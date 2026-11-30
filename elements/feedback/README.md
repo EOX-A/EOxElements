@@ -1,35 +1,28 @@
-# Feedback
+# eox-feedback
 
-## Usage
+Collect feedback from users through a form or a floating feedback button.
 
-```
+- [API documentation](https://eox-a.github.io/EOxElements/?path=/docs/elements-eox-feedback--docs)
+- [Interactive example](https://eox-a.github.io/EOxElements/?path=/story/elements-eox-feedback--primary)
+
+## Quickstart
+
+```sh
 npm install @eox/feedback
 ```
 
-```
-// for setups with bundlers e.g. Vite
-import "@eox/feedback"
+Add this to an HTML page in your Vite app. The floating button opens the feedback form. To receive submissions, replace `/api/feedback` with an endpoint that accepts JSON `POST` requests.
 
-// or, for e.g. single HTML files without bundler
-import "@eox/feedback/dist/eox-feedback.js"
+```html
+<eox-feedback-button endpoint="/api/feedback"></eox-feedback-button>
 
-<eox-feedback></eox-feedback>
-```
-
-// TODO: add documentation
-
-## Contribute
-
-```
-npm watch
-(on root) npm run cypress
-(on root) npm run format
-
-npm version <new version>
-npm run build
-npm publish (requires OTP)
+<script type="module">
+  import "@eox/feedback";
+</script>
 ```
 
-## Changelog
+## Project links
 
-Created automatically [here](./CHANGELOG.md)
+- [Changelog](https://github.com/EOX-A/EOxElements/blob/main/elements/feedback/CHANGELOG.md)
+- [Repository](https://github.com/EOX-A/EOxElements)
+- [Contributing](https://github.com/EOX-A/EOxElements/blob/main/CONTRIBUTING.md)

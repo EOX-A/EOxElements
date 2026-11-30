@@ -1,37 +1,43 @@
-# Chart
+# eox-chart
 
-Based on [Vega-Lite](https://github.com/vega/vega-lite).
+Render interactive charts from Vega-Lite or Vega specifications.
 
-## Usage
+- [API documentation](https://eox-a.github.io/EOxElements/?path=/docs/elements-eox-chart--docs)
+- [Interactive example](https://eox-a.github.io/EOxElements/?path=/story/elements-eox-chart--primary)
 
-```
+## Quickstart
+
+```sh
 npm install @eox/chart
 ```
 
-```
-// for setups with bundlers e.g. Vite
-import "@eox/chart"
+Add this to an HTML page in your Vite app to render a bar chart from inline data.
 
-// or, for e.g. single HTML files without bundler
-import "@eox/chart/dist/eox-chart.js"
-
+```html
 <eox-chart></eox-chart>
+
+<script type="module">
+  import "@eox/chart";
+
+  document.querySelector("eox-chart").spec = {
+    $schema: "https://vega.github.io/schema/vega-lite/v5.json",
+    data: {
+      values: [
+        { region: "North", count: 12 },
+        { region: "South", count: 8 },
+      ],
+    },
+    mark: { type: "bar", tooltip: true },
+    encoding: {
+      x: { field: "region", type: "nominal" },
+      y: { field: "count", type: "quantitative" },
+    },
+  };
+</script>
 ```
 
-// TODO: add documentation
+## Project links
 
-## Contribute
-
-```
-npm watch
-(on root) npm run cypress
-(on root) npm run format
-
-npm version <new version>
-npm run build
-npm publish (requires OTP)
-```
-
-## Changelog
-
-Created automatically [here](./CHANGELOG.md)
+- [Changelog](https://github.com/EOX-A/EOxElements/blob/main/elements/chart/CHANGELOG.md)
+- [Repository](https://github.com/EOX-A/EOxElements)
+- [Contributing](https://github.com/EOX-A/EOxElements/blob/main/CONTRIBUTING.md)

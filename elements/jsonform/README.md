@@ -1,35 +1,36 @@
-# Jsonform
+# eox-jsonform
 
-Based on [JSON Editor](https://github.com/json-editor/json-editor).
+Build forms from JSON Schema and read the form data as JSON.
 
-## Usage
+- [API documentation](https://eox-a.github.io/EOxElements/?path=/docs/elements-eox-jsonform--docs)
+- [Interactive example](https://eox-a.github.io/EOxElements/?path=/story/elements-eox-jsonform--primary)
 
-```
+## Quickstart
+
+```sh
 npm install @eox/jsonform
 ```
 
-```
-// for setups with bundlers e.g. Vite
-import "@eox/jsonform"
+Add this to an HTML page in your Vite app. Edit the **Name** field to see the updated form data in the browser console.
 
-// or, for e.g. single HTML files without bundler
-import "@eox/jsonform/dist/eox-jsonform.js"
-
+```html
 <eox-jsonform></eox-jsonform>
+
+<script type="module">
+  import "@eox/jsonform";
+
+  const form = document.querySelector("eox-jsonform");
+  form.schema = {
+    type: "object",
+    title: "Profile",
+    properties: { name: { type: "string", title: "Name" } },
+  };
+  form.addEventListener("change", (event) => console.log(event.detail));
+</script>
 ```
 
-## Contribute
+## Project links
 
-```
-npm watch
-(on root) npm run cypress
-(on root) npm run format
-
-npm version <new version>
-npm run build
-npm publish (requires OTP)
-```
-
-## Changelog
-
-Created automatically [here](./CHANGELOG.md)
+- [Changelog](https://github.com/EOX-A/EOxElements/blob/main/elements/jsonform/CHANGELOG.md)
+- [Repository](https://github.com/EOX-A/EOxElements)
+- [Contributing](https://github.com/EOX-A/EOxElements/blob/main/CONTRIBUTING.md)

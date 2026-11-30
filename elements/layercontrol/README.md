@@ -1,102 +1,47 @@
-# Layer control
+# eox-layercontrol
 
-## Usage
+List and manage the layers of a map so users can show, hide, and inspect them.
 
-```
-npm install @eox/layercontrol
-```
+- [API documentation](https://eox-a.github.io/EOxElements/?path=/docs/elements-eox-layercontrol--docs)
+- [Interactive example](https://eox-a.github.io/EOxElements/?path=/story/elements-eox-layercontrol--primary)
 
-```
-// for setups with bundlers e.g. Vite
-import "@eox/layercontrol"
+## Quickstart
 
-// or, for e.g. single HTML files without bundler
-import "@eox/layercontrol/dist/eox-layercontrol.js"
-
-<eox-layercontrol for="eox-map"></eox-layercontrol>
+```sh
+npm install @eox/map @eox/layercontrol
 ```
 
-## Attributes
+Add this to an HTML page in your Vite app. Use the visibility control next to **OpenStreetMap** to toggle the layer.
 
-### `for: string = "eox-map"`
+```html
+<eox-map id="map" style="display: block; height: 320px"></eox-map>
+<eox-layercontrol for="#map"></eox-layercontrol>
 
-The query selector of the `eox-map` you wish to attach the layer control to.
+<script type="module">
+  import "@eox/map";
+  import "@eox/layercontrol";
 
-```
-<eox-map .layers="[...]"></eox-map>
-<eox-layercontrol for="eox-map"></eox-layercontrol>
-```
-
-When used with a vanilla OpenLayer map, you need to reference the JS map object in the DOM, such as:
-
-```
-const olMap = new Map({
-    ...
-    target: "map-div"
-})
-document.querySelector("map-div").map = olMap
-
-<eox-layercontrol for="#map-div"></eox-layercontrol>
+  document.querySelector("#map").layers = [
+    {
+      type: "Tile",
+      properties: { id: "osm", title: "OpenStreetMap" },
+      source: { type: "OSM" },
+    },
+  ];
+</script>
 ```
 
-### `idProperty: string = "id"`
+For a native OpenLayers map, set the target element’s `map` property to your OpenLayers `Map` instance and point the layer control’s `for` selector at that element.
 
-The layer identifier property of the layers. Fallback is set automatically based on `ol_uid` if not provided.
+## Layer behavior examples
 
-### `titleProperty: string = "title"`
+- [Optional layers](https://eox-a.github.io/EOxElements/?path=/story/elements-eox-layercontrol--optional-layers)
+- [Mutually exclusive layers](https://eox-a.github.io/EOxElements/?path=/story/elements-eox-layercontrol--exclusive-layers)
+- [Initially expanded layers](https://eox-a.github.io/EOxElements/?path=/story/elements-eox-layercontrol--expanded-layers)
+- [Layers hidden from the control](https://eox-a.github.io/EOxElements/?path=/story/elements-eox-layercontrol--hidden-layers)
 
-The layer title property of the layers. "title" by default, fallback is set automatically based on "layer" + `ol_uid` if not provided.
+## Project links
 
-### `unstyled: Boolean`
-
-Display the unstyled version of the layer control.
-
-## Layer properties
-
-In order to be displayed correctly, the OpenLayers map layers need some custom properties (using e.g. `layer.set(property, value)`).
-
-### `id?: string`
-
-The layer id. Not required but recommended (see [automatic fallback](#layeridentifier-string--id)).
-
-### `title?: string`
-
-The title of the layer displayed in the layer control. Not required (see [automatic fallback](#layertitle-string--title)), but recommended in order to display human-readable layer titles.
-
-### `layerControlHide?: Boolean`
-
-Completely hide a layer from the layer control.
-
-### `layerControlOptional?: Boolean`
-
-Initially hide a layer from the layer control, but make it available as an optional layer. If the layer is selected and added, it will be set to visible and pushed to the top of the layer list or (if originally configured within a layer group) to the top of the layer group.
-
-### `layerControlExclusive?: Boolean`
-
-Make layers mutually exclusive. If two or more layers (on the same level, i.e. at root or inside a layer group) have this property, then only one of them can be visualized at a time.
-
-### `layerControlExpand?: Boolean`
-
-Pre-expand a layer dropdown so that it is always open when the component initializes.
-
-## Contribute
-
-### Setup
-
-```
-npm install
-npm start
-npm run format
-
-npm version <new version>
-npm run build
-npm publish (requires OTP)
-```
-
-### Testing
-
-This element includes components tests and is part of e2e tests. Please refer to the root README for more details.
-
-## Changelog
-
-Created automatically [here](./CHANGELOG.md)
+- [Changelog](https://github.com/EOX-A/EOxElements/blob/main/elements/layercontrol/CHANGELOG.md)
+- [Repository](https://github.com/EOX-A/EOxElements)
+- [Contributing](https://github.com/EOX-A/EOxElements/blob/main/CONTRIBUTING.md)
