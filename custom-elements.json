@@ -2281,335 +2281,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "elements/jsonform/src/main.js",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "`eox-jsonform` is a flexible and extensible web component for rendering dynamic forms based on JSON schema definitions.\nIt is based on [JSON Editor](https://github.com/json-editor/json-editor) and extends its functionality to support various advanced features.\nAlso check out the [JSON Editor Documentation](https://raw.githubusercontent.com/json-editor/json-editor/refs/heads/master/README.md) for full details on schema syntax, options, and built-in editors.\n\nCore JSON-Editor Features & Options Reference:\n- **Branching (`anyOf` / `oneOf`)**:\n  - Use `\"keep_oneof_values\": false` in `options` when variants define different defaults, types (e.g., string vs array), or numeric ranges/steps. By default, JSON-Editor carries over values (`keep_oneof_values: true`), corrupting branch defaults and slider ranges.\n  - Example: `\"options\": { \"no_additional_properties\": true, \"keep_oneof_values\": false }`\n- **Dynamic Field Dependencies & Templates**:\n  - `watch`: Watch other form fields (e.g. `\"watch\": { \"vminmax\": \"vminmax\" }`).\n  - `template`: Interpolate watched values into string templates (e.g. `\"template\": \"{{vminmax.vmin}},{{vminmax.vmax}}\"`).\n- **Custom & Advanced Inputs**:\n  - `format: \"minmax\"`: Dual-handle range slider (via `tc-range-slider`) for selecting min/max bounds with automatic precision detection based on `step`.\n  - `format: \"range\"`: Single range slider with `minimum`, `maximum`, and `step`.\n  - `format: \"markdown\"` / `format: \"ace\"`: Markdown and Ace code editor integration. Supports `options.markdownToolbar` with optional file upload (`options.markdownToolbar.upload` / `options.uploadEndpoint`) and custom buttons.\n  - `format: \"spatial\"`: Bounding box, polygon, point, and line drawing integrated with `eox-map` / `eox-drawtools`.\n- **URL Parameter Filtering (`removeProperties`)**:\n  - Use `options.removeProperties: [\"vminmax\"]` to drop intermediate form/slider properties from consumers and tile URL updates.\n- **Configuration Options**:\n  - `no_additional_properties: true`: Restrict output strictly to defined schema properties.\n  - `disable_collapse`, `disable_edit_json`, `disable_properties`: Standard JSON-Editor UI toggles.\n\nFeatures:\n- Renders forms from JSON schema, supporting complex nested structures, branching (`anyOf`/`oneOf`), and custom validation.\n- All properties and event handlers are passed via args, enabling dynamic configuration and integration. Properties can also be passed as stringified JSON attributes (e.g. `schema`, `value`, `options`).\n- Supports custom editor interfaces for advanced input types and external editor integration (e.g., Ace, Markdown, spatial drawtools).\n- Handles spatial inputs (bounding box, polygons, points, lines) and outputs in various formats (GeoJSON, WKT).\n- Allows toggling and opt-in/optional properties, with dynamic visibility and value updates.\n- Can load schema and values from external URLs, supporting async loading and ready events.\n- Integrates with `eox-map` for spatial feature selection when required.\n- Supports unstyled rendering for custom design integration.\n\nSee the stories for usage examples covering validation, custom editors, branching variants, spatial inputs, opt-in/optional properties, external loading, and more.",
-          "name": "EOxJSONForm",
-          "members": [
-            {
-              "kind": "field",
-              "name": "#editor",
-              "privacy": "private",
-              "type": {
-                "text": "{[key: string]: any}"
-              },
-              "default": "null",
-              "description": "editor instance generated through - JSONEditor"
-            },
-            {
-              "kind": "field",
-              "name": "#previousEditorValue",
-              "privacy": "private",
-              "description": "Last editor value snapshot for activity comparison.",
-              "type": {
-                "text": "unknown"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "editor",
-              "description": "Getter for the JSONEditor instance",
-              "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "schema",
-              "privacy": "public",
-              "type": {
-                "text": "JsonSchema"
-              },
-              "description": "Schema for the form editor. Supports full JSON Schema draft-04/07 specs plus JSON-Editor extensions (e.g., `options`, `watch`, `template`, `format: \"minmax\"`).",
-              "return": {
-                "type": {
-                  "text": "JsonSchema | string"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "newSchema",
-                  "type": {
-                    "text": "JsonSchema"
-                  }
-                }
-              ],
-              "default": "null",
-              "attribute": "schema"
-            },
-            {
-              "kind": "field",
-              "name": "value",
-              "privacy": "public",
-              "type": {
-                "text": "JsonSchema"
-              },
-              "description": "JSON value of the form editor",
-              "parameters": [
-                {
-                  "name": "newVal",
-                  "type": {
-                    "text": "JsonSchema"
-                  }
-                }
-              ],
-              "default": "null",
-              "attribute": "value"
-            },
-            {
-              "kind": "method",
-              "name": "#emitReady",
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "#emitValue",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "isUser",
-                  "default": "false",
-                  "optional": true,
-                  "type": {
-                    "text": "boolean"
-                  }
-                }
-              ],
-              "description": "Value object has been changed"
-            },
-            {
-              "kind": "method",
-              "name": "#dispatchEvent",
-              "privacy": "private",
-              "description": "Dispatch same function for multiple event type"
-            },
-            {
-              "kind": "method",
-              "name": "#dispatchSubmit",
-              "privacy": "private",
-              "description": "Dummy placeholder for submit event dispatching\nas it is actually displatched from ./helpers/editor.js"
-            },
-            {
-              "kind": "field",
-              "name": "defaults",
-              "privacy": "public",
-              "type": {
-                "text": "object"
-              },
-              "description": "Default values for the JSONEditor instance",
-              "default": "{}",
-              "attribute": "defaults"
-            },
-            {
-              "kind": "field",
-              "name": "options",
-              "privacy": "public",
-              "type": {
-                "text": "object"
-              },
-              "description": "Configuration options for the JSONEditor instance (e.g., `keep_oneof_values: false`, `no_additional_properties: true`, `removeProperties: [...]`).\nSee JSON-Editor options: https://raw.githubusercontent.com/json-editor/json-editor/refs/heads/master/README.md",
-              "default": "{}",
-              "attribute": "options"
-            },
-            {
-              "kind": "field",
-              "name": "noShadow",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Renders the element without a shadow root",
-              "default": "false",
-              "attribute": "no-shadow"
-            },
-            {
-              "kind": "field",
-              "name": "propertiesToggle",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Shows a toggle for showing/hiding object properties editing buttons\nTo be used in combination with `options.disable_properties = false`",
-              "default": "false",
-              "attribute": "properties-toggle"
-            },
-            {
-              "kind": "field",
-              "name": "unstyled",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Render the element without additional styles",
-              "default": "false",
-              "attribute": "unstyled"
-            },
-            {
-              "kind": "field",
-              "name": "customEditorInterfaces",
-              "privacy": "public",
-              "type": {
-                "text": "Array"
-              },
-              "description": "List of custom editor interface\nRead more about the implementation of custom editor interfaces here:\nhttps://github.com/json-editor/json-editor/blob/master/docs/custom-editor.html",
-              "default": "[]",
-              "attribute": "customEditorInterfaces"
-            }
-          ],
-          "events": [
-            {
-              "type": {
-                "text": "CustomEvent"
-              },
-              "description": "Editor has loaded schema and API is ready to be used",
-              "name": "ready"
-            },
-            {
-              "type": {
-                "text": "CustomEvent"
-              },
-              "description": "The value of the form has changed",
-              "name": "change"
-            },
-            {
-              "type": {
-                "text": "CustomEvent"
-              },
-              "description": "Form has been submitted",
-              "name": "submit"
-            },
-            {
-              "type": {
-                "text": "CustomEvent<EOxActivityDetail>"
-              },
-              "description": "Fires on genuine user interactions, wrapping the original event for analytics tracking.",
-              "name": "eox:activity"
-            }
-          ],
-          "attributes": [
-            {
-              "name": "schema",
-              "type": {
-                "text": "JsonSchema"
-              },
-              "description": "Schema for the form editor. Supports full JSON Schema draft-04/07 specs plus JSON-Editor extensions (e.g., `options`, `watch`, `template`, `format: \"minmax\"`).",
-              "return": {
-                "type": {
-                  "text": "JsonSchema | string"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "newSchema",
-                  "type": {
-                    "text": "JsonSchema"
-                  }
-                }
-              ],
-              "default": "null",
-              "fieldName": "schema"
-            },
-            {
-              "name": "value",
-              "type": {
-                "text": "JsonSchema"
-              },
-              "description": "JSON value of the form editor",
-              "parameters": [
-                {
-                  "name": "newVal",
-                  "type": {
-                    "text": "JsonSchema"
-                  }
-                }
-              ],
-              "default": "null",
-              "fieldName": "value"
-            },
-            {
-              "name": "defaults",
-              "type": {
-                "text": "object"
-              },
-              "description": "Default values for the JSONEditor instance",
-              "default": "{}",
-              "fieldName": "defaults"
-            },
-            {
-              "name": "options",
-              "type": {
-                "text": "object"
-              },
-              "description": "Configuration options for the JSONEditor instance (e.g., `keep_oneof_values: false`, `no_additional_properties: true`, `removeProperties: [...]`).\nSee JSON-Editor options: https://raw.githubusercontent.com/json-editor/json-editor/refs/heads/master/README.md",
-              "default": "{}",
-              "fieldName": "options"
-            },
-            {
-              "name": "customEditorInterfaces",
-              "type": {
-                "text": "Array"
-              },
-              "description": "List of custom editor interface\nRead more about the implementation of custom editor interfaces here:\nhttps://github.com/json-editor/json-editor/blob/master/docs/custom-editor.html",
-              "default": "[]",
-              "fieldName": "customEditorInterfaces"
-            },
-            {
-              "name": "no-shadow",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Renders the element without a shadow root",
-              "default": "false",
-              "fieldName": "noShadow"
-            },
-            {
-              "name": "properties-toggle",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Shows a toggle for showing/hiding object properties editing buttons\nTo be used in combination with `options.disable_properties = false`",
-              "default": "false",
-              "fieldName": "propertiesToggle"
-            },
-            {
-              "name": "unstyled",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Render the element without additional styles",
-              "default": "false",
-              "fieldName": "unstyled"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "eox-jsonform",
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "EOxJSONForm",
-          "declaration": {
-            "name": "EOxJSONForm",
-            "module": "elements/jsonform/src/main.js"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "eox-jsonform",
-          "declaration": {
-            "name": "EOxJSONForm",
-            "module": "elements/jsonform/src/main.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "elements/layout/src/main.js",
       "declarations": [
         {
@@ -3135,6 +2806,335 @@
           "declaration": {
             "name": "EOxLayerControl",
             "module": "elements/layercontrol/src/main.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "elements/jsonform/src/main.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "`eox-jsonform` is a flexible and extensible web component for rendering dynamic forms based on JSON schema definitions.\nIt is based on [JSON Editor](https://github.com/json-editor/json-editor) and extends its functionality to support various advanced features.\nAlso check out the [JSON Editor Documentation](https://raw.githubusercontent.com/json-editor/json-editor/refs/heads/master/README.md) for full details on schema syntax, options, and built-in editors.\n\nCore JSON-Editor Features & Options Reference:\n- **Branching (`anyOf` / `oneOf`)**:\n  - Use `\"keep_oneof_values\": false` in `options` when variants define different defaults, types (e.g., string vs array), or numeric ranges/steps. By default, JSON-Editor carries over values (`keep_oneof_values: true`), corrupting branch defaults and slider ranges.\n  - Example: `\"options\": { \"no_additional_properties\": true, \"keep_oneof_values\": false }`\n- **Dynamic Field Dependencies & Templates**:\n  - `watch`: Watch other form fields (e.g. `\"watch\": { \"vminmax\": \"vminmax\" }`).\n  - `template`: Interpolate watched values into string templates (e.g. `\"template\": \"{{vminmax.vmin}},{{vminmax.vmax}}\"`).\n- **Custom & Advanced Inputs**:\n  - `format: \"minmax\"`: Dual-handle range slider (via `tc-range-slider`) for selecting min/max bounds with automatic precision detection based on `step`.\n  - `format: \"range\"`: Single range slider with `minimum`, `maximum`, and `step`.\n  - `format: \"markdown\"` / `format: \"ace\"`: Markdown and Ace code editor integration. Supports `options.markdownToolbar` with optional file upload (`options.markdownToolbar.upload` / `options.uploadEndpoint`) and custom buttons.\n  - `format: \"spatial\"`: Bounding box, polygon, point, and line drawing integrated with `eox-map` / `eox-drawtools`.\n- **URL Parameter Filtering (`removeProperties`)**:\n  - Use `options.removeProperties: [\"vminmax\"]` to drop intermediate form/slider properties from consumers and tile URL updates.\n- **Configuration Options**:\n  - `no_additional_properties: true`: Restrict output strictly to defined schema properties.\n  - `disable_collapse`, `disable_edit_json`, `disable_properties`: Standard JSON-Editor UI toggles.\n\nFeatures:\n- Renders forms from JSON schema, supporting complex nested structures, branching (`anyOf`/`oneOf`), and custom validation.\n- All properties and event handlers are passed via args, enabling dynamic configuration and integration. Properties can also be passed as stringified JSON attributes (e.g. `schema`, `value`, `options`).\n- Supports custom editor interfaces for advanced input types and external editor integration (e.g., Ace, Markdown, spatial drawtools).\n- Handles spatial inputs (bounding box, polygons, points, lines) and outputs in various formats (GeoJSON, WKT).\n- Allows toggling and opt-in/optional properties, with dynamic visibility and value updates.\n- Can load schema and values from external URLs, supporting async loading and ready events.\n- Integrates with `eox-map` for spatial feature selection when required.\n- Supports unstyled rendering for custom design integration.\n\nSee the stories for usage examples covering validation, custom editors, branching variants, spatial inputs, opt-in/optional properties, external loading, and more.",
+          "name": "EOxJSONForm",
+          "members": [
+            {
+              "kind": "field",
+              "name": "#editor",
+              "privacy": "private",
+              "type": {
+                "text": "{[key: string]: any}"
+              },
+              "default": "null",
+              "description": "editor instance generated through - JSONEditor"
+            },
+            {
+              "kind": "field",
+              "name": "#previousEditorValue",
+              "privacy": "private",
+              "description": "Last editor value snapshot for activity comparison.",
+              "type": {
+                "text": "unknown"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "editor",
+              "description": "Getter for the JSONEditor instance",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "schema",
+              "privacy": "public",
+              "type": {
+                "text": "JsonSchema"
+              },
+              "description": "Schema for the form editor. Supports full JSON Schema draft-04/07 specs plus JSON-Editor extensions (e.g., `options`, `watch`, `template`, `format: \"minmax\"`).",
+              "return": {
+                "type": {
+                  "text": "JsonSchema | string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "newSchema",
+                  "type": {
+                    "text": "JsonSchema"
+                  }
+                }
+              ],
+              "default": "null",
+              "attribute": "schema"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "privacy": "public",
+              "type": {
+                "text": "JsonSchema"
+              },
+              "description": "JSON value of the form editor",
+              "parameters": [
+                {
+                  "name": "newVal",
+                  "type": {
+                    "text": "JsonSchema"
+                  }
+                }
+              ],
+              "default": "null",
+              "attribute": "value"
+            },
+            {
+              "kind": "method",
+              "name": "#emitReady",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "#emitValue",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "isUser",
+                  "default": "false",
+                  "optional": true,
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "description": "Value object has been changed"
+            },
+            {
+              "kind": "method",
+              "name": "#dispatchEvent",
+              "privacy": "private",
+              "description": "Dispatch same function for multiple event type"
+            },
+            {
+              "kind": "method",
+              "name": "#dispatchSubmit",
+              "privacy": "private",
+              "description": "Dummy placeholder for submit event dispatching\nas it is actually displatched from ./helpers/editor.js"
+            },
+            {
+              "kind": "field",
+              "name": "defaults",
+              "privacy": "public",
+              "type": {
+                "text": "object"
+              },
+              "description": "Default values for the JSONEditor instance",
+              "default": "{}",
+              "attribute": "defaults"
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "privacy": "public",
+              "type": {
+                "text": "object"
+              },
+              "description": "Configuration options for the JSONEditor instance (e.g., `keep_oneof_values: false`, `no_additional_properties: true`, `removeProperties: [...]`).\nSee JSON-Editor options: https://raw.githubusercontent.com/json-editor/json-editor/refs/heads/master/README.md",
+              "default": "{}",
+              "attribute": "options"
+            },
+            {
+              "kind": "field",
+              "name": "noShadow",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Renders the element without a shadow root",
+              "default": "false",
+              "attribute": "no-shadow"
+            },
+            {
+              "kind": "field",
+              "name": "propertiesToggle",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows a toggle for showing/hiding object properties editing buttons\nTo be used in combination with `options.disable_properties = false`",
+              "default": "false",
+              "attribute": "properties-toggle"
+            },
+            {
+              "kind": "field",
+              "name": "unstyled",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Render the element without additional styles",
+              "default": "false",
+              "attribute": "unstyled"
+            },
+            {
+              "kind": "field",
+              "name": "customEditorInterfaces",
+              "privacy": "public",
+              "type": {
+                "text": "Array"
+              },
+              "description": "List of custom editor interface\nRead more about the implementation of custom editor interfaces here:\nhttps://github.com/json-editor/json-editor/blob/master/docs/custom-editor.html",
+              "default": "[]",
+              "attribute": "customEditorInterfaces"
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Editor has loaded schema and API is ready to be used",
+              "name": "ready"
+            },
+            {
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "The value of the form has changed",
+              "name": "change"
+            },
+            {
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Form has been submitted",
+              "name": "submit"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<EOxActivityDetail>"
+              },
+              "description": "Fires on genuine user interactions, wrapping the original event for analytics tracking.",
+              "name": "eox:activity"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "schema",
+              "type": {
+                "text": "JsonSchema"
+              },
+              "description": "Schema for the form editor. Supports full JSON Schema draft-04/07 specs plus JSON-Editor extensions (e.g., `options`, `watch`, `template`, `format: \"minmax\"`).",
+              "return": {
+                "type": {
+                  "text": "JsonSchema | string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "newSchema",
+                  "type": {
+                    "text": "JsonSchema"
+                  }
+                }
+              ],
+              "default": "null",
+              "fieldName": "schema"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "JsonSchema"
+              },
+              "description": "JSON value of the form editor",
+              "parameters": [
+                {
+                  "name": "newVal",
+                  "type": {
+                    "text": "JsonSchema"
+                  }
+                }
+              ],
+              "default": "null",
+              "fieldName": "value"
+            },
+            {
+              "name": "defaults",
+              "type": {
+                "text": "object"
+              },
+              "description": "Default values for the JSONEditor instance",
+              "default": "{}",
+              "fieldName": "defaults"
+            },
+            {
+              "name": "options",
+              "type": {
+                "text": "object"
+              },
+              "description": "Configuration options for the JSONEditor instance (e.g., `keep_oneof_values: false`, `no_additional_properties: true`, `removeProperties: [...]`).\nSee JSON-Editor options: https://raw.githubusercontent.com/json-editor/json-editor/refs/heads/master/README.md",
+              "default": "{}",
+              "fieldName": "options"
+            },
+            {
+              "name": "customEditorInterfaces",
+              "type": {
+                "text": "Array"
+              },
+              "description": "List of custom editor interface\nRead more about the implementation of custom editor interfaces here:\nhttps://github.com/json-editor/json-editor/blob/master/docs/custom-editor.html",
+              "default": "[]",
+              "fieldName": "customEditorInterfaces"
+            },
+            {
+              "name": "no-shadow",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Renders the element without a shadow root",
+              "default": "false",
+              "fieldName": "noShadow"
+            },
+            {
+              "name": "properties-toggle",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows a toggle for showing/hiding object properties editing buttons\nTo be used in combination with `options.disable_properties = false`",
+              "default": "false",
+              "fieldName": "propertiesToggle"
+            },
+            {
+              "name": "unstyled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Render the element without additional styles",
+              "default": "false",
+              "fieldName": "unstyled"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "eox-jsonform",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "EOxJSONForm",
+          "declaration": {
+            "name": "EOxJSONForm",
+            "module": "elements/jsonform/src/main.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "eox-jsonform",
+          "declaration": {
+            "name": "EOxJSONForm",
+            "module": "elements/jsonform/src/main.js"
           }
         }
       ]
@@ -4357,248 +4357,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "elements/stacinfo/src/main.js",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "### Introduction\nWorking with STAC catalogs, collections and items often times requires\nto fetch a JSON file, parse its contents and display some of its fields\nin some formatted way. To make these steps reusable, the `eox-stacinfo`\nelement offers a set of functionalities:\n- **automatically fetch a STAC file** as soon as the element loads\n- offer a **property whitelist** functionality to choose which properties to display\n- display the properties in **configurable sections** (header, body, featured, footer)\n- allow to **override** any property display for application-specific custom needs\n\nThe use case for this element is alongside a map which displays STAC files\nor in a catalog browsing scenario where a quick look at the most important properties\nis needed.\n\n#### Technology\nUnder the hood, this element uses [stac-fields](https://github.com/stac-utils/stac-fields) for parsing and pre-formatting properties.\n\n#### Usage\nPlace `<eox-stacinfo></eox-stacinfo>` in your application and set the `for` property to a valid STAC resource URL. The element will fetch the file and display its properties in configurable sections.\n\nEach section (`header`, `tags`, `body`, `featured`, `footer`) accepts an array of strings (property keys) or `Filter` objects. These can be passed as properties or stringified JSON attributes.\n\nA `Filter` object has the following structure:\n```javascript\n{\n  key: \"links\",\n  filter: (link) => {\n    // Return true/false to include/exclude items from a list (e.g. assets, links)\n    return link.rel === \"example\";\n  }\n}\n```\n\nSections:\n- `header`: Array of property keys or Filters to display at the top\n- `tags`: Array of property keys or Filters to display as tags\n- `body`: Array of property keys or Filters for the main content\n- `featured`: Array of property keys or Filters for prominent display\n- `footer`: Array of property keys or Filters for the bottom section\n\n#### Customization\n- **Slots**: You can override the default rendering of any property by providing a slot with the property name. This enables advanced customization and integration with application-specific UI.\n- **Unstyled mode**: By setting the `unstyled` property, only minimal styles are applied, allowing for full custom styling and integration into different design systems.",
-          "name": "EOxStacInfo",
-          "members": [
-            {
-              "kind": "field",
-              "name": "allowHtml",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Whether to allow HTML in the property display",
-              "default": "false",
-              "attribute": "allow-html"
-            },
-            {
-              "kind": "field",
-              "name": "unstyled",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Whether to use unstyled mode",
-              "default": "false",
-              "attribute": "unstyled"
-            },
-            {
-              "kind": "field",
-              "name": "for",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "description": "The identifier for the STAC resource to fetch",
-              "default": "\"\"",
-              "attribute": "for"
-            },
-            {
-              "kind": "field",
-              "name": "header",
-              "privacy": "public",
-              "type": {
-                "text": "Array<string | Filter>"
-              },
-              "description": "Keys of properties to display in the header",
-              "default": "[]",
-              "attribute": "header"
-            },
-            {
-              "kind": "field",
-              "name": "tags",
-              "privacy": "public",
-              "type": {
-                "text": "Array<string | Filter>"
-              },
-              "description": "Keys of properties to display to display as tags",
-              "default": "[]",
-              "attribute": "tags"
-            },
-            {
-              "kind": "field",
-              "name": "body",
-              "privacy": "public",
-              "type": {
-                "text": "Array<string | Filter>"
-              },
-              "description": "Keys of properties to display to display in the main body",
-              "default": "[]",
-              "attribute": "body"
-            },
-            {
-              "kind": "field",
-              "name": "featured",
-              "privacy": "public",
-              "type": {
-                "text": "Array<string | Filter>"
-              },
-              "description": "Keys of properties to display in the featured section",
-              "default": "[]",
-              "attribute": "featured"
-            },
-            {
-              "kind": "field",
-              "name": "footer",
-              "privacy": "public",
-              "type": {
-                "text": "Array<string | Filter>"
-              },
-              "description": "Keys of properties to display in the footer",
-              "default": "[]",
-              "attribute": "footer"
-            },
-            {
-              "kind": "field",
-              "name": "stacInfo",
-              "privacy": "public",
-              "type": {
-                "text": "Array<any>"
-              },
-              "description": "The state object containing the fetched STAC information",
-              "default": "[]"
-            },
-            {
-              "kind": "field",
-              "name": "stacProperties",
-              "privacy": "public",
-              "type": {
-                "text": "Array<any>"
-              },
-              "description": "The state object containing the parsed STAC properties",
-              "default": "[]"
-            }
-          ],
-          "events": [
-            {
-              "type": {
-                "text": "CustomEvent"
-              },
-              "description": "Fired when the STAC data has been loaded",
-              "name": "loaded"
-            },
-            {
-              "type": {
-                "text": "CustomEvent<{ href: string, text: string, section?: string }>"
-              },
-              "description": "Fired when an anchor tag is clicked within the STAC info",
-              "name": "click:link"
-            },
-            {
-              "type": {
-                "text": "CustomEvent<EOxActivityDetail>"
-              },
-              "description": "Fires on genuine user interactions, wrapping the original event for analytics tracking.",
-              "name": "eox:activity"
-            }
-          ],
-          "attributes": [
-            {
-              "name": "allow-html",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Whether to allow HTML in the property display",
-              "default": "false",
-              "fieldName": "allowHtml"
-            },
-            {
-              "name": "unstyled",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Whether to use unstyled mode",
-              "default": "false",
-              "fieldName": "unstyled"
-            },
-            {
-              "name": "for",
-              "type": {
-                "text": "string"
-              },
-              "description": "The identifier for the STAC resource to fetch",
-              "default": "\"\"",
-              "fieldName": "for"
-            },
-            {
-              "name": "header",
-              "type": {
-                "text": "Array<string | Filter>"
-              },
-              "description": "Keys of properties to display in the header",
-              "default": "[]",
-              "fieldName": "header"
-            },
-            {
-              "name": "tags",
-              "type": {
-                "text": "Array<string | Filter>"
-              },
-              "description": "Keys of properties to display to display as tags",
-              "default": "[]",
-              "fieldName": "tags"
-            },
-            {
-              "name": "body",
-              "type": {
-                "text": "Array<string | Filter>"
-              },
-              "description": "Keys of properties to display to display in the main body",
-              "default": "[]",
-              "fieldName": "body"
-            },
-            {
-              "name": "featured",
-              "type": {
-                "text": "Array<string | Filter>"
-              },
-              "description": "Keys of properties to display in the featured section",
-              "default": "[]",
-              "fieldName": "featured"
-            },
-            {
-              "name": "footer",
-              "type": {
-                "text": "Array<string | Filter>"
-              },
-              "description": "Keys of properties to display in the footer",
-              "default": "[]",
-              "fieldName": "footer"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "eox-stacinfo",
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "EOxStacInfo",
-          "declaration": {
-            "name": "EOxStacInfo",
-            "module": "elements/stacinfo/src/main.js"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "eox-stacinfo",
-          "declaration": {
-            "name": "EOxStacInfo",
-            "module": "elements/stacinfo/src/main.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "elements/storytelling/src/main.js",
       "declarations": [
         {
@@ -5478,6 +5236,248 @@
           "declaration": {
             "name": "EOxTimeControl",
             "module": "elements/timecontrol/src/main.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "elements/stacinfo/src/main.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "### Introduction\nWorking with STAC catalogs, collections and items often times requires\nto fetch a JSON file, parse its contents and display some of its fields\nin some formatted way. To make these steps reusable, the `eox-stacinfo`\nelement offers a set of functionalities:\n- **automatically fetch a STAC file** as soon as the element loads\n- offer a **property whitelist** functionality to choose which properties to display\n- display the properties in **configurable sections** (header, body, featured, footer)\n- allow to **override** any property display for application-specific custom needs\n\nThe use case for this element is alongside a map which displays STAC files\nor in a catalog browsing scenario where a quick look at the most important properties\nis needed.\n\n#### Technology\nUnder the hood, this element uses [stac-fields](https://github.com/stac-utils/stac-fields) for parsing and pre-formatting properties.\n\n#### Usage\nPlace `<eox-stacinfo></eox-stacinfo>` in your application and set the `for` property to a valid STAC resource URL. The element will fetch the file and display its properties in configurable sections.\n\nEach section (`header`, `tags`, `body`, `featured`, `footer`) accepts an array of strings (property keys) or `Filter` objects. These can be passed as properties or stringified JSON attributes.\n\nA `Filter` object has the following structure:\n```javascript\n{\n  key: \"links\",\n  filter: (link) => {\n    // Return true/false to include/exclude items from a list (e.g. assets, links)\n    return link.rel === \"example\";\n  }\n}\n```\n\nSections:\n- `header`: Array of property keys or Filters to display at the top\n- `tags`: Array of property keys or Filters to display as tags\n- `body`: Array of property keys or Filters for the main content\n- `featured`: Array of property keys or Filters for prominent display\n- `footer`: Array of property keys or Filters for the bottom section\n\n#### Customization\n- **Slots**: You can override the default rendering of any property by providing a slot with the property name. This enables advanced customization and integration with application-specific UI.\n- **Unstyled mode**: By setting the `unstyled` property, only minimal styles are applied, allowing for full custom styling and integration into different design systems.",
+          "name": "EOxStacInfo",
+          "members": [
+            {
+              "kind": "field",
+              "name": "allowHtml",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether to allow HTML in the property display",
+              "default": "false",
+              "attribute": "allow-html"
+            },
+            {
+              "kind": "field",
+              "name": "unstyled",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether to use unstyled mode",
+              "default": "false",
+              "attribute": "unstyled"
+            },
+            {
+              "kind": "field",
+              "name": "for",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "The identifier for the STAC resource to fetch",
+              "default": "\"\"",
+              "attribute": "for"
+            },
+            {
+              "kind": "field",
+              "name": "header",
+              "privacy": "public",
+              "type": {
+                "text": "Array<string | Filter>"
+              },
+              "description": "Keys of properties to display in the header",
+              "default": "[]",
+              "attribute": "header"
+            },
+            {
+              "kind": "field",
+              "name": "tags",
+              "privacy": "public",
+              "type": {
+                "text": "Array<string | Filter>"
+              },
+              "description": "Keys of properties to display to display as tags",
+              "default": "[]",
+              "attribute": "tags"
+            },
+            {
+              "kind": "field",
+              "name": "body",
+              "privacy": "public",
+              "type": {
+                "text": "Array<string | Filter>"
+              },
+              "description": "Keys of properties to display to display in the main body",
+              "default": "[]",
+              "attribute": "body"
+            },
+            {
+              "kind": "field",
+              "name": "featured",
+              "privacy": "public",
+              "type": {
+                "text": "Array<string | Filter>"
+              },
+              "description": "Keys of properties to display in the featured section",
+              "default": "[]",
+              "attribute": "featured"
+            },
+            {
+              "kind": "field",
+              "name": "footer",
+              "privacy": "public",
+              "type": {
+                "text": "Array<string | Filter>"
+              },
+              "description": "Keys of properties to display in the footer",
+              "default": "[]",
+              "attribute": "footer"
+            },
+            {
+              "kind": "field",
+              "name": "stacInfo",
+              "privacy": "public",
+              "type": {
+                "text": "Array<any>"
+              },
+              "description": "The state object containing the fetched STAC information",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "stacProperties",
+              "privacy": "public",
+              "type": {
+                "text": "Array<any>"
+              },
+              "description": "The state object containing the parsed STAC properties",
+              "default": "[]"
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fired when the STAC data has been loaded",
+              "name": "loaded"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<{ href: string, text: string, section?: string }>"
+              },
+              "description": "Fired when an anchor tag is clicked within the STAC info",
+              "name": "click:link"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<EOxActivityDetail>"
+              },
+              "description": "Fires on genuine user interactions, wrapping the original event for analytics tracking.",
+              "name": "eox:activity"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "allow-html",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether to allow HTML in the property display",
+              "default": "false",
+              "fieldName": "allowHtml"
+            },
+            {
+              "name": "unstyled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether to use unstyled mode",
+              "default": "false",
+              "fieldName": "unstyled"
+            },
+            {
+              "name": "for",
+              "type": {
+                "text": "string"
+              },
+              "description": "The identifier for the STAC resource to fetch",
+              "default": "\"\"",
+              "fieldName": "for"
+            },
+            {
+              "name": "header",
+              "type": {
+                "text": "Array<string | Filter>"
+              },
+              "description": "Keys of properties to display in the header",
+              "default": "[]",
+              "fieldName": "header"
+            },
+            {
+              "name": "tags",
+              "type": {
+                "text": "Array<string | Filter>"
+              },
+              "description": "Keys of properties to display to display as tags",
+              "default": "[]",
+              "fieldName": "tags"
+            },
+            {
+              "name": "body",
+              "type": {
+                "text": "Array<string | Filter>"
+              },
+              "description": "Keys of properties to display to display in the main body",
+              "default": "[]",
+              "fieldName": "body"
+            },
+            {
+              "name": "featured",
+              "type": {
+                "text": "Array<string | Filter>"
+              },
+              "description": "Keys of properties to display in the featured section",
+              "default": "[]",
+              "fieldName": "featured"
+            },
+            {
+              "name": "footer",
+              "type": {
+                "text": "Array<string | Filter>"
+              },
+              "description": "Keys of properties to display in the footer",
+              "default": "[]",
+              "fieldName": "footer"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "eox-stacinfo",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "EOxStacInfo",
+          "declaration": {
+            "name": "EOxStacInfo",
+            "module": "elements/stacinfo/src/main.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "eox-stacinfo",
+          "declaration": {
+            "name": "EOxStacInfo",
+            "module": "elements/stacinfo/src/main.js"
           }
         }
       ]

@@ -1,5 +1,9 @@
 import "../src/main.js";
-import { rendersAndStartsTour, iframeHandoff } from "./cases/index.js";
+import {
+  rendersAndStartsTour,
+  startsWithoutStorage,
+  iframeHandoff,
+} from "./cases/index.js";
 
 describe("eox-tour", () => {
   afterEach(() => {
@@ -14,5 +18,6 @@ describe("eox-tour", () => {
   });
 
   it("renders and starts the tour", rendersAndStartsTour);
+  it("starts the tour when storage access is denied", startsWithoutStorage);
   it("handles iframe handoff", iframeHandoff);
 });
