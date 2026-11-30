@@ -8,19 +8,17 @@ const { layoutElement } = TEST_SELECTORS;
 const containerResponsiveTest = () => {
   cy.mount(
     `
-    <div style="width: 500px; height: 400px;">
-      <eox-layout
-        gap="8"
-        style="--eox-layout-columns: minmax(120px, 180px) repeat(10, minmax(0, 1fr)) minmax(120px, 180px);"
-      >
-        <eox-layout-item id="auto-item" x="0" y="0" w="12/1/1" h="auto">
-          Toolbar
-        </eox-layout-item>
-        <eox-layout-item id="side-item" x="0" y="1" w="12/1/1" h="11">
-          Sidebar
-        </eox-layout-item>
-      </eox-layout>
-    </div>
+    <eox-layout
+      gap="8"
+      style="width: 500px; height: 400px; --eox-layout-columns: minmax(120px, 180px) repeat(10, minmax(0, 1fr)) minmax(120px, 180px);"
+    >
+      <eox-layout-item id="auto-item" x="0" y="0" w="12/1/1" h="auto">
+        Toolbar
+      </eox-layout-item>
+      <eox-layout-item id="side-item" x="0" y="1" w="12/1/1" h="11">
+        Sidebar
+      </eox-layout-item>
+    </eox-layout>
   `,
   ).as(layoutElement);
 
