@@ -5,6 +5,8 @@ Arrange interface panels on a grid using `eox-layout-item` elements.
 - [API documentation](https://eox-a.github.io/EOxElements/?path=/docs/elements-eox-layout--docs)
 - [Interactive example](https://eox-a.github.io/EOxElements/?path=/story/elements-eox-layout--primary)
 
+This element is a framework-agnostic web component. See Storybook for [React, Angular, Svelte, and Vue examples](https://eox-a.github.io/EOxElements/?path=/docs/usage--docs#using-web-components-with-frameworks) and the [Jupyter notebook wrapper](https://eox-a.github.io/EOxElements/?path=/docs/about--docs#jupyter-wrapper).
+
 ## Quickstart
 
 ```sh

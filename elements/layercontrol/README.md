@@ -5,6 +5,8 @@ List and manage the layers of a map so users can show, hide, and inspect them.
 - [API documentation](https://eox-a.github.io/EOxElements/?path=/docs/elements-eox-layercontrol--docs)
 - [Interactive example](https://eox-a.github.io/EOxElements/?path=/story/elements-eox-layercontrol--primary)
 
+This element is a framework-agnostic web component. See Storybook for [React, Angular, Svelte, and Vue examples](https://eox-a.github.io/EOxElements/?path=/docs/usage--docs#using-web-components-with-frameworks) and the [Jupyter notebook wrapper](https://eox-a.github.io/EOxElements/?path=/docs/about--docs#jupyter-wrapper).
+
 ## Quickstart
 
 ```sh
