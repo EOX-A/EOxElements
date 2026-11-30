@@ -35,17 +35,32 @@ jobs:
       - name: Install dependencies 🔧
         run: npm ci
         if: ${{ fromJSON(steps.release.outputs.releases_created) }}
-      - name: Build and publish package 🚀
-        env:
-          ELEMENT_PATHS: ${{ steps.release.outputs.paths_released }}
-        run: |
-          npm run styles && \
-          ROOT_DIR=$(pwd)
-          for path in `echo ${ELEMENT_PATHS//,/ } | tr -d '[]"'`
-          do \
-          cd $ROOT_DIR/$path && \
-          npm run types:generate && \
-          npm run build && \
-          npm publish --access=public
-          done
+      - name: Plan npm publish order
+        id: publish-plan
         if: ${{ fromJSON(steps.release.outputs.releases_created) }}
+        env:
+          RELEASE_PATHS: ${{ steps.release.outputs.paths_released }}
+        run: |
+          paths=$(node tasks/release-order.js)
+          printf 'paths=%s\n' "$paths" >> "$GITHUB_OUTPUT"
+      - name: Prepare and build released workspaces
+        if: ${{ fromJSON(steps.release.outputs.releases_created) }}
+        env:
+          RELEASE_PATHS: ${{ steps.publish-plan.outputs.paths }}
+        run: |
+          npm run styles
+          # Build-time type imports can reference workspaces outside this release.
+          npm run types:generate:all
+          paths=$(jq -r '.[]' <<< "$RELEASE_PATHS")
+          while IFS= read -r path; do
+            npm run build --workspace "$path"
+          done <<< "$paths"
+      - name: Publish released workspaces to npm
+        if: ${{ fromJSON(steps.release.outputs.releases_created) }}
+        env:
+          RELEASE_PATHS: ${{ steps.publish-plan.outputs.paths }}
+        run: |
+          paths=$(jq -r '.[]' <<< "$RELEASE_PATHS")
+          while IFS= read -r path; do
+            npm publish --workspace "$path" --access=public
+          done <<< "$paths"
