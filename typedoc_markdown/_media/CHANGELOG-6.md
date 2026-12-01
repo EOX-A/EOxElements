@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.11.1](https://github.com/EOX-A/EOxElements/compare/layercontrol-v1.11.0...layercontrol-v1.11.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* Case insensitive lookup for matching colormap ([#2720](https://github.com/EOX-A/EOxElements/issues/2720)) ([b82ca5a](https://github.com/EOX-A/EOxElements/commit/b82ca5a2a09396547ade8253b535080c3abc6f57))
+* Move globe updates to eox-map ([#2668](https://github.com/EOX-A/EOxElements/issues/2668)) ([7cc8411](https://github.com/EOX-A/EOxElements/commit/7cc841116e3f248c22ea034da3e486fb57b887fd))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * peerDependencies
+    * @eox/jsonform bumped from * to 1.15.1
+
 ## [1.11.0](https://github.com/EOX-A/EOxElements/compare/layercontrol-v1.10.1...layercontrol-v1.11.0) (2026-11-24)
 
 

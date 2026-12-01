@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/EOX-A/EOxElements/compare/tour-v1.2.0...tour-v1.2.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* Start tours when browser storage is unavailable ([#2709](https://github.com/EOX-A/EOxElements/issues/2709)) ([5ec0cfd](https://github.com/EOX-A/EOxElements/commit/5ec0cfd45cd9412d7f3eeeb3eae61cb1f4105982))
+
 ## [1.2.0](https://github.com/EOX-A/EOxElements/compare/tour-v1.1.0...tour-v1.2.0) (2026-11-24)
 
 

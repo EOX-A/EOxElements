@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/EOX-A/EOxElements/compare/layout-v1.2.0...layout-v1.3.0) (2026-12-01)
+
+
+### Features
+
+* Add container-aware responsive sizing ([#2719](https://github.com/EOX-A/EOxElements/issues/2719)) ([6bffdea](https://github.com/EOX-A/EOxElements/commit/6bffdea73991647aba4d9fc49811b86fb8809560))
+
 ## [1.2.0](https://github.com/EOX-A/EOxElements/compare/layout-v1.1.0...layout-v1.2.0) (2026-09-29)
 
 
