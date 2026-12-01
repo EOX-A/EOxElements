@@ -149,11 +149,17 @@ export const loadCodeMarkdownToolbarUnstyledTest = () => {
 
   cy.get(jsonForm).scrollTo(0, 200);
 
-  cy.get(jsonForm)
-    .shadow()
-    .within(() => {
-      cy.get(".markdown-toolbar").should("not.be.visible");
-    });
+  cy.get(jsonForm).then(($container) => {
+    const containerTop = $container[0].getBoundingClientRect().top;
+    cy.wrap($container)
+      .shadow()
+      .find(".markdown-toolbar")
+      .should(($el) => {
+        expect($el[0].getBoundingClientRect().bottom).to.be.at.most(
+          containerTop,
+        );
+      });
+  });
 };
 
 export default loadAceMarkdownTest;
