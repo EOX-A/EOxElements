@@ -8,6 +8,7 @@ import {
   mapWorkspaceTest,
   mapWorkspaceSlotsTest,
   mapSideBySideTest,
+  containerResponsiveTest,
 } from "./cases";
 
 describe("Layout", () => {
@@ -15,6 +16,8 @@ describe("Layout", () => {
   it("renders the correct number of layout items", () => renderItemsTest());
   it("renders the correct width of layout items", () => renderItemsWidthTest());
   it("renders the correct gap", () => renderGapTest());
+  it("adapts to container width and supports h=auto", () =>
+    containerResponsiveTest());
 });
 
 describe("Map Workspace", () => {

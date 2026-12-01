@@ -11,9 +11,15 @@
  * - `gap`: spacing between items
  * - `row-height`, `column-width`: control grid slot size
  * - `fill-grid`: automatically fills available space
+ * - `container-type: inline-size` is enabled on `:host` so `eox-layout-item` breakpoints respond to container width
+ *
+ * ## CSS Custom Properties
+ * - `--eox-layout-columns`: override `grid-template-columns` (e.g. for custom clamped sidebar tracks)
+ * - `--eox-layout-rows`: override `grid-template-rows`
  *
  * ## Responsive Layout
- * By providing three values for `x`, `y`, `w`, or `h`, items can be rendered differently on small, medium, and large screens.
+ * By providing three values for `x`, `y`, `w`, or `h`, items can be rendered differently on small, medium, and large container widths.
+ * Setting `h="auto"` on an `eox-layout-item` sizes the item to its content height (`align-self: start`) rather than spanning fixed grid rows.
  *
  * ## Story Examples
  * - Basic grid usage with positioned items
@@ -54,6 +60,7 @@ export class EOxLayout extends HTMLElement {
       :host {
         --row-height: ${this.getAttribute("row-height") || "1fr"};
         --column-width: ${this.getAttribute("column-width") || "1fr"};
+        container-type: inline-size;
         display: grid;
         padding: ${this.getAttribute("gap") || 0}px;
         height: 100%;
@@ -62,14 +69,14 @@ export class EOxLayout extends HTMLElement {
         ${
           this.getAttribute("fill-grid") !== null
             ? `
-          grid-template-columns: repeat(auto-fill, minmax(var(--column-width, 300px), 1fr));
-          grid-template-rows: repeat(auto-fill, minmax(0, var(--row-height, 300px)));
+          grid-template-columns: var(--eox-layout-columns, repeat(auto-fill, minmax(var(--column-width, 300px), 1fr)));
+          grid-template-rows: var(--eox-layout-rows, repeat(auto-fill, minmax(0, var(--row-height, 300px))));
           grid-auto-columns: var(--column-width, 300px);
           grid-auto-rows: var(--row-height, 300px);
           `
             : `
-          grid-template-columns: repeat(12, ${this.getAttribute("column-width") ? "var(--column-width)" : "minmax(0, var(--column-width))"});
-          grid-template-rows: repeat(12, ${this.getAttribute("row-height") ? "var(--row-height)" : "minmax(0, var(--row-height))"});
+          grid-template-columns: var(--eox-layout-columns, repeat(12, ${this.getAttribute("column-width") ? "var(--column-width)" : "minmax(0, var(--column-width))"}));
+          grid-template-rows: var(--eox-layout-rows, repeat(12, ${this.getAttribute("row-height") ? "var(--row-height)" : "minmax(0, var(--row-height))"}));
           `
         }
         overflow: auto;
@@ -124,34 +131,48 @@ export class EOxLayoutItem extends HTMLElement {
         }
           ${
             /**@type EOxLayout */ (this.parentElement)?.mediaBreakpoints
-              ?.map(
-                (bp, index) => `
-              @media (min-width: ${bp}px) {
+              ?.map((bp, index) => {
+                const wVal = withMediaBreakpoints(
+                  this.getAttribute("w"),
+                  index,
+                );
+                const hVal = withMediaBreakpoints(
+                  this.getAttribute("h"),
+                  index,
+                );
+                const xVal = withMediaBreakpoints(
+                  this.getAttribute("x"),
+                  index,
+                );
+                const yVal = withMediaBreakpoints(
+                  this.getAttribute("y"),
+                  index,
+                );
+                const isAutoHeight = hVal === "auto";
+                const isHidden = wVal === "0" || hVal === "0";
+                const fillGrid =
+                  this.parentElement &&
+                  this.parentElement.getAttribute("fill-grid") !== null;
+                return `
+              @container (min-width: ${bp}px) {
                 :host {
-                          ${
-                            this.parentElement &&
-                            this.parentElement.getAttribute("fill-grid") !==
-                              null
-                              ? `
-                          grid-column: span ${withMediaBreakpoints(this.getAttribute("w"), index)};
-                          grid-row: span ${withMediaBreakpoints(this.getAttribute("h"), index)};
-                          `
-                              : `            
-                            grid-column: ${parseInt(withMediaBreakpoints(this.getAttribute("x"), index)) + 1} / span ${withMediaBreakpoints(this.getAttribute("w"), index)};
-                            grid-row: ${parseInt(withMediaBreakpoints(this.getAttribute("y"), index)) + 1} / span ${withMediaBreakpoints(this.getAttribute("h"), index)};
-                        `
-                          }
-                  display: ${
-                    withMediaBreakpoints(this.getAttribute("w"), index) ===
-                      "0" ||
-                    withMediaBreakpoints(this.getAttribute("h"), index) === "0"
-                      ? `none`
-                      : `block`
+                  ${
+                    fillGrid
+                      ? `
+                    grid-column: span ${wVal};
+                    grid-row: ${isAutoHeight ? "auto" : `span ${hVal}`};
+                    `
+                      : `
+                    grid-column: ${parseInt(xVal) + 1} / span ${wVal};
+                    grid-row: ${parseInt(yVal) + 1} / ${isAutoHeight ? "auto" : `span ${hVal}`};
+                    `
                   }
+                  ${isAutoHeight ? "align-self: start; height: fit-content;" : ""}
+                  display: ${isHidden ? "none" : "block"};
                 }
               }
-              `,
-              )
+              `;
+              })
               .join("\n")
           }
       </style>
