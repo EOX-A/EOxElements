@@ -33,7 +33,7 @@ function createGlobeStub() {
     getLonLatFromPixelTerrain: () => new LonLat(0, 0),
     getCartesianFromPixelTerrain: () => null,
     getCartesianFromPixelEllipsoid: () => null,
-    camera: { eye: new Vec3(1, 0, 0) },
+    camera: { eye: new Vec3(1, 0, 0), getHeight: () => 1e6 },
     flyCartesian: cy.stub(),
   };
   const globe = /** @type {Globe} */ (
@@ -69,7 +69,7 @@ function wmsDefinition() {
     properties: { id: "dynamic" },
     source: {
       type: "TileWMS",
-      url: new URL("test-wms", window.location.href).href,
+      url: `${window.location.origin}/test-wms`,
       params: { LAYERS: "test" },
     },
     interactions: [
@@ -307,9 +307,15 @@ export function testDetachedGlobeRegistration() {
 
 /** Dynamic WMS selection retains its functional event and exactly one user-activity envelope. */
 export function testDynamicGlobeSelection() {
-  cy.intercept("**/test-wms*", {
-    fixture: "map/test/fixtures/tiles/osm/0/0/0.png",
-  });
+  // One route: tiles get an image, GetFeatureInfo the picked feature.
+  cy.intercept("**/test-wms*", (request) =>
+    request.url.includes("GetFeatureInfo")
+      ? request.reply({
+          type: "FeatureCollection",
+          features: [{ type: "Feature", properties: { name: "picked" } }],
+        })
+      : request.reply({ fixture: "map/test/fixtures/tiles/osm/0/0/0.png" }),
+  );
   withMap((map) => {
     const { planet } = activate(map);
     const selected = cy.spy();
@@ -319,20 +325,20 @@ export function testDynamicGlobeSelection() {
     map.layers = [wmsDefinition()];
     expect(activity).not.to.have.been.called;
     const layer = planet.getLayerByName("dynamic");
-    const event = {
-      pos: { x: 0, y: 0 },
-      pickingObject: { _layer: layer, properties: { name: "picked" } },
-    };
+    // WMS layers have no entities; their features come from GetFeatureInfo.
+    const event = { pos: { x: 0, y: 0 }, pickingObject: null };
     layer.events.dispatch(layer.events.lclick, event);
-    expect(selected).to.have.been.calledOnce;
-    expect(selected.firstCall.args[0].detail.feature.get("name")).to.equal(
-      "picked",
-    );
-    expect(activity).to.have.been.calledOnce;
-    expect(activity.firstCall.args[0].detail).to.include({
-      element: "eox-map",
-      action: "select",
-      originalEvent: event,
+    cy.wrap(selected).should("have.been.calledOnce");
+    cy.then(() => {
+      expect(selected.firstCall.args[0].detail.feature.get("name")).to.equal(
+        "picked",
+      );
+      expect(activity).to.have.been.calledOnce;
+      expect(activity.firstCall.args[0].detail).to.include({
+        element: "eox-map",
+        action: "select",
+        originalEvent: event,
+      });
     });
   });
 }
@@ -350,7 +356,7 @@ export function testSameIdGlobeReplacement() {
     const replacement = new TileLayer({
       properties: { id: "dynamic", _jsonDefinition: wmsDefinition() },
       source: new TileWMS({
-        url: new URL("test-wms", window.location.href).href,
+        url: `${window.location.origin}/test-wms`,
         params: { LAYERS: "test" },
       }),
     });

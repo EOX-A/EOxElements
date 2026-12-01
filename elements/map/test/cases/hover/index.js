@@ -9,3 +9,7 @@ export { default as disableTooltip } from "./disable-tooltip";
 export { default as displayTooltipOneLayerVisible } from "./display-tooltip-one-layer-visible";
 export { default as displayTooltipOnWMS } from "./display-wms-getFeatureInfo-tooltip";
 export { default as displayTooltipCogWithCustomTooltip } from "./display-cog-tooltip-custom";
+export {
+  testGlobeHoverSelection,
+  testGlobeHoverLayerStyle,
+} from "./globe-hover.js";
