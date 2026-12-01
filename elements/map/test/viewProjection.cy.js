@@ -6,6 +6,7 @@ import {
   initProjection,
   specialProjection,
   checkGetProj,
+  loadCrs84Geojson,
 } from "./cases/projection";
 
 /**
@@ -42,4 +43,7 @@ describe("view projections", () => {
    * Test case to check getProj projection guessing logic
    */
   it("correctly guesses projection from coordinates", () => checkGetProj());
+
+  it("reprojects GeoJSON with a CRS84 URN into a polar view", () =>
+    loadCrs84Geojson());
 });
