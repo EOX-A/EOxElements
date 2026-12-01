@@ -59,5 +59,7 @@ export const testGlobeZoomExtent = () => {
   cy.get("eox-map").then(($el) => {
     $el[0].projection = "EPSG:3857";
   });
-  cy.get("eox-map").should(($el) => expect($el[0].globeEnabled).to.equal(false));
+  cy.get("eox-map").should(($el) =>
+    expect($el[0].globeEnabled).to.equal(false),
+  );
 };
