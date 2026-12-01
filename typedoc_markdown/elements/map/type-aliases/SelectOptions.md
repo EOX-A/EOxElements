@@ -8,7 +8,7 @@
 
 > **SelectOptions** = `Omit`\<`Options`, `"condition"`\> & `object`
 
-Defined in: [elements/map/src/types.ts:56](https://github.com/EOX-A/EOxElements/blob/abfd33d97ad705e31f6d0b084f3d132cb8fd0305/elements/map/src/types.ts#L56)
+Defined in: [elements/map/src/types.ts:56](https://github.com/EOX-A/EOxElements/blob/b82ca5a2a09396547ade8253b535080c3abc6f57/elements/map/src/types.ts#L56)
 
 ## Type Declaration
 

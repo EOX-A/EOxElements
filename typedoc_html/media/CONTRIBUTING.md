@@ -32,6 +32,7 @@ Additionally, we enforce a **7-day quarantine for fresh packages** (`min-release
 - **Run all commands from the root level**: This repository uses npm workspaces, but testing is handled via a root Cypress configuration.
 - To run component tests for a specific element: `npx cypress run --component --spec "elements/[element-name]/test/*.cy.js"`.
 - To build an element: `npm run build -w @eox/<element-name>`.
+- Put sibling workspace packages used only for local development (for example, in tests or stories) in the private root `package.json` under `devDependencies`, using `"*"` to match the local workspace version. Keep runtime dependencies in the element's own `dependencies`. Release Please treats sibling `devDependencies` in publishable element manifests as a need for standalone release, so adding it there instead would cause unnecessary patch release.
 
 ### 3. Branching & Changes
 
