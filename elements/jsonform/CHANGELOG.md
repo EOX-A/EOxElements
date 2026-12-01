@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.1](https://github.com/EOX-A/EOxElements/compare/jsonform-v1.15.0...jsonform-v1.15.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* Attribute tc-range-slider and drawupdate user interactions ([#2718](https://github.com/EOX-A/EOxElements/issues/2718)) ([abfd33d](https://github.com/EOX-A/EOxElements/commit/abfd33d97ad705e31f6d0b084f3d132cb8fd0305))
+
 ## [1.15.0](https://github.com/EOX-A/EOxElements/compare/jsonform-v1.14.2...jsonform-v1.15.0) (2026-11-24)
 
 
