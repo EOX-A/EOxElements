@@ -48,7 +48,10 @@ export function registerGlobeLayerSynchronization(EOxMap, globe, mapPool) {
     /** @param {OLLayer} layer - The OL layer to observe. */
     const subscribe = (layer) => {
       if (!subscriptions.has(layer)) {
-        subscriptions.set(layer, setupLayerListeners(layer, globe, mapPool));
+        subscriptions.set(
+          layer,
+          setupLayerListeners(layer, globe, mapPool, EOxMap),
+        );
       }
     };
 

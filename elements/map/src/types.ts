@@ -82,6 +82,18 @@ export type SelectOptions = Omit<
   precision?: number;
 };
 
+/**
+ * Where a select interaction was triggered, in 2D or on the globe.
+ */
+export type SelectPointer = {
+  /** Pixel in the map element. */
+  pixel: number[];
+  /** Coordinate in the view projection, if the pointer hit the ground. */
+  coordinate?: import("ol/coordinate").Coordinate;
+  /** The event that triggered the selection. */
+  originalEvent: unknown;
+};
+
 export type ClusterExplodeOptions =
   import("ol/interaction/Interaction").InteractionOptions & {
     id: string | number;
