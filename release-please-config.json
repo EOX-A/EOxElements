@@ -69,12 +69,7 @@
     },
     "a2ui": {}
   },
-  "plugins": [
-    "sentence-case",
-    {
-      "type": "node-workspace"
-    }
-  ],
+  "plugins": ["sentence-case"],
   "bump-minor-pre-major": true,
   "pull-request-header": "New release prepared:",
   "release-type": "node",

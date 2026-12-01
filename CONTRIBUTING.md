@@ -32,7 +32,13 @@ Additionally, we enforce a **7-day quarantine for fresh packages** (`min-release
 - **Run all commands from the root level**: This repository uses npm workspaces, but testing is handled via a root Cypress configuration.
 - To run component tests for a specific element: `npx cypress run --component --spec "elements/[element-name]/test/*.cy.js"`.
 - To build an element: `npm run build -w @eox/<element-name>`.
-- Put sibling workspace packages used only for local development (for example, in tests or stories) in the private root `package.json` under `devDependencies`, using `"*"` to match the local workspace version. Keep runtime dependencies in the element's own `dependencies`. Release Please treats sibling `devDependencies` in publishable element manifests as a need for standalone release, so adding it there instead would cause unnecessary patch release.
+- Put sibling workspace packages used only for repository development (for example, in tests or stories) in the private root `package.json` under `devDependencies`, using `"*"` to match the local workspace version. Declare runtime dependencies in the consuming workspace.
+
+#### Internal dependency releases
+
+Release Please selects workspaces by their release-worthy commits. When an internal dependency and its consumer are both in that release plan, the generated release PR raises the consumer's compatible runtime minimum and regenerates `package-lock.json`. Keep the old range in feature PRs while the new version is still unpublished. If a batch contains an incompatible runtime range, review the range and the consumer's compatibility before releasing them together.
+
+`prepare-release-pr.mjs` validates the proposed checkout with `npm ci` and installs co-released tarballs outside the workspace before updating the bot PR. Run its offline regression fixture with `node --test scripts/release-workspaces.test.mjs`. The publish job uses the reviewed manifests and publishes runtime dependencies first.
 
 ### 3. Branching & Changes
 

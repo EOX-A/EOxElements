@@ -5,18 +5,23 @@ on:
     branches:
       - "main"
 
-permissions:
-  contents: write
-  pull-requests: write
-  id-token: write # Required for OIDC
+concurrency:
+  group: release-please-${{ github.ref }}
 
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write # Required for npm trusted publishing
     steps:
-      - name: Release Please! 🤖
+      - name: Create GitHub releases
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         id: release
+        with:
+          # Remove this to restore stock PR creation when issue #2725 is resolved.
+          skip-github-pull-request: true
       - name: Checkout 🛎️
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         # these if statements ensure that a publication only occurs when
@@ -43,8 +48,45 @@ jobs:
           npm run styles
           # Build-time type imports can reference workspaces outside this release.
           npm run types:generate:all
-          paths=$(jq -er '.[]' <<< "$RELEASE_PATHS")
+          paths=$(node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          import { readWorkspaces, runtimePublishOrder } from './scripts/release-workspaces.mjs';
+          const { packages } = JSON.parse(readFileSync('release-please-config.json', 'utf8'));
+          const paths = JSON.parse(process.env.RELEASE_PATHS);
+          if (!Array.isArray(paths) || !paths.length ||
+              !paths.every(path => typeof path === 'string' && Object.hasOwn(packages, path))) {
+            throw new Error('Invalid released workspace paths');
+          }
+          console.log(runtimePublishOrder(readWorkspaces(process.cwd(), paths)).join('\n'));
+          JS
+          )
           while IFS= read -r path; do
             npm run build --workspace "$path"
             npm publish --workspace "$path" --access=public
           done <<< "$paths"
+
+  # Temporary PR writer. Remove this job after verifying the stock action per
+  # https://github.com/EOX-A/EOxElements/issues/2725. Keep candidate validation.
+  prepare-release-pr:
+    needs: release-please
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install release tooling
+        run: npm ci --no-audit --no-fund
+      - name: Prepare and validate the release PR
+        env:
+          RELEASE_PLEASE_TOKEN: ${{ github.token }}
+        run: node scripts/prepare-release-pr.mjs
