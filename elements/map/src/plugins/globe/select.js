@@ -133,15 +133,21 @@ export function highlightGlobeEntitiesById(EOxMap, olLayer) {
 function getSelectionStyles(EOxMap, olLayer, entity) {
   const feature = entityFeatures.get(entity);
   if (!feature) return [];
-  return Object.values(EOxMap.selectInteractions || {})
-    .filter(
-      (interaction) =>
-        interaction.active &&
-        interaction.options?.style &&
-        interaction.selectLayer?.get("id") === olLayer.get("id") &&
-        interaction.selectedFids?.includes(interaction.getId(feature)),
-    )
-    .map((interaction) => interaction.options.style);
+  return (
+    Object.values(EOxMap.selectInteractions || {})
+      .filter(
+        (interaction) =>
+          interaction.active &&
+          interaction.selectStyleLayer?.get("_jsonDefinition")?.style &&
+          interaction.selectLayer?.get("id") === olLayer.get("id") &&
+          interaction.selectedFids?.includes(interaction.getId(feature)),
+      )
+      // The 2D select layer holds `style` or the style of a custom select `layer`.
+      .map(
+        (interaction) =>
+          interaction.selectStyleLayer?.get("_jsonDefinition")?.style,
+      )
+  );
 }
 
 /**
@@ -579,7 +585,17 @@ function getSourceFeature(interaction, entity) {
   const id = interaction.getId(copy);
   const source = interaction.selectLayer.getSource();
   const features = source instanceof VectorSource ? source.getFeatures() : [];
-  return features.find((feature) => interaction.getId(feature) === id) ?? copy;
+  const sourceFeature = features.find(
+    (feature) => interaction.getId(feature) === id,
+  );
+  if (sourceFeature) return sourceFeature;
+  // The copy is in EPSG:4326; hand out one in the view projection, as a source feature is.
+  const feature = copy.clone();
+  feature.setId(copy.getId());
+  feature
+    .getGeometry()
+    ?.transform("EPSG:4326", interaction.eoxMap.map.getView().getProjection());
+  return feature;
 }
 
 /**
