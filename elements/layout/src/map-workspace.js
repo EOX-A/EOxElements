@@ -19,6 +19,7 @@ export class EOxMapWorkspace extends HTMLElement {
           height: 100%;
           flex: 1 1 100%;
           overflow: hidden;
+          container-type: inline-size;
         }
         ::slotted([slot="map"]) {
           position: absolute !important;
@@ -33,7 +34,7 @@ export class EOxMapWorkspace extends HTMLElement {
           position: absolute;
           top: 1rem;
           left: 1rem;
-          width: 400px;
+          width: var(--eox-workspace-sidebar-width, clamp(280px, 24cqi, 380px));
           max-width: calc(100% - 2rem);
           max-height: calc(100% - 2rem);
           z-index: 10;
@@ -49,7 +50,7 @@ export class EOxMapWorkspace extends HTMLElement {
           position: absolute;
           top: 1rem;
           right: 1rem;
-          width: 400px;
+          width: var(--eox-workspace-sidebar-width, clamp(280px, 24cqi, 380px));
           max-width: calc(100% - 2rem);
           max-height: calc(100% - 2rem);
           z-index: 10;
@@ -61,10 +62,29 @@ export class EOxMapWorkspace extends HTMLElement {
           overflow-x: hidden;
           padding: 4px;
         }
-        @media (max-width: 900px) {
+        @container (max-width: 900px) {
           .sidebar, .sidebar-left, .sidebar-right {
             width: min(320px, calc(50% - 1.5rem));
             max-width: calc(50% - 1.5rem);
+          }
+        }
+        @container (max-width: 600px) {
+          .sidebar, .sidebar-left {
+            top: 0.5rem;
+            left: 0.5rem;
+            right: 0.5rem;
+            width: auto;
+            max-width: calc(100% - 1rem);
+            max-height: 45%;
+          }
+          .sidebar-right {
+            top: auto;
+            bottom: 0.5rem;
+            left: 0.5rem;
+            right: 0.5rem;
+            width: auto;
+            max-width: calc(100% - 1rem);
+            max-height: 45%;
           }
         }
         .sidebar::-webkit-scrollbar, .sidebar-left::-webkit-scrollbar, .sidebar-right::-webkit-scrollbar {

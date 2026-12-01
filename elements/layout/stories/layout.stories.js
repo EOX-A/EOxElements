@@ -9,6 +9,7 @@ import {
   ScrollStory,
   FillGridStory,
   ResponsiveStory,
+  ContainerResponsiveStory,
 } from "./index";
 
 export default {
@@ -51,3 +52,8 @@ export const FillGrid = FillGridStory;
  * By providing three values instead of one for `x`, `y`, `w` or `h`, items can be rendered differently on different screen sizes (small/medium/large).
  */
 export const Responsive = ResponsiveStory;
+
+/**
+ * Container-aware responsive layout using `@container` queries, `--eox-layout-columns` for clamped sidebars, and `h="auto"` for content-sized toolbars.
+ */
+export const ContainerResponsive = ContainerResponsiveStory;
