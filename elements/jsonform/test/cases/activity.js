@@ -278,7 +278,7 @@ export const recreatedActivityTest = () => {
       /** @type {unknown} */ (spy)
     ).getCalls();
     const signals = calls.map((call) => call.args[2]?.signal).filter(Boolean);
-    expect(signals).to.have.length(6);
+    expect(signals).to.have.length(7);
     cy.get("eox-jsonform").then(([element]) => {
       /** @type {import("../../src/main").EOxJSONForm} */ (element).schema = {
         ...schema,

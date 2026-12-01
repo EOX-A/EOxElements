@@ -57,13 +57,17 @@ export const createEditor = (element) => {
   formEle.addEventListener("input", removeHideErrors, { signal });
   formEle.addEventListener("change", removeHideErrors, { signal });
 
-  /** @param {Event} event - A candidate interaction that may change the value */
+  /** @param {Event & { isUser?: boolean }} event - A candidate interaction that may change the value */
   const markUserDirty = (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
+    const isDrawUpdate = event.type === "drawupdate" && event.isUser === true;
     const isValueInput =
       event.type !== "click" &&
-      target.matches("input, textarea, select, [contenteditable]");
+      event.type !== "drawupdate" &&
+      target.matches(
+        "input, textarea, select, [contenteditable], tc-range-slider",
+      );
     const button = target.closest("button");
     const isExcludedButton =
       button &&
@@ -72,13 +76,17 @@ export const createEditor = (element) => {
           ".json-editor-btntype-toggle, .json-editor-btn-collapse, .json-editor-btntype-properties, .json-editor-btntype-editjson, .json-editor-btntype-cancel",
         ));
     const isButtonClick = event.type === "click" && button && !isExcludedButton;
-    if (!isValueInput && !isButtonClick) return;
+    if (!isDrawUpdate && !isValueInput && !isButtonClick) return;
 
     element._isUserDirty = true;
   };
   formEle.addEventListener("input", markUserDirty, { capture: true, signal });
   formEle.addEventListener("change", markUserDirty, { capture: true, signal });
   formEle.addEventListener("click", markUserDirty, { capture: true, signal });
+  formEle.addEventListener("drawupdate", markUserDirty, {
+    capture: true,
+    signal,
+  });
 
   // Force validation on input for textareas and inputs
   formEle.addEventListener(
