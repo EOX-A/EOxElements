@@ -3,7 +3,7 @@ import { dispatchElementEvent } from "@eox/elements-utils";
 import Feature from "ol/Feature";
 import ImageWMS from "ol/source/ImageWMS.js";
 import TileWMS from "ol/source/TileWMS.js";
-import { register } from "ol/proj/proj4.js";
+import registerProj4 from "../../helpers/register-proj4";
 import proj4 from "proj4";
 import { transform } from "../../helpers/index.js";
 import { flatStyleLikeToStyleFunction } from "ol/render/canvas/style.js";
@@ -263,7 +263,7 @@ export function parseFeatureInfoResponse(responseText) {
 function pickedCoordinate(lonLat, options) {
   if (options?.projection && !proj4.defs(options.projection.name)) {
     proj4.defs(options.projection.name, options.projection.proj4_string);
-    register(proj4);
+    registerProj4();
   }
   const coordinates = transform(
     [lonLat.lon, lonLat.lat],

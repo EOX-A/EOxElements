@@ -1,6 +1,6 @@
 import proj4 from "proj4";
 import { get as getProj } from "ol/proj";
-import { register } from "ol/proj/proj4";
+import registerProj4 from "./register-proj4";
 
 /**
  * Registers a projection under a given name using a proj4 definition.
@@ -18,8 +18,7 @@ export default function registerProjection(
   // Register the projection with proj4 using the provided name and definition
   proj4.defs(name, projection);
 
-  // Register the projection with proj4 using the provided name and definition
-  register(proj4);
+  registerProj4();
 
   // If an extent is provided, set it on the projection in OpenLayers
   if (typeof extent !== "undefined") getProj(name).setExtent(extent);
