@@ -14,6 +14,7 @@ import registerProj4 from "./register-proj4";
 import { get as getProjection, transform } from "ol/proj.js";
 import proj4 from "proj4";
 import { unByKey } from "ol/Observable.js";
+import { getGlobeViewForExtent } from "../plugins/globe/openglobus.js";
 import {
   highlightGlobeEntitiesById,
   placeGlobeTooltip,
@@ -521,15 +522,32 @@ export class EOxSelectInteraction {
   /**
    * Pans the map to the specified feature or extent.
    * @param {Feature | RenderFeature | import("ol/extent").Extent} featureOrExtent - The feature or extent to pan to.
-   * @param {object} [options] - Additional options for the panning animation.
+   * @param {import("ol/View").FitOptions} [options] - Additional options for the panning animation.
    */
   panIntoFeature = (featureOrExtent, options) => {
+    const fitOptions = options || { duration: 750 };
     const extent =
       featureOrExtent instanceof Feature ||
       featureOrExtent instanceof RenderFeature
         ? featureOrExtent.getGeometry().getExtent()
         : featureOrExtent;
-    this.eoxMap.map.getView().fit(extent, options || { duration: 750 });
+    const view = this.eoxMap.map.getView();
+    if (!this.eoxMap.globe) {
+      view.fit(extent, fitOptions);
+      return;
+    }
+    const { center, zoom } = getGlobeViewForExtent(
+      this.eoxMap,
+      extent,
+      fitOptions.padding,
+    );
+    view.animate({
+      center,
+      zoom: Math.min(zoom, fitOptions.maxZoom ?? Infinity),
+      // `view.fit` is instant without a duration, `view.animate` takes 1 s.
+      duration: fitOptions.duration,
+      easing: fitOptions.easing,
+    });
   };
 
   /**
