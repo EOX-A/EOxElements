@@ -54,4 +54,10 @@ export const testGlobeZoomExtent = () => {
     $el[0].map.getView().fit([1060000, 5830000, 1910000, 6280000]);
   });
   expectCameraAt([13.5, 47.5], 4);
+
+  // Frees the globe's WebGL context; unmounting only pauses it.
+  cy.get("eox-map").then(($el) => {
+    $el[0].projection = "EPSG:3857";
+  });
+  cy.get("eox-map").should(($el) => expect($el[0].globeEnabled).to.equal(false));
 };

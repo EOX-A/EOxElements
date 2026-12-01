@@ -96,6 +96,7 @@ export const testGlobeViewTilt = () => {
     expect(target.lon).to.be.closeTo(10, 1);
     expect(target.lat).to.be.closeTo(50, 1);
   });
+  leaveGlobe("eox-map");
 };
 
 /**
