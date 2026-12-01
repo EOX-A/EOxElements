@@ -8,7 +8,7 @@
 
 > **GlobeConfig** = `object`
 
-Defined in: [elements/map/src/types.ts:261](https://github.com/EOX-A/EOxElements/blob/b9d840988ed0e80648d707275e9c23487b67701e/elements/map/src/types.ts#L261)
+Defined in: [elements/map/src/types.ts:261](https://github.com/EOX-A/EOxElements/blob/e5d75fd2e4ea880411d29a36c3b06f5e3f4ae7f4/elements/map/src/types.ts#L261)
 
 Configuration for the globe projection.
 
@@ -18,7 +18,7 @@ Configuration for the globe projection.
 
 > `optional` **atmosphere?**: `boolean`
 
-Defined in: [elements/map/src/types.ts:276](https://github.com/EOX-A/EOxElements/blob/b9d840988ed0e80648d707275e9c23487b67701e/elements/map/src/types.ts#L276)
+Defined in: [elements/map/src/types.ts:276](https://github.com/EOX-A/EOxElements/blob/e5d75fd2e4ea880411d29a36c3b06f5e3f4ae7f4/elements/map/src/types.ts#L276)
 
 Whether to draw an atmosphere around the globe.
 Defaults to false.
@@ -29,7 +29,7 @@ Defaults to false.
 
 > `optional` **stars?**: `boolean` \| [`GlobeStarFaces`](GlobeStarFaces.md)
 
-Defined in: [elements/map/src/types.ts:284](https://github.com/EOX-A/EOxElements/blob/b9d840988ed0e80648d707275e9c23487b67701e/elements/map/src/types.ts#L284)
+Defined in: [elements/map/src/types.ts:284](https://github.com/EOX-A/EOxElements/blob/e5d75fd2e4ea880411d29a36c3b06f5e3f4ae7f4/elements/map/src/types.ts#L284)
 
 Stars around the globe: `true` for the default star map, or the image
 URLs of six cube faces. Applies when the globe is created.
@@ -46,7 +46,7 @@ https://www.solarsystemscope.com/textures/
 
 > `optional` **terrain?**: `boolean`
 
-Defined in: [elements/map/src/types.ts:266](https://github.com/EOX-A/EOxElements/blob/b9d840988ed0e80648d707275e9c23487b67701e/elements/map/src/types.ts#L266)
+Defined in: [elements/map/src/types.ts:266](https://github.com/EOX-A/EOxElements/blob/e5d75fd2e4ea880411d29a36c3b06f5e3f4ae7f4/elements/map/src/types.ts#L266)
 
 Option for whether or not there will be terrain on the globe projection.
 Defaults to false.
@@ -57,7 +57,7 @@ Defaults to false.
 
 > `optional` **useHighLOD?**: `boolean`
 
-Defined in: [elements/map/src/types.ts:271](https://github.com/EOX-A/EOxElements/blob/b9d840988ed0e80648d707275e9c23487b67701e/elements/map/src/types.ts#L271)
+Defined in: [elements/map/src/types.ts:271](https://github.com/EOX-A/EOxElements/blob/e5d75fd2e4ea880411d29a36c3b06f5e3f4ae7f4/elements/map/src/types.ts#L271)
 
 Whether use high level of details or not.
 Defaults to false.
