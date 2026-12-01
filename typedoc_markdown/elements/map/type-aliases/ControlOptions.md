@@ -8,4 +8,4 @@
 
 > **ControlOptions** = `Options`
 
-Defined in: [elements/map/src/types.ts:99](https://github.com/EOX-A/EOxElements/blob/e5d75fd2e4ea880411d29a36c3b06f5e3f4ae7f4/elements/map/src/types.ts#L99)
+Defined in: [elements/map/src/types.ts:99](https://github.com/EOX-A/EOxElements/blob/a1d75ba1800504f840304c4fcbd964d2db1a8800/elements/map/src/types.ts#L99)

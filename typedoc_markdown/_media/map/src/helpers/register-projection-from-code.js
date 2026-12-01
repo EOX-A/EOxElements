@@ -1,16 +1,13 @@
-import { fromEPSGCode, register } from "ol/proj/proj4";
-import proj4 from "proj4";
+import { fromProjectionCode } from "ol/proj/proj4.js";
+import registerProj4 from "./register-proj4.js";
 
 /**
- * Fetches the projection definition for a given EPSG code from epsg.io and registers the projection using proj4.
+ * Registers a projection by code, looking up unknown definitions on spatialreference.org by default.
  *
- * @param {string | number} code - The EPSG code (e.g., 4326 or 'EPSG:4326').
+ * @param {string | number} code - An authority-qualified code (e.g., 'EPSG:4326') or a numeric EPSG code (e.g., 4326).
  * @returns {Promise<import("ol/proj/Projection").default>} - A promise that resolves to the registered projection.
  */
 export default async function registerProjectionFromCode(code) {
-  // Register proj4 with OpenLayers to allow handling of custom projections
-  register(proj4);
-
-  // Fetch and register the projection definition from epsg.io using the provided EPSG code=
-  return await fromEPSGCode(code);
+  registerProj4();
+  return fromProjectionCode(typeof code === "number" ? `EPSG:${code}` : code);
 }

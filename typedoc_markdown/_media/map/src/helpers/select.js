@@ -10,7 +10,7 @@ import { getUid } from "ol/util";
 import VectorTile from "ol/layer/VectorTile";
 import ImageWMS from "ol/source/ImageWMS.js";
 import TileWMS from "ol/source/TileWMS.js";
-import { register } from "ol/proj/proj4.js";
+import registerProj4 from "./register-proj4";
 import { get as getProjection, transform } from "ol/proj.js";
 import proj4 from "proj4";
 import { unByKey } from "ol/Observable.js";
@@ -118,7 +118,7 @@ export class EOxSelectInteraction {
             options.projection?.name,
             options?.projection?.proj4_string,
           );
-          register(proj4);
+          registerProj4();
         }
       }
       const outProjection = getProjection(

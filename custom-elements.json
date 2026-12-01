@@ -3843,13 +3843,13 @@
               "parameters": [
                 {
                   "name": "code",
-                  "description": "The EPSG code (e.g., 4326 or 'EPSG:4326').",
+                  "description": "An authority-qualified code (e.g., 'EPSG:4326') or a numeric EPSG code (e.g., 4326).",
                   "type": {
                     "text": "string | number"
                   }
                 }
               ],
-              "description": "Fetches the projection definition for a given EPSG code from epsg.io and registers the projection using proj4.",
+              "description": "Registers a projection by code, looking up unknown definitions on spatialreference.org by default.",
               "return": {
                 "type": {
                   "text": "Promise<default>"
