@@ -55,8 +55,15 @@ const getLegendConfig = (legendConfig, data, colormapRegistry) => {
         // Dynamic colormap range lookup
         if (activeLegend.rangeProperty && colormapRegistry) {
           const colormapName = flatData[activeLegend.rangeProperty];
-          if (colormapName && colormapRegistry[colormapName]) {
-            activeLegend.range = colormapRegistry[colormapName];
+          const lowercaseName =
+            typeof colormapName === "string" ? colormapName.toLowerCase() : "";
+          const range =
+            colormapName &&
+            (colormapRegistry[colormapName] ??
+              colormapRegistry[lowercaseName] ??
+              colormapRegistry[lowercaseName.toUpperCase()]);
+          if (range) {
+            activeLegend.range = range;
             delete activeLegend.rangeProperty;
           } else if (colormapName) {
             // fallback in case colormap not in registry

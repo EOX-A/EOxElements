@@ -9,7 +9,14 @@ export function showTourOrNot(EOxTour) {
     return;
   }
 
-  const stored = localStorage.getItem(EOxTour.TOUR_KEY);
+  let stored;
+  try {
+    stored = localStorage.getItem(EOxTour.TOUR_KEY);
+  } catch {
+    EOxTour.driver.drive();
+    return;
+  }
+
   let parsed = null;
   try {
     parsed = JSON.parse(stored);
@@ -18,24 +25,22 @@ export function showTourOrNot(EOxTour) {
   }
 
   const shouldSkip =
-    parsed === true ||
+    (parsed === true && !EOxTour.id) ||
     (parsed && typeof parsed === "object" && parsed[EOxTour.id]);
 
-  if (shouldSkip) {
-    if (typeof parsed === "boolean" && parsed === true && EOxTour.id) {
-      localStorage.removeItem(EOxTour.TOUR_KEY);
-      showTourOrNot(EOxTour);
-      return;
-    }
-    return;
-  }
+  if (shouldSkip) return;
 
   EOxTour.driver.drive();
-  if (EOxTour.id) {
-    const updated = typeof parsed === "object" && parsed !== null ? parsed : {};
-    updated[EOxTour.id] = true;
-    localStorage.setItem(EOxTour.TOUR_KEY, JSON.stringify(updated));
-  } else {
-    localStorage.setItem(EOxTour.TOUR_KEY, "true");
+  try {
+    if (EOxTour.id) {
+      const updated =
+        typeof parsed === "object" && parsed !== null ? parsed : {};
+      updated[EOxTour.id] = true;
+      localStorage.setItem(EOxTour.TOUR_KEY, JSON.stringify(updated));
+    } else {
+      localStorage.setItem(EOxTour.TOUR_KEY, "true");
+    }
+  } catch {
+    // The tour can still run if its seen state cannot be saved.
   }
 }
