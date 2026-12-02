@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.11.2](https://github.com/EOX-A/EOxElements/compare/layercontrol-v1.11.1...layercontrol-v1.11.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* Geozarr non-temporal dimensions (depth) slider creation rework ([#2689](https://github.com/EOX-A/EOxElements/issues/2689)) ([fb71e55](https://github.com/EOX-A/EOxElements/commit/fb71e55480435583a094ef104b5ff0ce8385a4cb))
+* Geozarr use visualization_range for presetting the range default if available, use valid_range for eligible min/max which was available up to now ([#2701](https://github.com/EOX-A/EOxElements/issues/2701)) ([7cd83cb](https://github.com/EOX-A/EOxElements/commit/7cd83cba7d138a01d40d3a54df662327cd4a4cb2))
+* Prevent GeoZarr variable switch loops and redundant dimension/style updates ([#2706](https://github.com/EOX-A/EOxElements/issues/2706)) ([b9d8409](https://github.com/EOX-A/EOxElements/commit/b9d840988ed0e80648d707275e9c23487b67701e))
+
 ## [1.11.1](https://github.com/EOX-A/EOxElements/compare/layercontrol-v1.11.0...layercontrol-v1.11.1) (2026-12-01)
 
 

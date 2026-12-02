@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.12.1](https://github.com/EOX-A/EOxElements/compare/map-v2.12.0...map-v2.12.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* Add a workaround for urn:ogc:def:crs:OGC:1.3:CRS84 not understood ([#2724](https://github.com/EOX-A/EOxElements/issues/2724)) ([a1d75ba](https://github.com/EOX-A/EOxElements/commit/a1d75ba1800504f840304c4fcbd964d2db1a8800))
+* Geozarr non-temporal dimensions (depth) slider creation rework ([#2689](https://github.com/EOX-A/EOxElements/issues/2689)) ([fb71e55](https://github.com/EOX-A/EOxElements/commit/fb71e55480435583a094ef104b5ff0ce8385a4cb))
+* Geozarr use visualization_range for presetting the range default if available, use valid_range for eligible min/max which was available up to now ([#2701](https://github.com/EOX-A/EOxElements/issues/2701)) ([7cd83cb](https://github.com/EOX-A/EOxElements/commit/7cd83cba7d138a01d40d3a54df662327cd4a4cb2))
+
 ## [2.12.0](https://github.com/EOX-A/EOxElements/compare/map-v2.11.0...map-v2.12.0) (2026-12-01)
 
 
