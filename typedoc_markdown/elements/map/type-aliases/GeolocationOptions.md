@@ -8,7 +8,7 @@
 
 > **GeolocationOptions** = `Options` & `object`
 
-Defined in: [elements/map/src/types.ts:101](https://github.com/EOX-A/EOxElements/blob/3ec34ae7d2630404416f6141c1420e0e30d8e89b/elements/map/src/types.ts#L101)
+Defined in: [elements/map/src/types.ts:101](https://github.com/EOX-A/EOxElements/blob/5e719c55ce302cee0d73e37d2ebb2cf0f8930f79/elements/map/src/types.ts#L101)
 
 ## Type Declaration
 

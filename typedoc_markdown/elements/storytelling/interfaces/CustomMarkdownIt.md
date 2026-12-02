@@ -6,7 +6,7 @@
 
 # Interface: CustomMarkdownIt
 
-Defined in: [elements/storytelling/src/types.ts:3](https://github.com/EOX-A/EOxElements/blob/3ec34ae7d2630404416f6141c1420e0e30d8e89b/elements/storytelling/src/types.ts#L3)
+Defined in: [elements/storytelling/src/types.ts:3](https://github.com/EOX-A/EOxElements/blob/5e719c55ce302cee0d73e37d2ebb2cf0f8930f79/elements/storytelling/src/types.ts#L3)
 
 ## Extends
 
@@ -18,7 +18,7 @@ Defined in: [elements/storytelling/src/types.ts:3](https://github.com/EOX-A/EOxE
 
 > **attrs**: `object`
 
-Defined in: [elements/storytelling/src/types.ts:4](https://github.com/EOX-A/EOxElements/blob/3ec34ae7d2630404416f6141c1420e0e30d8e89b/elements/storytelling/src/types.ts#L4)
+Defined in: [elements/storytelling/src/types.ts:4](https://github.com/EOX-A/EOxElements/blob/5e719c55ce302cee0d73e37d2ebb2cf0f8930f79/elements/storytelling/src/types.ts#L4)
 
 #### keys
 
@@ -50,7 +50,7 @@ and MarkdownIt.enable.
 
 > **config**: `object`
 
-Defined in: [elements/storytelling/src/types.ts:5](https://github.com/EOX-A/EOxElements/blob/3ec34ae7d2630404416f6141c1420e0e30d8e89b/elements/storytelling/src/types.ts#L5)
+Defined in: [elements/storytelling/src/types.ts:5](https://github.com/EOX-A/EOxElements/blob/5e719c55ce302cee0d73e37d2ebb2cf0f8930f79/elements/storytelling/src/types.ts#L5)
 
 #### version?
 
@@ -129,7 +129,7 @@ rule.
 
 > **nav**: `string`[]
 
-Defined in: [elements/storytelling/src/types.ts:6](https://github.com/EOX-A/EOxElements/blob/3ec34ae7d2630404416f6141c1420e0e30d8e89b/elements/storytelling/src/types.ts#L6)
+Defined in: [elements/storytelling/src/types.ts:6](https://github.com/EOX-A/EOxElements/blob/5e719c55ce302cee0d73e37d2ebb2cf0f8930f79/elements/storytelling/src/types.ts#L6)
 
 ***
 
@@ -181,7 +181,7 @@ md.renderer.rules['my_token'] = myToken
 
 > **sections**: `object`
 
-Defined in: [elements/storytelling/src/types.ts:7](https://github.com/EOX-A/EOxElements/blob/3ec34ae7d2630404416f6141c1420e0e30d8e89b/elements/storytelling/src/types.ts#L7)
+Defined in: [elements/storytelling/src/types.ts:7](https://github.com/EOX-A/EOxElements/blob/5e719c55ce302cee0d73e37d2ebb2cf0f8930f79/elements/storytelling/src/types.ts#L7)
 
 ***
 
@@ -189,7 +189,7 @@ Defined in: [elements/storytelling/src/types.ts:7](https://github.com/EOX-A/EOxE
 
 > `optional` **showMapLoadingIndicator?**: `boolean`
 
-Defined in: [elements/storytelling/src/types.ts:8](https://github.com/EOX-A/EOxElements/blob/3ec34ae7d2630404416f6141c1420e0e30d8e89b/elements/storytelling/src/types.ts#L8)
+Defined in: [elements/storytelling/src/types.ts:8](https://github.com/EOX-A/EOxElements/blob/5e719c55ce302cee0d73e37d2ebb2cf0f8930f79/elements/storytelling/src/types.ts#L8)
 
 ***
 
