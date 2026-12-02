@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.2](https://github.com/EOX-A/EOxElements/compare/elements-utils-v1.3.1...elements-utils-v1.3.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* Explicit files list of utils ([#2728](https://github.com/EOX-A/EOxElements/issues/2728)) ([5e719c5](https://github.com/EOX-A/EOxElements/commit/5e719c55ce302cee0d73e37d2ebb2cf0f8930f79))
+
 ## [1.3.1](https://github.com/EOX-A/EOxElements/compare/elements-utils-v1.3.0...elements-utils-v1.3.1) (2026-12-01)
 
 
