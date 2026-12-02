@@ -10,7 +10,10 @@
   "main": "./index.js",
   "types": "./types.d.ts",
   "files": [
-    "./"
+    "*.js",
+    "types.d.ts",
+    "styles/dist",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "",
