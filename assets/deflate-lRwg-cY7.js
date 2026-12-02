@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{i as t,t as n}from"./geotiff-CgeQZCjz.js";import{n as r,t as i}from"./pako.esm-BkRipUpT.js";var a;function o(){return(o=e((()=>{t(),r(),a=class extends n{decodeBlock(e){return i(new Uint8Array(e)).buffer}}})))()}o();export{a as default};
