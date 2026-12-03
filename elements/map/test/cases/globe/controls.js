@@ -158,19 +158,19 @@ function globeCanvas(eoxMap) {
 }
 
 /**
- * Points the globe camera straight down at a place.
+ * Points the globe camera straight down at a place, through the map view that
+ * drives it, so a later view change cannot move it back.
  *
  * @param {[number, number]} lonLat
  * @param {number} height - Camera height in metres.
  */
 function lookDown([lon, lat], height) {
-  cy.get("eox-map").then(($el) =>
-    /** @type {any} */ ($el[0]).globe.planet.camera.setLonLat(
-      new LonLat(lon, lat, height),
-      new LonLat(lon, lat, 0),
-      Vec3.NORTH,
-    ),
-  );
+  cy.get("eox-map").then(($el) => {
+    const view = /** @type {any} */ ($el[0]).map.getView();
+    view.setCenter(fromLonLat([lon, lat]));
+    // The globe's zoom-to-height mapping without `useHighLOD`.
+    view.setZoom(Math.log2(21050000 / height) + 2);
+  });
 }
 
 /**
