@@ -12,6 +12,7 @@ import {
   ButtonsEditorStory,
   BinaryCheckboxEditorStory,
   MinMaxEditorStory,
+  scaledMinMaxEditorStory,
   BoundingBoxStory,
   PolygonStory,
   FeatureSelectionStory,
@@ -244,6 +245,13 @@ export const ButtonsEditor = ButtonsEditorStory;
  * Demonstrates custom input integration for range selection.
  */
 export const MinMaxEditor = MinMaxEditorStory;
+
+/**
+ * A raster range with `options.displayUnitMultiplier: 1e-14` on the `minmax` schema.
+ * Move a handle: the visible values are in 10^14 molecules/cm², while the
+ * change event contains raw values, initially `{ range: { min: 0, max: 3.7e15 } }`.
+ */
+export const ScaledMinMaxEditor = scaledMinMaxEditorStory;
 
 /**
  * Binary Checkbox Editor example. Renders a custom checkbox that returns 0 or 1.

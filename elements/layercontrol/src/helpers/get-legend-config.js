@@ -71,31 +71,57 @@ const getLegendConfig = (legendConfig, data, colormapRegistry) => {
           }
         }
 
-        if (!("domainProperties" in activeLegend) || "domain" in activeLegend) {
-          return activeLegend;
-        }
-        return Object.keys(activeLegend)?.reduce((legend, key) => {
-          if (key === "domainProperties") {
-            const domain = activeLegend[key].map((k) => flatData[k]);
-            legend["domain"] = domain;
-            if (
-              activeLegend.tickFormat === undefined &&
-              domain.length === 2 &&
-              typeof domain[0] === "number" &&
-              typeof domain[1] === "number" &&
-              Number.isFinite(domain[0]) &&
-              Number.isFinite(domain[1])
-            ) {
-              legend["tickFormat"] = computeLegendTickFormat([
-                domain[0],
-                domain[1],
-              ]);
-            }
-          } else {
-            legend[key] = activeLegend[key];
-          }
+        const { domainProperties, displayUnitMultiplier, ...legend } =
+          activeLegend;
+        const dynamic =
+          Array.isArray(domainProperties) && !("domain" in legend);
+        const domain = dynamic
+          ? domainProperties.map((key) => flatData[key])
+          : legend.domain;
+        if (dynamic)
+          legend.domain = /** @type {typeof legend.domain} */ (domain);
+        if (
+          !Array.isArray(domain) ||
+          !domain.every(
+            (value) => typeof value === "number" && Number.isFinite(value),
+          )
+        ) {
           return legend;
-        }, /** @type {import("../components/layer-legend").LegendConfig} */ ({}));
+        }
+
+        let displayed = domain;
+        if (
+          Number.isFinite(displayUnitMultiplier) &&
+          displayUnitMultiplier > 0 &&
+          displayUnitMultiplier !== 1
+        ) {
+          const projected = domain.map(
+            (value) => value * displayUnitMultiplier,
+          );
+          if (projected.every(Number.isFinite)) {
+            displayed = projected;
+            legend.domain = displayed;
+            if (
+              Array.isArray(legend.tickValues) &&
+              legend.tickValues.every((value) => typeof value === "number")
+            ) {
+              legend.tickValues = legend.tickValues.map(
+                (value) => value * displayUnitMultiplier,
+              );
+            }
+          }
+        }
+        if (
+          (dynamic || displayed !== domain) &&
+          legend.tickFormat === undefined &&
+          displayed.length === 2
+        ) {
+          legend.tickFormat = computeLegendTickFormat([
+            displayed[0],
+            displayed[1],
+          ]);
+        }
+        return legend;
       })
       .filter(Boolean)
   );

@@ -61,6 +61,12 @@ export const createEditor = (element) => {
   const markUserDirty = (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
+    // The minmax editor emits input only after accepting a handle move.
+    if (
+      event.type === "change" &&
+      target.matches(".minmax-range tc-range-slider")
+    )
+      return;
     const isDrawUpdate = event.type === "drawupdate" && event.isUser === true;
     const isValueInput =
       event.type !== "click" &&

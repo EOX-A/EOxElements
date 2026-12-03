@@ -19,6 +19,7 @@ import {
   geozarrStory,
   geozarrMultibandStory,
 } from ".";
+import { scaledRasterLegendStory } from "./scaled-raster-legend.js";
 
 export default {
   title: "Elements/eox-layercontrol",
@@ -96,6 +97,13 @@ export const LayerLegend = layerLegendStory;
  * Demonstrates dynamic color legends that update when the layer configuration changes. Using `rangeProperty` and `domainProperties`, the legend reacts to slider changes and colormap selection. Also defines the property `colormapRegistry` on the LayerControl with externally supplied ranges for given colormap.
  */
 export const LayerLegendDynamic = layerLegendDynamicStory;
+
+/**
+ * A dynamic legend and slider using the same display unit multiplier for NO2. The
+ * rendered range starts at 0–37, while the underlying XYZ URL uses 0–3.7e15.
+ * Move a handle to update the displayed legend without changing the tile units.
+ */
+export const ScaledRasterLegend = scaledRasterLegendStory;
 
 /**
  * Shows how to hide layers from the control. By setting the `layerControlHide` property, layers are excluded from the layer control UI but may still be rendered on the map. Useful for background or technical layers that should not be user-managed.

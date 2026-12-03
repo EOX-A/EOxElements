@@ -10,10 +10,12 @@ import { when } from "lit/directives/when.js";
 import _throttle from "lodash.throttle";
 import "./layer-legend";
 /**
+ * `displayUnitMultiplier` multiplies a legend's numeric domain and tick values for display only.
  * @typedef {Partial<import("./layer-legend").LegendConfig> & {
  *     boundTo?:{key: string;value: string|number|boolean}
  *     domainProperties: string[]
  *     rangeProperty?: string
+ *     displayUnitMultiplier?: number
  *    }} layerConfigLegend
  **/
 
