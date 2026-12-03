@@ -20,6 +20,7 @@ import {
   geozarrMultibandStory,
 } from ".";
 import { scaledRasterLegendStory } from "./scaled-raster-legend.js";
+import { directScaledLayerLegendStory } from "./direct-scaled-layer-legend.js";
 
 export default {
   title: "Elements/eox-layercontrol",
@@ -104,6 +105,13 @@ export const LayerLegendDynamic = layerLegendDynamicStory;
  * Move a handle to update the displayed legend without changing the tile units.
  */
 export const ScaledRasterLegend = scaledRasterLegendStory;
+
+/**
+ * A direct OpenLayers `layerLegend` configuration with `displayUnitMultiplier: 1e-14`.
+ * The displayed domain and ticks are 0–37, while the layer's tile URL still uses
+ * `rescale=0,37e14`. Pass the raw `layer.get("layerLegend")` to the legend tool.
+ */
+export const DirectScaledLayerLegend = directScaledLayerLegendStory;
 
 /**
  * Shows how to hide layers from the control. By setting the `layerControlHide` property, layers are excluded from the layer control UI but may still be rendered on the map. Useful for background or technical layers that should not be user-managed.

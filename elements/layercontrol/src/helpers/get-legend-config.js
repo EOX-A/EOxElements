@@ -1,5 +1,6 @@
 import { flattenObject } from "../methods/layer-config";
 import { computeLegendTickFormat } from "@eox/elements-utils";
+import { projectLegendValues } from "./project-legend-values.js";
 /**
  * extracts legend configurations from `LayerConfig`
  *
@@ -71,57 +72,34 @@ const getLegendConfig = (legendConfig, data, colormapRegistry) => {
           }
         }
 
-        const { domainProperties, displayUnitMultiplier, ...legend } =
-          activeLegend;
+        const { domainProperties, ...legend } = activeLegend;
         const dynamic =
           Array.isArray(domainProperties) && !("domain" in legend);
-        const domain = dynamic
-          ? domainProperties.map((key) => flatData[key])
-          : legend.domain;
-        if (dynamic)
-          legend.domain = /** @type {typeof legend.domain} */ (domain);
+        if (dynamic) {
+          legend.domain = /** @type {typeof legend.domain} */ (
+            domainProperties.map((key) => flatData[key])
+          );
+        }
+        const displayed = projectLegendValues(
+          /** @type {import("../components/layer-legend").LegendConfig & {displayUnitMultiplier?: number}} */ (
+            legend
+          ),
+        );
         if (
-          !Array.isArray(domain) ||
-          !domain.every(
+          dynamic &&
+          displayed.tickFormat === undefined &&
+          Array.isArray(displayed.domain) &&
+          displayed.domain.length === 2 &&
+          displayed.domain.every(
             (value) => typeof value === "number" && Number.isFinite(value),
           )
         ) {
-          return legend;
-        }
-
-        let displayed = domain;
-        if (
-          Number.isFinite(displayUnitMultiplier) &&
-          displayUnitMultiplier > 0 &&
-          displayUnitMultiplier !== 1
-        ) {
-          const projected = domain.map(
-            (value) => value * displayUnitMultiplier,
-          );
-          if (projected.every(Number.isFinite)) {
-            displayed = projected;
-            legend.domain = displayed;
-            if (
-              Array.isArray(legend.tickValues) &&
-              legend.tickValues.every((value) => typeof value === "number")
-            ) {
-              legend.tickValues = legend.tickValues.map(
-                (value) => value * displayUnitMultiplier,
-              );
-            }
-          }
-        }
-        if (
-          (dynamic || displayed !== domain) &&
-          legend.tickFormat === undefined &&
-          displayed.length === 2
-        ) {
-          legend.tickFormat = computeLegendTickFormat([
-            displayed[0],
-            displayed[1],
+          displayed.tickFormat = computeLegendTickFormat([
+            displayed.domain[0],
+            displayed.domain[1],
           ]);
         }
-        return legend;
+        return displayed;
       })
       .filter(Boolean)
   );

@@ -9,3 +9,7 @@ export {
   layerRowSubscriptionReplacement,
 } from "./subscription-lifecycle.js";
 export { rasterRangeRoundTripTest } from "./raster-range.js";
+export {
+  directLayerLegendMultiplierTest,
+  directLayerLegendArrayMultiplierTest,
+} from "./direct-layer-legend-multiplier.js";
