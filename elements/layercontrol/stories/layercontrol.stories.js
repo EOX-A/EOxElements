@@ -20,7 +20,6 @@ import {
   geozarrMultibandStory,
 } from ".";
 import { scaledRasterLegendStory } from "./scaled-raster-legend.js";
-import { directScaledLayerLegendStory } from "./direct-scaled-layer-legend.js";
 
 export default {
   title: "Elements/eox-layercontrol",
@@ -100,18 +99,12 @@ export const LayerLegend = layerLegendStory;
 export const LayerLegendDynamic = layerLegendDynamicStory;
 
 /**
- * A dynamic legend and slider using the same display unit multiplier for NO2. The
- * rendered range starts at 0–37, while the underlying XYZ URL uses 0–3.7e15.
- * Move a handle to update the displayed legend without changing the tile units.
+ * Demonstrates a dynamic legend and value slider with scaled units using the N9_OMI_trno2-COG collection.
+ * The displayUnitMultiplier scales raw scientific values (0 to 3.7e15) down to user-friendly units
+ * (0 to 37 in 10^14 molecules/cm²) on the slider and legend, while the underlying OpenLayers XYZ tile URL
+ * preserves the raw parameters.
  */
 export const ScaledRasterLegend = scaledRasterLegendStory;
-
-/**
- * A direct OpenLayers `layerLegend` configuration with `displayUnitMultiplier: 1e-14`.
- * The displayed domain and ticks are 0–37, while the layer's tile URL still uses
- * `rescale=0,37e14`. Pass the raw `layer.get("layerLegend")` to the legend tool.
- */
-export const DirectScaledLayerLegend = directScaledLayerLegendStory;
 
 /**
  * Shows how to hide layers from the control. By setting the `layerControlHide` property, layers are excluded from the layer control UI but may still be rendered on the map. Useful for background or technical layers that should not be user-managed.
