@@ -1,6 +1,6 @@
 import { AbstractEditor } from "@json-editor/json-editor/src/editor.js";
 import "toolcool-range-slider";
-import { createMinMaxRange, formatMinMaxValue } from "./minmax-range.js";
+import { createMinMaxRange, formatMinMaxValue } from "../helpers/minmax-range";
 
 /** @typedef {HTMLInputElement & { value1?: number, value2?: number }} RangeInput */
 

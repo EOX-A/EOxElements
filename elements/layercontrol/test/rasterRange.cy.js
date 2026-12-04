@@ -1,7 +1,15 @@
 import "color-legend-element";
 import "@eox/jsonform";
 import "../src/main";
-import { rasterRangeRoundTripTest } from "./cases";
+import "@eox/map";
+import "@eox/map/src/plugins/advancedLayersAndSources/index.js";
+import {
+  cogStyleRangeMultiplierTest,
+  geoZarrBandRangeMultiplierTest,
+  rasterRangeRoundTripTest,
+  wmsRasterRangeRoundTripTest,
+  wmtsRasterRangeRoundTripTest,
+} from "./cases";
 
 describe("LayerControl: raster range round trip", () => {
   it("displays CO2 in ppm while keeping exact tile values through edits and reopening", () => {
@@ -31,5 +39,25 @@ describe("LayerControl: raster range round trip", () => {
       displayRange: [0, 37],
       movedDisplayMin: 0.0555,
     });
+  });
+
+  it("scales TileWMS labels without changing raw GetMap parameters", () => {
+    wmsRasterRangeRoundTripTest("tile");
+  });
+
+  it("scales ImageWMS labels without changing raw GetMap parameters", () => {
+    wmsRasterRangeRoundTripTest("image");
+  });
+
+  it("scales the CMEMS WMTS range and restores the raw composite style", () => {
+    wmtsRasterRangeRoundTripTest();
+  });
+
+  it("keeps COG style variables raw while scaling slider and legend labels", () => {
+    cogStyleRangeMultiplierTest();
+  });
+
+  it("preserves display scaling and raw GeoZarr style variables on band switch", () => {
+    geoZarrBandRangeMultiplierTest();
   });
 });
