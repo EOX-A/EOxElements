@@ -12,7 +12,6 @@ import {
   ButtonsEditorStory,
   BinaryCheckboxEditorStory,
   MinMaxEditorStory,
-  scaledMinMaxEditorStory,
   BoundingBoxStory,
   PolygonStory,
   FeatureSelectionStory,
@@ -241,17 +240,11 @@ export const CodeMarkdownToolbarUpload = CodeMarkdownToolbarUploadStory;
 export const ButtonsEditor = ButtonsEditorStory;
 
 /**
- * MinMax Editor example. Renders a custom min-max range input.
- * Demonstrates custom input integration for range selection.
+ * A dual-handle `minmax` range input with `options.displayUnitMultiplier: 10`.
+ * The selected labels start at 20 and 80, while the form value starts at
+ * `{ vminmax: { vmin: 2, vmax: 8 } }`. Moving a handle still emits raw values.
  */
 export const MinMaxEditor = MinMaxEditorStory;
-
-/**
- * A raster range with `options.displayUnitMultiplier: 1e-14` on the `minmax` schema.
- * Move a handle: the visible values are in 10^14 molecules/cm², while the
- * change event contains raw values, initially `{ range: { min: 0, max: 3.7e15 } }`.
- */
-export const ScaledMinMaxEditor = scaledMinMaxEditorStory;
 
 /**
  * Binary Checkbox Editor example. Renders a custom checkbox that returns 0 or 1.
