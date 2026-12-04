@@ -63,12 +63,17 @@ export function computeLegendTickFormat(domain) {
   const [min, max] = domain;
   const diff = Math.abs(max - min);
   if (!Number.isFinite(diff) || diff === 0) return ".2f";
+  const magnitude = Math.max(Math.abs(min), Math.abs(max));
+  if (magnitude >= 1e7 || magnitude < 1e-4) {
+    const decimals = Math.ceil(Math.log10(magnitude) - Math.log10(diff)) + 1;
+    return `.${Math.min(16, Math.max(2, decimals))}e`;
+  }
   if (diff >= 100) return ".0f";
   if (diff >= 1) return ".1f";
   if (diff >= 0.1) return ".2f";
   if (diff >= 0.01) return ".3f";
   if (diff >= 0.001) return ".4f";
-  return ".2e";
+  return `.${Math.min(20, Math.ceil(-Math.log10(diff)) + 1)}f`;
 }
 
 /**

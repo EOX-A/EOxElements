@@ -53,4 +53,10 @@ export {
 } from "./load-steps-editor";
 export { default as loadMinMaxEditorTest } from "./load-minmax-editor";
 export { default as loadMinMaxBranchSwitchTest } from "./load-minmax-branch-switch";
+export {
+  compactMinMaxLabelsTest,
+  exactMinMaxValuesTest,
+  offsetMinMaxGridTest,
+  scaledMinMaxLabelsTest,
+} from "./minmax-precision";
 export { default as setSpatialValueTest } from "./set-spatial-value";
