@@ -1,5 +1,5 @@
 /**
- * Retrieves startVals from Query Params or style variables based on layer configuration.
+ * Retrieves startVals from source params, tile query params, or style variables.
  *
  * @param {import("ol/layer").Layer} layer - The layer object.
  * @param {import("../components/layer-config").EOxLayerControlLayerConfig['layerConfig']} layerConfig - Configuration object for the layer.
@@ -11,6 +11,7 @@ export function getStartVals(layer, layerConfig) {
 
   /** @type {Record<string,unknown>}*/
   let nestedValues = {};
+  let fromSourceParams = false;
   // extract style variables from layer
   let styleVars =
     "updateStyleVariables" in layer
@@ -21,7 +22,8 @@ export function getStartVals(layer, layerConfig) {
   if ((layerConfig.type === "style" || layerConfig.style) && styleVars) {
     nestedValues = { ...styleVars };
   } else if (/** @type {any} */ (layer.getSource())?.getParams?.()) {
-    nestedValues = /** @type {any} */ (layer.getSource()).getParams();
+    nestedValues = { .../** @type {any} */ (layer.getSource()).getParams() };
+    fromSourceParams = true;
   } else if (
     /** @type {import("ol/source").Source & { getTileUrlFunction: Function }} */ (
       layer.getSource()
@@ -34,7 +36,8 @@ export function getStartVals(layer, layerConfig) {
           layer.getSource()
         ).getTileUrlFunction()([0, 0, 0]);
       if (tileUrl) {
-        const url = new URL(tileUrl);
+        const url = new URL(tileUrl, window.location.href);
+        fromSourceParams = true;
         // Retrieve startVals based on schema and query parameters
         nestedValues = {};
         for (const [key, value] of url.searchParams.entries()) {
@@ -71,15 +74,75 @@ export function getStartVals(layer, layerConfig) {
   }
 
   // fall back for schemas passed as a bare map of field definitions
-  const fieldSchemas = collectFieldSchemas(layerConfig.schema);
+  const fields = collectFieldSchemas(layerConfig.schema);
+  const fieldSchemas = Object.keys(fields).length ? fields : layerConfig.schema;
   const startVals = getNestedStartVals(
-    Object.keys(fieldSchemas).length ? fieldSchemas : layerConfig.schema,
-    nestedValues,
+    fieldSchemas,
+    fromSourceParams
+      ? unpackMinMaxTemplates(fieldSchemas, nestedValues)
+      : nestedValues,
     layerConfig.schema,
     layer,
   );
 
   return Object.keys(startVals).length ? startVals : null;
+}
+
+/**
+ * Restore watched minmax values from a source parameter, including composite styles.
+ * Repeated parameters or non-numeric pairs are not single slider values.
+ * @param {ReturnType<typeof collectFieldSchemas>} fields
+ * @param {Record<string, unknown>} values
+ */
+function unpackMinMaxTemplates(fields, values) {
+  const unpacked = new Map(Object.entries(values));
+  for (const [parameter, field] of Object.entries(fields ?? {})) {
+    const raw = values[parameter];
+    if (typeof raw !== "string" || typeof field.template !== "string") continue;
+    const template =
+      /\{\{([^.{}]+)\.([^.{}]+)\}\}[,/][ \t]*\{\{\1\.([^.{}]+)\}\}/.exec(
+        field.template,
+      );
+    if (!template) continue;
+    const [, watched, minKey, maxKey] = template;
+    const sliderKey = field.watch?.[watched];
+    const slider = fields[sliderKey];
+    if (
+      slider?.format !== "minmax" ||
+      minKey === maxKey ||
+      slider.properties?.[minKey]?.type !== "number" ||
+      slider.properties?.[maxKey]?.type !== "number"
+    )
+      continue;
+    const parts = field.template.split(/\{\{([^{}]+)\}\}/);
+    const placeholders = parts.filter((_, index) => index % 2 === 1);
+    const rangeIndex = [
+      ...field.template.slice(0, template.index).matchAll(/\{\{[^{}]+\}\}/g),
+    ].length;
+    const escape = (/** @type {string} */ literal) =>
+      literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pattern = parts
+      .map((part, index) => (index % 2 === 0 ? escape(part) : "(.+?)"))
+      .join("");
+    const matches = new RegExp(`^${pattern}$`).exec(raw)?.slice(1);
+    if (!matches) continue;
+    const [lower, upper] = matches.slice(rangeIndex, rangeIndex + 2);
+    if (!lower.trim() || !upper.trim()) continue;
+    const [min, max] = [Number(lower), Number(upper)];
+    if (!Number.isFinite(min) || !Number.isFinite(max) || min > max) continue;
+    unpacked.set(sliderKey, { [minKey]: min, [maxKey]: max });
+
+    // Restore enum selections (e.g. the colormap) from the same style, unless
+    // the source already supplies that field separately.
+    placeholders.forEach((name, index) => {
+      const key = field.watch?.[name];
+      const value = matches[index];
+      if (!unpacked.has(key) && fields[key]?.enum?.includes(value)) {
+        unpacked.set(key, value);
+      }
+    });
+  }
+  return Object.fromEntries(unpacked);
 }
 
 /**
@@ -195,10 +258,16 @@ export function getNestedStartVals(
     ) {
       startVals[key] = schema[key].enum[0];
     } else {
-      // Recursively traverse nested properties
+      // Recursively traverse nested properties. A decoded range belongs only to its own field.
+      const minmaxValues =
+        schema[key]?.format === "minmax" && nestedValues[key];
       const nestedStartVals = getNestedStartVals(
         collectFieldSchemas(schema[key], rootSchema),
-        nestedValues,
+        minmaxValues &&
+          typeof minmaxValues === "object" &&
+          !Array.isArray(minmaxValues)
+          ? minmaxValues
+          : nestedValues,
         rootSchema,
         layer,
       );

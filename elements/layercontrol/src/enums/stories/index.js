@@ -874,3 +874,73 @@ export const STORIES_LAYER_ESDL_DYNAMIC = {
     url: "https://api.earthsystemdatalab.net/api/tiles/hydrology/SM/{z}/{y}/{x}?crs=EPSG:3857&time=2022-06-15T00:00:00Z&vmin=0&vmax=1&cbar=plasma_r",
   },
 };
+
+export const STORIES_LAYER_N9_OMI_NO2 = {
+  type: "Tile",
+  properties: {
+    id: "N9_OMI_trno2-COG",
+    title: "Nitrogen Dioxide from OMI (Yearly)",
+    layerControlExpand: true,
+    layerControlToolsExpand: true,
+    layerConfig: {
+      type: "tileUrl",
+      legend: {
+        title: "NO2 [10^14 molecules/cm²]",
+        scaleType: "continuous",
+        rangeProperty: "colormap_name",
+        domainProperties: ["vmin", "vmax"],
+        displayUnitMultiplier: 1e-14,
+      },
+      schema: {
+        type: "object",
+        properties: {
+          vminmax: {
+            type: "object",
+            title: "Value Range",
+            format: "minmax",
+            options: {
+              displayUnitMultiplier: 1e-14,
+            },
+            properties: {
+              vmin: {
+                type: "number",
+                format: "range",
+                minimum: 0,
+                default: 0,
+                step: 2e13,
+              },
+              vmax: {
+                type: "number",
+                format: "range",
+                maximum: 4.64e15,
+                default: 3.7e15,
+                step: 2e13,
+              },
+            },
+          },
+          rescale: {
+            type: "string",
+            template: "{{vminmax.vmin}},{{vminmax.vmax}}",
+            watch: {
+              vminmax: "vminmax",
+            },
+            options: {
+              hidden: true,
+            },
+          },
+          colormap_name: {
+            type: "string",
+            title: "Colormap",
+            default: "magma",
+            enum: ["magma", "viridis", "plasma"],
+          },
+        },
+        required: ["vminmax"],
+      },
+    },
+  },
+  source: {
+    type: "XYZ",
+    url: "https://openveda.cloud/api/raster/cog/tiles/WebMercatorQuad/{z}/{x}/{y}?url=s3://veda-data-store/OMI_trno2-COG/OMI_trno2_0.10x0.10_2022_Col3_V4.tif&bidx=1&colormap_name=magma&rescale=0,37e14&resampling_method=nearest",
+  },
+};
