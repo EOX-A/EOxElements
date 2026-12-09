@@ -80,6 +80,21 @@ export const ContinuousDrawing = ContinuousDrawingStory;
  * by setting the `import-features` attribute/property, it allows users to
  * drag-and-drop features in `GeoJSON` format (onto the text editor) or upload (via the upload button)
  * feature files in `GeoJSON`, `TopoJSON` and `KML` format.
+ *
+ * To load geometry programmatically without changing the map center or zoom,
+ * pass `{ fitView: false }` as the last argument to `handleFeatureChange`.
+ * Leave the option unset for the usual fit-on-import behavior.
+ *
+ * ```js
+ * const drawtools = document.querySelector('eox-drawtools[for="eox-map#import"]');
+ * await drawtools.updateComplete;
+ * const geometry = JSON.stringify({
+ *   type: "Feature",
+ *   geometry: { type: "Point", coordinates: [16.37, 48.21] },
+ *   properties: {},
+ * });
+ * drawtools.handleFeatureChange(geometry, true, false, false, { fitView: false });
+ * ```
  */
 export const ImportFeaturesWithEditor = ImportFeaturesWithEditorStory;
 
