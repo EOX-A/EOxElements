@@ -17,6 +17,8 @@ import { READ_FEATURES_OPTIONS } from "../enums";
  * @param {boolean} isDraw - Optional. If true, indicates the features come from a drawing event.
  * @param {boolean} replaceFeatures - Optional. If true, existing features in the layer are cleared before adding new ones.
  * @param {boolean} animate - Optional. If true, the map will animate to the new features.
+ * @param {boolean} isUser - Whether the feature addition was user-initiated.
+ * @param {boolean} fitView - Whether to fit the view after adding non-drawn features.
  */
 export default function addNewFeature(
   e,
@@ -26,6 +28,7 @@ export default function addNewFeature(
   replaceFeatures = false,
   animate = true,
   isUser = isDraw,
+  fitView = true,
 ) {
   // Determine the source of the features based on the event type and isDraw flag.
   // @ts-expect-error - Property 'feature' does not exist on type 'DrawEvent | DragAndDropEvent
@@ -66,16 +69,17 @@ export default function addNewFeature(
     feature.setId(uid);
   });
 
-  // Add the new features to the layer and fit the map view to their extent unless it's a draw event.
+  // Draw events add features themselves. Other callers can add without fitting.
   if (!isDraw && features.length) {
     vectorLayer.getSource().addFeatures(features);
-
-    EOxMap.map.getView().fit(
-      vectorLayer.getSource().getExtent(),
-      EOxMap.animationOptions || {
-        duration: animate ? 750 : 0,
-      },
-    );
+    if (fitView) {
+      EOxMap.map.getView().fit(
+        vectorLayer.getSource().getExtent(),
+        EOxMap.animationOptions || {
+          duration: animate ? 750 : 0,
+        },
+      );
+    }
   }
 
   // Convert features to GeoJSON and dispatch custom events for drawing end or feature addition.

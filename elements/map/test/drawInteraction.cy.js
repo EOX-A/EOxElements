@@ -5,6 +5,7 @@ import {
   createGeometry,
   createLineMeasureEvent,
   createPolygonMeasureEvent,
+  parseWithoutFitting,
   removeDrawInteractionFirstCase,
   removeDrawInteractionSecondCase,
 } from "./cases/draw";
@@ -49,4 +50,7 @@ describe("draw interaction", () => {
    * Test case to create box with draw interaction in EOx Map
    */
   it("creates box", () => createBox());
+
+  it("can parse features without fitting the view", () =>
+    parseWithoutFitting());
 });
