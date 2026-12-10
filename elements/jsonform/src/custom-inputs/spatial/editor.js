@@ -287,10 +287,14 @@ export class SpatialEditor extends AbstractEditor {
         const featureCollection = valueToFeatureCollection(value, this.schema);
         if (featureCollection?.features?.length > 0) {
           this.input.updateComplete.then(() => {
+            // An embedded preview can frame its geometry. A linked map owns
+            // its viewport, so form hydration must not move it.
             this.input.handleFeatureChange(
               JSON.stringify(featureCollection),
               true,
               false,
+              false,
+              { fitView: !this.schema?.options?.drawtools?.for },
             );
           });
         }

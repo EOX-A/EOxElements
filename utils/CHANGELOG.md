@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.3.2](https://github.com/EOX-A/EOxElements/compare/elements-utils-v1.3.1...elements-utils-v1.3.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* Explicit files list of utils ([#2728](https://github.com/EOX-A/EOxElements/issues/2728)) ([5e719c5](https://github.com/EOX-A/EOxElements/commit/5e719c55ce302cee0d73e37d2ebb2cf0f8930f79))
+
+## [1.3.1](https://github.com/EOX-A/EOxElements/compare/elements-utils-v1.3.0...elements-utils-v1.3.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* Geozarr non-temporal dimensions (depth) slider creation rework ([#2689](https://github.com/EOX-A/EOxElements/issues/2689)) ([fb71e55](https://github.com/EOX-A/EOxElements/commit/fb71e55480435583a094ef104b5ff0ce8385a4cb))
+* Geozarr use visualization_range for presetting the range default if available, use valid_range for eligible min/max which was available up to now ([#2701](https://github.com/EOX-A/EOxElements/issues/2701)) ([7cd83cb](https://github.com/EOX-A/EOxElements/commit/7cd83cba7d138a01d40d3a54df662327cd4a4cb2))
+
 ## [1.3.0](https://github.com/EOX-A/EOxElements/compare/elements-utils-v1.2.0...elements-utils-v1.3.0) (2026-11-24)
 
 

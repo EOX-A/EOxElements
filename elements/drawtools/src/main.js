@@ -368,6 +368,8 @@ export class EOxDrawTools extends LitElement {
    * @param {boolean} [replaceFeatures=false] - A boolean flag indicating whether to replace the existing features.
    * @param {boolean} [animate=true] - A boolean flag indicating whether to animate the map on feature change.
    * @param {boolean} [isUser=false] - Whether the change was user-initiated.
+   * @param {{fitView?: boolean}} [options] - Pass `{ fitView: false }` to load features without moving the map view.
+   * @returns {void}
    * @ignore
    */
   handleFeatureChange(
@@ -375,6 +377,7 @@ export class EOxDrawTools extends LitElement {
     replaceFeatures = false,
     animate = true,
     isUser = false,
+    options,
   ) {
     this.eoxMap.parseTextToFeature(
       text || JSON.stringify(DUMMY_GEO_JSON),
@@ -383,6 +386,7 @@ export class EOxDrawTools extends LitElement {
       replaceFeatures,
       animate,
       isUser,
+      options,
     );
   }
 
