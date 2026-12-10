@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.1](https://github.com/EOX-A/EOxElements/compare/drawtools-v1.7.0...drawtools-v1.7.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* Suppress automated view fitting by forwarding fitView ([#2745](https://github.com/EOX-A/EOxElements/issues/2745)) ([5c43248](https://github.com/EOX-A/EOxElements/commit/5c43248cfd949a7792e67097eb576aa77f2e7e87))
+
 ## [1.7.0](https://github.com/EOX-A/EOxElements/compare/drawtools-v1.6.0...drawtools-v1.7.0) (2026-11-24)
 
 

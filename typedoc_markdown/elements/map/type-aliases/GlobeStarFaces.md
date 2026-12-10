@@ -8,7 +8,7 @@
 
 > **GlobeStarFaces** = `object`
 
-Defined in: [elements/map/src/types.ts:290](https://github.com/EOX-A/EOxElements/blob/20029e9288c2bb7c371006473fc8019e6249b8ad/elements/map/src/types.ts#L290)
+Defined in: [elements/map/src/types.ts:290](https://github.com/EOX-A/EOxElements/blob/edcf7187c88b51e7196b6227f5e299f0d8606876/elements/map/src/types.ts#L290)
 
 Image URLs of the six cube faces of a sky box, named by the axis they face.
 
@@ -18,7 +18,7 @@ Image URLs of the six cube faces of a sky box, named by the axis they face.
 
 > **nx**: `string`
 
-Defined in: [elements/map/src/types.ts:292](https://github.com/EOX-A/EOxElements/blob/20029e9288c2bb7c371006473fc8019e6249b8ad/elements/map/src/types.ts#L292)
+Defined in: [elements/map/src/types.ts:292](https://github.com/EOX-A/EOxElements/blob/edcf7187c88b51e7196b6227f5e299f0d8606876/elements/map/src/types.ts#L292)
 
 ***
 
@@ -26,7 +26,7 @@ Defined in: [elements/map/src/types.ts:292](https://github.com/EOX-A/EOxElements
 
 > **ny**: `string`
 
-Defined in: [elements/map/src/types.ts:294](https://github.com/EOX-A/EOxElements/blob/20029e9288c2bb7c371006473fc8019e6249b8ad/elements/map/src/types.ts#L294)
+Defined in: [elements/map/src/types.ts:294](https://github.com/EOX-A/EOxElements/blob/edcf7187c88b51e7196b6227f5e299f0d8606876/elements/map/src/types.ts#L294)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [elements/map/src/types.ts:294](https://github.com/EOX-A/EOxElements
 
 > **nz**: `string`
 
-Defined in: [elements/map/src/types.ts:296](https://github.com/EOX-A/EOxElements/blob/20029e9288c2bb7c371006473fc8019e6249b8ad/elements/map/src/types.ts#L296)
+Defined in: [elements/map/src/types.ts:296](https://github.com/EOX-A/EOxElements/blob/edcf7187c88b51e7196b6227f5e299f0d8606876/elements/map/src/types.ts#L296)
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: [elements/map/src/types.ts:296](https://github.com/EOX-A/EOxElements
 
 > **px**: `string`
 
-Defined in: [elements/map/src/types.ts:291](https://github.com/EOX-A/EOxElements/blob/20029e9288c2bb7c371006473fc8019e6249b8ad/elements/map/src/types.ts#L291)
+Defined in: [elements/map/src/types.ts:291](https://github.com/EOX-A/EOxElements/blob/edcf7187c88b51e7196b6227f5e299f0d8606876/elements/map/src/types.ts#L291)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: [elements/map/src/types.ts:291](https://github.com/EOX-A/EOxElements
 
 > **py**: `string`
 
-Defined in: [elements/map/src/types.ts:293](https://github.com/EOX-A/EOxElements/blob/20029e9288c2bb7c371006473fc8019e6249b8ad/elements/map/src/types.ts#L293)
+Defined in: [elements/map/src/types.ts:293](https://github.com/EOX-A/EOxElements/blob/edcf7187c88b51e7196b6227f5e299f0d8606876/elements/map/src/types.ts#L293)
 
 ***
 
@@ -58,4 +58,4 @@ Defined in: [elements/map/src/types.ts:293](https://github.com/EOX-A/EOxElements
 
 > **pz**: `string`
 
-Defined in: [elements/map/src/types.ts:295](https://github.com/EOX-A/EOxElements/blob/20029e9288c2bb7c371006473fc8019e6249b8ad/elements/map/src/types.ts#L295)
+Defined in: [elements/map/src/types.ts:295](https://github.com/EOX-A/EOxElements/blob/edcf7187c88b51e7196b6227f5e299f0d8606876/elements/map/src/types.ts#L295)

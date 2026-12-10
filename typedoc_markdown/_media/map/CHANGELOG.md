@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.13.0](https://github.com/EOX-A/EOxElements/compare/map-v2.12.1...map-v2.13.0) (2026-12-10)
+
+
+### Features
+
+* Auto-configure MapboxStyle for EPSG:4326 (WorldCRS84Quad) ([#2748](https://github.com/EOX-A/EOxElements/issues/2748)) ([ab95577](https://github.com/EOX-A/EOxElements/commit/ab955771f290a8572d8fcee43323b3389a1d0d4a))
+* **map:** Allow loading features without fitting the view ([#2744](https://github.com/EOX-A/EOxElements/issues/2744)) ([0261037](https://github.com/EOX-A/EOxElements/commit/0261037b27a19931c76af0faea2ddd88b070c6ae))
+
+
+### Bug Fixes
+
+* Keep WMTS style parameters in sync with tile requests ([#2732](https://github.com/EOX-A/EOxElements/issues/2732)) ([69fe165](https://github.com/EOX-A/EOxElements/commit/69fe165f35db3d28da8f10146094de14a0e58c33))
+
 ## [2.12.1](https://github.com/EOX-A/EOxElements/compare/map-v2.12.0...map-v2.12.1) (2026-12-01)
 
 

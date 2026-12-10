@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.0](https://github.com/EOX-A/EOxElements/compare/layercontrol-v1.11.2...layercontrol-v1.12.0) (2026-12-10)
+
+
+### Features
+
+* Scale raster legend labels and restore live ranges ([#2735](https://github.com/EOX-A/EOxElements/issues/2735)) ([18f0638](https://github.com/EOX-A/EOxElements/commit/18f063887b9d6b6a856a628875631d217c092a40))
+
 ## [1.11.2](https://github.com/EOX-A/EOxElements/compare/layercontrol-v1.11.1...layercontrol-v1.11.2) (2026-12-01)
 
 
