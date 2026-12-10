@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.3](https://github.com/EOX-A/EOxElements/compare/elements-utils-v1.3.2...elements-utils-v1.3.3) (2026-12-10)
+
+
+### Bug Fixes
+
+* Improve legend tick precision for extreme ranges ([#2731](https://github.com/EOX-A/EOxElements/issues/2731)) ([5924a42](https://github.com/EOX-A/EOxElements/commit/5924a42c31252d7b6bccd3b619a7d0c67f94ab7f))
+
 ## [1.3.2](https://github.com/EOX-A/EOxElements/compare/elements-utils-v1.3.1...elements-utils-v1.3.2) (2026-12-02)
 
 
