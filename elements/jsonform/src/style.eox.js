@@ -107,6 +107,9 @@ export const styleEOX = `
   .grid {
     margin-block: 0 !important;
   }
+  .grid:has(> * > .form-control > .minmax-range) {
+    column-gap: min(1rem, 5%);
+  }
   form[data-theme="html"][data-theme-custom="eox"] label.je-form-input-label:not([data-schematype="boolean"]),
   form[data-theme="html"][data-theme-custom="eox"] p.je-form-input-label:not([data-schematype="boolean"]),
   form[data-theme="html"][data-theme-custom="eox"] .grid .je-object__title,
