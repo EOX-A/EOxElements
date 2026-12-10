@@ -1,54 +1,22 @@
-import { html } from "lit";
 import { Vector } from "@openglobus/og";
 import {
   RED,
   BLUE,
-  moveTo,
-  polygonFeature,
+  mountGlobeVectors,
   expectFill,
   switchTo,
 } from "./globe-helpers.js";
 
 /**
  * Tests that features highlighted by id, as from a list, get the select style
- * on the globe as in 2D: also when highlighted before the data arrives, while
- * the cursor passes over them, and until the highlight is cleared.
+ * on the globe as in 2D: also when highlighted before the data arrives or
+ * with the interaction inactive, and until the highlight is cleared.
  */
 export const testGlobeHighlightById = () => {
-  cy.intercept("**/globe-highlight.json", {
-    // Lets the test highlight before the globe vectors exist.
-    delay: 300,
-    body: {
-      type: "FeatureCollection",
-      features: [polygonFeature("a1", 5), polygonFeature("a2", 15)],
-    },
-  });
-  cy.mount(
-    html`<eox-map
-      .layers=${[
-        {
-          type: "Vector",
-          properties: { id: "vectors" },
-          source: {
-            type: "Vector",
-            url: "/globe-highlight.json",
-            format: "GeoJSON",
-          },
-          style: { "fill-color": "blue" },
-          interactions: [
-            {
-              type: "select",
-              options: {
-                id: "list",
-                condition: "click",
-                style: { "fill-color": "red" },
-              },
-            },
-          ],
-        },
-      ]}
-      .projection=${"globe"}
-    ></eox-map>`,
+  mountGlobeVectors(
+    [{ id: "list", condition: "click", style: { "fill-color": "red" } }],
+    "globe",
+    300,
   );
   cy.get("eox-map").should(($el) => expect($el[0].globe).to.exist);
 
@@ -64,14 +32,19 @@ export const testGlobeHighlightById = () => {
     expectFill($el[0], "a2", BLUE);
   });
 
-  // The cursor passing over a highlighted feature keeps its highlight.
-  moveTo("a1");
-  moveTo(null);
-  cy.get("eox-map").should(($el) => expectFill($el[0], "a1", RED));
+  // As in 2D, a deactivated interaction still shows what is highlighted by id.
+  cy.get("eox-map").then(($el) => {
+    $el[0].selectInteractions.list.setActive(false);
+    $el[0].selectInteractions.list.highlightById(["a2"]);
+  });
+  cy.get("eox-map").should(($el) => {
+    expectFill($el[0], "a1", BLUE);
+    expectFill($el[0], "a2", RED);
+  });
 
   cy.get("eox-map").then(($el) =>
     $el[0].selectInteractions.list.highlightById([]),
   );
-  cy.get("eox-map").should(($el) => expectFill($el[0], "a1", BLUE));
+  cy.get("eox-map").should(($el) => expectFill($el[0], "a2", BLUE));
   switchTo("EPSG:3857");
 };

@@ -11,9 +11,15 @@ export const GREEN = [0, 1, 0, 1];
  *
  * @param {object[]} interactionOptions - Options of the select interactions.
  * @param {string} [projection]
+ * @param {number} [delay] - Delays the data, so the globe vectors do not exist yet.
  */
-export const mountGlobeVectors = (interactionOptions, projection = "globe") => {
+export const mountGlobeVectors = (
+  interactionOptions,
+  projection = "globe",
+  delay = 0,
+) => {
   cy.intercept("**/globe-select.json", {
+    delay,
     body: {
       type: "FeatureCollection",
       features: [polygonFeature("a1", 5), polygonFeature("a2", 15)],
@@ -40,7 +46,7 @@ export const mountGlobeVectors = (interactionOptions, projection = "globe") => {
       .projection=${projection}
     ></eox-map>`,
   );
-  if (projection === "globe") waitForGlobeVectors();
+  if (projection === "globe" && !delay) waitForGlobeVectors();
 };
 
 /** Waits until the globe draws the vectors. */

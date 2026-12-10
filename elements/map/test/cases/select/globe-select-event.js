@@ -21,7 +21,7 @@ export const testGlobeSelectEvent = () => {
   );
   cy.get("eox-map").should(($el) =>
     expect(
-      $el[0].map.getAllLayers()[0].getSource().getFeatures(),
+      $el[0].getLayerById("vectors").getSource().getFeatures(),
     ).to.have.length(2),
   );
   /** @type {any[]} */
@@ -36,19 +36,23 @@ export const testGlobeSelectEvent = () => {
   switchTo("globe");
   waitForGlobeVectors();
 
+  /**
+   * @param {string} id - The interaction that fired.
+   * @param {string} fid - Its feature.
+   * @param {number} userActivities - `eox:activity` events so far.
+   */
+  const expectSelect = (id, fid, userActivities) =>
+    cy.get("eox-map").should(($el) => {
+      const source = $el[0].getLayerById("vectors").getSource();
+      expect(selects.at(-1).id).to.equal(id);
+      expect(selects.at(-1).feature).to.equal(source.getFeatureById(fid));
+      expect(activities, "user activity").to.equal(userActivities);
+    });
+
   clickOn("a1");
-  cy.get("eox-map").should(($el) => {
-    const source = $el[0].map.getAllLayers()[0].getSource();
-    expect(selects.at(-1).id).to.equal("sel");
-    expect(selects.at(-1).feature).to.equal(source.getFeatureById("a1"));
-    expect(activities, "a click is user activity").to.equal(1);
-  });
+  expectSelect("sel", "a1", 1);
+  // Hovering is no user activity.
   moveTo("a2");
-  cy.get("eox-map").should(($el) => {
-    const source = $el[0].map.getAllLayers()[0].getSource();
-    expect(selects.at(-1).id).to.equal("hover");
-    expect(selects.at(-1).feature).to.equal(source.getFeatureById("a2"));
-    expect(activities, "hovering is no user activity").to.equal(1);
-  });
+  expectSelect("hover", "a2", 1);
   switchTo("EPSG:3857");
 };

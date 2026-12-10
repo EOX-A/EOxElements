@@ -17,5 +17,7 @@ export { default as noDuplicateVectorLoad } from "./no-duplicate-vector-load";
 export { testGlobeHighlightById } from "./globe-highlight-by-id.js";
 export { testGlobeClickSelection } from "./globe-click.js";
 export { testGlobeSelectEvent } from "./globe-select-event.js";
-export { testGlobeSelectRemove } from "./globe-remove.js";
-export { testGlobeFitSelection } from "./globe-fit.js";
+export {
+  testGlobeFitSelection,
+  testGlobeFitAfterUrlChange,
+} from "./globe-fit.js";

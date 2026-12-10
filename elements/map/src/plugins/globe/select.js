@@ -123,7 +123,7 @@ export function highlightGlobeEntitiesById(EOxMap, olLayer) {
 }
 
 /**
- * The styles of the active select interactions that have this entity's feature selected, in interaction order.
+ * The styles of the select interactions that have this entity's feature selected, in interaction order.
  *
  * @param {EOxMap} EOxMap - Instance of EOxMap class.
  * @param {import("ol/layer/Base").default} olLayer - The OL layer of the entity.
@@ -137,8 +137,6 @@ function getSelectionStyles(EOxMap, olLayer, entity) {
     Object.values(EOxMap.selectInteractions || {})
       .filter(
         (interaction) =>
-          interaction.active &&
-          interaction.selectStyleLayer?.get("_jsonDefinition")?.style &&
           interaction.selectLayer?.get("id") === olLayer.get("id") &&
           interaction.selectedFids?.includes(interaction.getId(feature)),
       )
@@ -147,6 +145,7 @@ function getSelectionStyles(EOxMap, olLayer, entity) {
         (interaction) =>
           interaction.selectStyleLayer?.get("_jsonDefinition")?.style,
       )
+      .filter(Boolean)
   );
 }
 
@@ -445,6 +444,8 @@ function pickAndShow(EOxMap, interaction, olLayer, ogLayer, event) {
 export function attachGlobeSelect(EOxMap, olLayer, ogLayer) {
   if (!EOxMap || !ogLayer?.events) return;
   selectableGlobusLayers.add(ogLayer);
+  // Vectors select through the globe-wide pointer events, as in 2D.
+  if (ogLayer instanceof Vector) return;
 
   /**
    * @param {"click" | "pointermove"} condition
@@ -555,7 +556,7 @@ function getVectorSelectInteractions(EOxMap, condition) {
  * @returns {import("../../types").SelectPointer}
  */
 function getGlobePointer(EOxMap, event, entity) {
-  // Picking reads the depth buffer, so only pick when a feature is selected.
+  // Picking reads the depth buffer, so only pick over an entity.
   const lonLat =
     entity && EOxMap.globe.planet.getLonLatFromPixelTerrain(event.pos);
   return {
@@ -588,13 +589,22 @@ function getSourceFeature(interaction, entity) {
   const sourceFeature = features.find(
     (feature) => interaction.getId(feature) === id,
   );
-  if (sourceFeature) return sourceFeature;
-  // The copy is in EPSG:4326; hand out one in the view projection, as a source feature is.
-  const feature = copy.clone();
-  feature.setId(copy.getId());
+  return sourceFeature ?? getMapFeature(interaction.eoxMap, copy);
+}
+
+/**
+ * The map's version of a globe feature: a clone moved from EPSG:4326 into the view projection.
+ *
+ * @param {EOxMap} EOxMap - Instance of EOxMap class.
+ * @param {import("ol/Feature").default} globeFeature - The globe's copy of a feature.
+ * @returns {import("ol/Feature").default}
+ */
+export function getMapFeature(EOxMap, globeFeature) {
+  const feature = globeFeature.clone();
+  feature.setId(globeFeature.getId());
   feature
     .getGeometry()
-    ?.transform("EPSG:4326", interaction.eoxMap.map.getView().getProjection());
+    ?.transform("EPSG:4326", EOxMap.map.getView().getProjection());
   return feature;
 }
 

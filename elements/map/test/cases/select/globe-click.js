@@ -11,7 +11,8 @@ import {
 /**
  * Tests that clicks on the globe select like in 2D: a click selects a feature,
  * a click on another replaces it, and a click on empty globe clears it, also a
- * selection made by id; the selection is still shown after a trip to 2D.
+ * selection made by id; the selection is still shown after a trip to 2D and
+ * removed with its interaction.
  */
 export const testGlobeClickSelection = () => {
   mountGlobeVectors([
@@ -39,5 +40,9 @@ export const testGlobeClickSelection = () => {
   switchTo("globe");
   waitForGlobeVectors();
   expectFills({ a1: RED, a2: BLUE });
+
+  // Removing the interaction removes its highlight.
+  cy.get("eox-map").then(($el) => $el[0].removeSelect("sel"));
+  expectFills({ a1: BLUE, a2: BLUE });
   switchTo("EPSG:3857");
 };

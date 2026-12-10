@@ -13,8 +13,8 @@ import {
   testGlobeHighlightById,
   testGlobeClickSelection,
   testGlobeSelectEvent,
-  testGlobeSelectRemove,
   testGlobeFitSelection,
+  testGlobeFitAfterUrlChange,
 } from "./cases/select/index.js";
 
 const vectorTileInteraction = [
@@ -106,9 +106,9 @@ describe("select interaction on click", () => {
   it("fires the same select events on the globe as in 2D", () =>
     testGlobeSelectEvent());
 
-  it("removes the globe highlight with its select interaction", () =>
-    testGlobeSelectRemove());
-
   it("zooms the globe to panned and fitted features", () =>
     testGlobeFitSelection());
+
+  it("zooms the globe to features fitted after their url changed in 3D", () =>
+    testGlobeFitAfterUrlChange());
 });

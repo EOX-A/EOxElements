@@ -34,7 +34,11 @@ import {
   disposeMapPool,
   syncGeoZarrPoolLayer,
 } from "./methods.js";
-import { transform, isGeoZarrLayer } from "../../helpers/index.js";
+import {
+  transform,
+  transformExtent,
+  isGeoZarrLayer,
+} from "../../helpers/index.js";
 import cancelAnimation from "../../helpers/cancel-animation.js";
 import OSM from "ol/source/OSM.js";
 import XYZ_ol from "ol/source/XYZ.js";
@@ -1785,13 +1789,8 @@ export const getGlobeViewForExtent = (
 ) => {
   const { planet } = EOxMap.globe;
   const projection = EOxMap.map.getView().getProjection().getCode();
-  const [west, south] = transform(
-    [extent[0], extent[1]],
-    projection,
-    "EPSG:4326",
-  );
-  const [east, north] = transform(
-    [extent[2], extent[3]],
+  const [west, south, east, north] = transformExtent(
+    extent,
     projection,
     "EPSG:4326",
   );
@@ -1814,3 +1813,16 @@ export const getGlobeViewForExtent = (
       (EOxMap.globeConfig?.useHighLOD ? 1 : 2),
   };
 };
+/**
+ * The features the globe loaded for a vector layer, in EPSG:4326.
+ *
+ * @param {import("../../main").EOxMap} EOxMap
+ * @param {string} layerId
+ * @returns {import("ol/Feature").default[]}
+ */
+export function getGlobeLayerFeatures(EOxMap, layerId) {
+  const globusLayer = EOxMap.globe.planet.getLayerByName(layerId);
+  return globusLayer instanceof Vector
+    ? (layerFeatures.get(globusLayer) ?? [])
+    : [];
+}

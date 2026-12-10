@@ -14,11 +14,15 @@ import registerProj4 from "./register-proj4";
 import { get as getProjection, transform } from "ol/proj.js";
 import proj4 from "proj4";
 import { unByKey } from "ol/Observable.js";
-import { getGlobeViewForExtent } from "../plugins/globe/openglobus.js";
+import {
+  getGlobeViewForExtent,
+  getGlobeLayerFeatures,
+} from "../plugins/globe/openglobus.js";
 import {
   highlightGlobeEntitiesById,
   placeGlobeTooltip,
   hideGlobeTooltip,
+  getMapFeature,
 } from "../plugins/globe/select.js";
 
 /**
@@ -516,7 +520,6 @@ export class EOxSelectInteraction {
    */
   setActive(active) {
     this.active = active;
-    highlightGlobeEntitiesById(this.eoxMap, this.selectLayer);
   }
 
   /**
@@ -541,13 +544,17 @@ export class EOxSelectInteraction {
       extent,
       fitOptions.padding,
     );
-    view.animate({
-      center,
-      zoom: Math.min(zoom, fitOptions.maxZoom ?? Infinity),
-      // `view.fit` is instant without a duration, `view.animate` takes 1 s.
-      duration: fitOptions.duration,
-      easing: fitOptions.easing,
-    });
+    view.animate(
+      {
+        center,
+        zoom: Math.min(zoom, fitOptions.maxZoom ?? Infinity),
+        // As `view.fit`, instant without a duration; `view.animate` takes 1 s.
+        duration: fitOptions.duration ?? 0,
+        easing: fitOptions.easing,
+      },
+      // `view.animate` reads any argument but a trailing callback as an animation.
+      fitOptions.callback ?? (() => {}),
+    );
   };
 
   /**
@@ -560,14 +567,18 @@ export class EOxSelectInteraction {
     if (ids.length && fitOptions) {
       const extent = createEmpty();
       if (this.selectLayer instanceof VectorLayer) {
-        for (let i = 0; i < this.selectedFids.length; i++) {
-          const id = this.selectedFids[i];
-          const feature = /** @type {Feature} */ (
-            this.selectLayer.getSource().getFeatureById(id)
-          );
-          if (feature && feature.getGeometry()) {
-            extend(extent, feature.getGeometry().getExtent());
-          }
+        const source = this.selectLayer.getSource();
+        // The hidden 2D map loads no url in 3D; the globe loads its own copies.
+        const globeFeatures = this.eoxMap.globe
+          ? getGlobeLayerFeatures(this.eoxMap, this.selectLayer.get("id"))
+          : [];
+        for (const id of this.selectedFids) {
+          const copy = globeFeatures.find((f) => this.getId(f) === id);
+          const geometry = (
+            source.getFeatureById(id) ??
+            (copy && getMapFeature(this.eoxMap, copy))
+          )?.getGeometry();
+          if (geometry) extend(extent, geometry.getExtent());
         }
       } else if (this.selectLayer instanceof VectorTile) {
         const map = this.eoxMap.map;
