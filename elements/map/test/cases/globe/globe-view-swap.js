@@ -1,5 +1,5 @@
 import { html } from "lit";
-import { createStringXY } from "ol/coordinate.js";
+import { Vec2 } from "@openglobus/og";
 import { fromLonLat } from "ol/proj.js";
 
 const osm = [
@@ -106,24 +106,16 @@ export const testGlobeViewTilt = () => {
  */
 export const testGlobeViewSyncPose = () => {
   const globeConfig = { useHighLOD: true };
-  const controls = {
-    MousePosition: {
-      projection: "EPSG:4326",
-      coordinateFormat: createStringXY(1),
-    },
-  };
   cy.mount(
     html`<eox-map
         id="a"
         .layers=${osm}
-        .controls=${controls}
         .globeConfig=${globeConfig}
         .projection=${"globe"}
       ></eox-map>
       <eox-map
         id="b"
         .layers=${osm}
-        .controls=${controls}
         .globeConfig=${globeConfig}
         .projection=${"globe"}
       ></eox-map>`,
@@ -149,13 +141,12 @@ export const testGlobeViewSyncPose = () => {
     });
     dragGlobe("eox-map#a");
     waitUntilStill("eox-map#a");
-    coordinateOnGlobe("eox-map#a").then((onA) =>
-      coordinateOnGlobe("eox-map#b").then((onB) => {
-        // Picking from the depth buffer is only accurate to about a degree.
-        expect(onB[0], `longitude, from ${lonLat}`).to.be.closeTo(onA[0], 2);
-        expect(onB[1], `latitude, from ${lonLat}`).to.be.closeTo(onA[1], 2);
-      }),
-    );
+    cy.get("eox-map#b").should(($el) => {
+      const onA = coordinateOnGlobe(document.querySelector("eox-map#a"));
+      const onB = coordinateOnGlobe($el[0]);
+      expect(onB[0], `longitude, from ${lonLat}`).to.be.closeTo(onA[0], 2);
+      expect(onB[1], `latitude, from ${lonLat}`).to.be.closeTo(onA[1], 2);
+    });
   });
   leaveGlobe("eox-map#a");
   leaveGlobe("eox-map#b");
@@ -206,29 +197,20 @@ const waitUntilStill = (selector) => {
 };
 
 /**
- * The lon/lat the mouse position control shows for a point above the centre
- * of a globe.
+ * The lon/lat on the globe surface above the centre of its canvas.
  *
- * @param {string} selector
- * @returns {Cypress.Chainable<number[]>}
+ * @param {any} eoxMap
+ * @returns {number[]}
  */
-const coordinateOnGlobe = (selector) =>
-  globeCanvas(selector)
-    .then(($canvas) => {
-      const [width, height] = [$canvas[0].clientWidth, $canvas[0].clientHeight];
-      // og ignores a move to the previous position and picks from the last frame.
-      globeCanvas(selector).trigger("mousemove", width / 4, height / 2);
-      globeCanvas(selector).trigger("mousemove", width / 2, height * 0.4);
-    })
-    .then(() =>
-      cy
-        .get(selector)
-        .shadow()
-        .find(".ol-mouse-position")
-        .invoke("text")
-        .should("match", /^-?\d/)
-        .then((text) => text.split(",").map(Number)),
-    );
+const coordinateOnGlobe = (eoxMap) => {
+  // In device pixels, which og picks in.
+  const { width, height } = eoxMap.shadowRoot.querySelector("#globe canvas");
+  const lonLat = eoxMap.globe.planet.getLonLatFromPixelEllipsoid(
+    new Vec2(width / 2, height * 0.4),
+  );
+  expect(lonLat, "the point is on the globe").to.exist;
+  return [lonLat.lon, lonLat.lat];
+};
 
 /** @param {string} selector */
 const globeCanvas = (selector) =>

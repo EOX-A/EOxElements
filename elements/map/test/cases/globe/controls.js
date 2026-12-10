@@ -159,7 +159,8 @@ function globeCanvas(eoxMap) {
 
 /**
  * Points the globe camera straight down at a place, through the map view that
- * drives it, so a later view change cannot move it back.
+ * drives it, so a later view change cannot move it back. Waits until the
+ * globe's cursor picks see the new view.
  *
  * @param {[number, number]} lonLat
  * @param {number} height - Camera height in metres.
@@ -171,6 +172,19 @@ function lookDown([lon, lat], height) {
     // The globe's zoom-to-height mapping without `useHighLOD`.
     view.setZoom(Math.log2(21050000 / height) + 2);
   });
+  cy.get("eox-map").then(
+    ($el) =>
+      new Cypress.Promise((resolve) => {
+        const { renderer } = /** @type {any} */ ($el[0]).globe.planet;
+        // og picks from an async depth readback and drops requests while one is pending.
+        const onDraw = () =>
+          renderer.getCartesianFromPixelAsync(new Vec2(0, 0)).then(() => {
+            renderer.events.off("postdraw", onDraw);
+            resolve();
+          });
+        renderer.events.on("postdraw", onDraw);
+      }),
+  );
 }
 
 /**
