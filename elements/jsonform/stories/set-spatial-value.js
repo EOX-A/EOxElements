@@ -5,7 +5,9 @@ import { html } from "lit";
  *
  * Calling `editor.setValue(...)` or updating the element's `.value` property dynamically
  * parses spatial geometries (bounding-boxes, polygons, points) and synchronizes them
- * with the underlying `eox-drawtools` instance on internal or external maps.
+ * with the underlying `eox-drawtools` instance. Pan or zoom the linked map,
+ * then set a value to see that the shape changes without moving the view.
+ * Embedded preview maps still frame the geometry.
  */
 const schema = {
   type: "object",
