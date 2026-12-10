@@ -42,12 +42,15 @@ console.log(eoxMap.getFlatLayersArray(eoxMap.layers));
 eoxMap.addEventListener("loadend", () => {
   console.log(eoxMap.parseFeature(eoxMap.getLayerById("vector").getSource().getFeatures()));
 
+  // Load geometry without moving the viewport. Omit fitView to fit as usual.
   eoxMap.parseTextToFeature(
     JSON.stringify({ type: "FeatureCollection", features: [{"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[146.9, -2], [146.7, -2], [146.6, -2], [146.7, -2.2], [146.8, -2.2], [146.9, -2.2], [147.2, -2.2], [147.3, -2], [147.1, -2], [146.9, -2]]]}, "id": 135, "properties": {}}] }),
     eoxMap.getLayerById("vector"),
     eoxMap,
     true,
-    true,
+    false,
+    false,
+    { fitView: false },
   );
   
   // Create buffer around extent

@@ -56,6 +56,8 @@ function findFirstCoordinateValue(coordinates) {
  * @param {import("../main").EOxMap} EOxMap - An instance of EOxMap, used here for context and potentially for further operations like event dispatching.
  * @param {boolean} replaceFeatures - Optional boolean flag indicating whether to replace the existing features with the new ones.
  * @param {boolean} animate - Optional boolean flag indicating whether to animate the map on feature change.
+ * @param {boolean} isUser - Whether the parse was user-initiated.
+ * @param {boolean} fitView - Whether to fit the view after adding features.
  * @returns {void}
  */
 export default function parseTextToFeature(
@@ -65,6 +67,7 @@ export default function parseTextToFeature(
   replaceFeatures = false,
   animate = true,
   isUser = false,
+  fitView = true,
 ) {
   try {
     // Attempt to parse the input text in various formats
@@ -91,6 +94,7 @@ export default function parseTextToFeature(
       replaceFeatures,
       animate,
       isUser,
+      fitView,
     );
   } catch (err) {
     console.error("Error parsing data:", err);

@@ -768,6 +768,7 @@ export class EOxMap extends LitElement {
    * @param {boolean} [replaceFeatures=false] - Optional boolean flag indicating whether to replace the existing features with the new ones.
    * @param {boolean} [animate=true] - Optional boolean flag indicating whether to animate the map on feature change.
    * @param {boolean} [isUser=false] - Optional boolean flag indicating whether the parse was user-initiated.
+   * @param {{fitView?: boolean}} [options] - Pass `{ fitView: false }` to add features without moving the view. Defaults to fitting the added features.
    * @returns {void}
    */
   parseTextToFeature(
@@ -777,6 +778,7 @@ export class EOxMap extends LitElement {
     replaceFeatures,
     animate,
     isUser = false,
+    { fitView = true } = {},
   ) {
     parseTextToFeature(
       text,
@@ -785,6 +787,7 @@ export class EOxMap extends LitElement {
       replaceFeatures,
       animate,
       isUser,
+      fitView,
     );
   }
 
