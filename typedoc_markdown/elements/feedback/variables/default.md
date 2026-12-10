@@ -8,4 +8,4 @@
 
 > `const` **default**: `string`
 
-Defined in: [utils/types.d.ts:2](https://github.com/EOX-A/EOxElements/blob/dc2b43e32d0bf6e9bcadd3b43eed1bc5e893dd0f/utils/types.d.ts#L2)
+Defined in: [utils/types.d.ts:2](https://github.com/EOX-A/EOxElements/blob/98c2e51c746e56662a1b68fd69fbb823a531042c/utils/types.d.ts#L2)
