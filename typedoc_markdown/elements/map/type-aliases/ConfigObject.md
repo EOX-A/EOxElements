@@ -8,7 +8,7 @@
 
 > **ConfigObject** = `object`
 
-Defined in: [elements/map/src/types.ts:299](https://github.com/EOX-A/EOxElements/blob/edcf7187c88b51e7196b6227f5e299f0d8606876/elements/map/src/types.ts#L299)
+Defined in: [elements/map/src/types.ts:311](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L311)
 
 ## Properties
 
@@ -16,7 +16,7 @@ Defined in: [elements/map/src/types.ts:299](https://github.com/EOX-A/EOxElements
 
 > `optional` **animationOptions?**: [`EOxAnimationOptions`](EOxAnimationOptions.md)
 
-Defined in: [elements/map/src/types.ts:311](https://github.com/EOX-A/EOxElements/blob/edcf7187c88b51e7196b6227f5e299f0d8606876/elements/map/src/types.ts#L311)
+Defined in: [elements/map/src/types.ts:323](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L323)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [elements/map/src/types.ts:311](https://github.com/EOX-A/EOxElements
 
 > **controls**: [`ControlDictionary`](ControlDictionary.md)
 
-Defined in: [elements/map/src/types.ts:300](https://github.com/EOX-A/EOxElements/blob/edcf7187c88b51e7196b6227f5e299f0d8606876/elements/map/src/types.ts#L300)
+Defined in: [elements/map/src/types.ts:312](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L312)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [elements/map/src/types.ts:300](https://github.com/EOX-A/EOxElements
 
 > **layers**: [`EoxLayers`](EoxLayers.md)
 
-Defined in: [elements/map/src/types.ts:301](https://github.com/EOX-A/EOxElements/blob/edcf7187c88b51e7196b6227f5e299f0d8606876/elements/map/src/types.ts#L301)
+Defined in: [elements/map/src/types.ts:313](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L313)
 
 ***
 
@@ -40,7 +40,7 @@ Defined in: [elements/map/src/types.ts:301](https://github.com/EOX-A/EOxElements
 
 > **preventScroll**: `boolean`
 
-Defined in: [elements/map/src/types.ts:310](https://github.com/EOX-A/EOxElements/blob/edcf7187c88b51e7196b6227f5e299f0d8606876/elements/map/src/types.ts#L310)
+Defined in: [elements/map/src/types.ts:322](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L322)
 
 ***
 
@@ -48,7 +48,7 @@ Defined in: [elements/map/src/types.ts:310](https://github.com/EOX-A/EOxElements
 
 > **view**: `object`
 
-Defined in: [elements/map/src/types.ts:302](https://github.com/EOX-A/EOxElements/blob/edcf7187c88b51e7196b6227f5e299f0d8606876/elements/map/src/types.ts#L302)
+Defined in: [elements/map/src/types.ts:314](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L314)
 
 #### center
 

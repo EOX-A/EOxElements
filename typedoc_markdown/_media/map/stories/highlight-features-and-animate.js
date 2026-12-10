@@ -9,6 +9,7 @@ const HighlightFeaturesAndAnimateStory = {
   args: {
     id: "highlightAndAnimate",
     config: {
+      controls: { GlobeSwitcher: {} },
       layers: [
         {
           type: "Vector",
@@ -53,6 +54,7 @@ const HighlightFeaturesAndAnimateStory = {
     },
   },
   render: /** @param {Object.<string, unknown>} args **/ (args) => html`
+    <button @click=${args.loadend}>Highlight again</button>
     <eox-map
       id=${args.id}
       .config=${args.config}

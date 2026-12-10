@@ -8,4 +8,4 @@
 
 > **LoadingIndicatorType** = `"small"` \| `"fullscreen"`
 
-Defined in: [elements/map/src/types.ts:134](https://github.com/EOX-A/EOxElements/blob/edcf7187c88b51e7196b6227f5e299f0d8606876/elements/map/src/types.ts#L134)
+Defined in: [elements/map/src/types.ts:146](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L146)

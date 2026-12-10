@@ -5,6 +5,7 @@
  */
 const ClickSelectStory = {
   args: {
+    controls: { GlobeSwitcher: {} },
     layers: [
       {
         type: "Vector",
@@ -29,6 +30,7 @@ const ClickSelectStory = {
             options: {
               id: "selectInteraction",
               condition: "click",
+              panIn: true,
               style: {
                 "stroke-color": "white",
                 "stroke-width": 3,

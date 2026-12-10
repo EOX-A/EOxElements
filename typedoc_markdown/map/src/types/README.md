@@ -36,6 +36,7 @@
 - [SelectLayer](../../../elements/map/type-aliases/SelectLayer.md)
 - [SelectLayerWithFeatures](../../../elements/map/type-aliases/SelectLayerWithFeatures.md)
 - [SelectOptions](../../../elements/map/type-aliases/SelectOptions.md)
+- [SelectPointer](../../../elements/map/type-aliases/SelectPointer.md)
 - [sourceType](../../../elements/map/type-aliases/sourceType.md)
 - [VectorOrVectorTileLayer](../../../elements/map/type-aliases/VectorOrVectorTileLayer.md)
 - [WMTSCapabilitiesOptions](../../../elements/map/type-aliases/WMTSCapabilitiesOptions.md)

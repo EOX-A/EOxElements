@@ -22,6 +22,9 @@ import {
   interceptGeoZarrStore,
 } from "../../utils/geozarr.js";
 
+/** The map only matters for vector layers, which these tests do not use. */
+const eoxMapStub = { globe: null, selectInteractions: {} };
+
 /**
  * Verifies that `TileWMS` layers strip conflicting standard `GetMap` parameters
  * (`SRS`, `LAYERS`, `VERSION`, `FORMAT`, `SERVICE`, `REQUEST`, `BBOX`) from
@@ -92,7 +95,7 @@ export const testGlobeWMSOptions = () => {
         id === "arctic-basemap" ? wmsLayer : undefined,
     },
   });
-  const dispose = setupLayerListeners(olLayer, globeStub, []);
+  const dispose = setupLayerListeners(olLayer, globeStub, [], eoxMapStub);
   try {
     source.updateParams({ TIME: "2026-06-28T00:00:00Z" });
     const updatedUrl = new URL(wmsLayer._createUrl(mercSegment));
@@ -318,7 +321,7 @@ export const testGlobeGeoZarrPoolSync = () => {
       },
     });
 
-    const dispose = setupLayerListeners(mainLayer, globeStub, pool);
+    const dispose = setupLayerListeners(mainLayer, globeStub, pool, eoxMapStub);
     try {
       // 1. Update style variables
       mainLayer.updateStyleVariables({ min: 5, max: 80 });

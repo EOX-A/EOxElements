@@ -14441,7 +14441,7 @@ Shows how to handle form validation and submit events.
             },
             timestamp: {
               type: "string",
-              default: "2026-12-10T15:54:44.928Z",
+              default: "2026-12-10T17:05:34.773Z",
               options: {
                 hidden: true,
               },
@@ -15183,7 +15183,7 @@ In the Controls panel, try changing the `zoom` or `center` properties and see ho
 Renders `eox-map` with `Click` interaction
 
 ```html
-<eox-map></eox-map>
+<eox-map controls='{"GlobeSwitcher":{}}'></eox-map>
 
 <script type="module">
   import "@eox/map/dist/eox-map.js";
@@ -15216,6 +15216,7 @@ Renders `eox-map` with `Click` interaction
             options: {
               id: "selectInteraction",
               condition: "click",
+              panIn: true,
               style: {
                 "stroke-color": "white",
                 "stroke-width": 3,
@@ -16714,6 +16715,9 @@ adding view animation to the selection.
   // Assign properties
   Object.assign(eoxMap, {
     config: {
+      controls: {
+        GlobeSwitcher: {},
+      },
       layers: [
         {
           type: "Vector",
@@ -16768,7 +16772,7 @@ adding view animation to the selection.
 Renders `eox-map` with `Hover` interaction
 
 ```html
-<eox-map></eox-map>
+<eox-map controls='{"GlobeSwitcher":{}}'></eox-map>
 
 <script type="module">
   import "@eox/map/dist/eox-map.js";
@@ -16780,6 +16784,9 @@ Renders `eox-map` with `Hover` interaction
     layers: [
       {
         type: "Vector",
+        properties: {
+          id: "regions",
+        },
         source: {
           type: "Vector",
           url: "https://openlayers.org/data/vector/ecoregions.json",
@@ -16819,8 +16826,12 @@ Renders `eox-map` with `Hover` interaction
 Sync the views of two maps using the `sync` attribute (e.g. `sync="eox-map#a"`).
 
 ```html
-<eox-map id="a"></eox-map>
-<eox-map id="b" sync="#a"></eox-map>
+<eox-map id="a" controls='{"GlobeSwitcher":{},"Zoom":{},"Rotate":{}}'></eox-map>
+<eox-map
+  controls='{"GlobeSwitcher":{},"Zoom":{},"Rotate":{}}'
+  id="b"
+  sync="#a"
+></eox-map>
 
 <script type="module">
   import "@eox/map/dist/eox-map.js";

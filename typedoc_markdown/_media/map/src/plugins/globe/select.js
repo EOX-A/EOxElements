@@ -1,9 +1,10 @@
-import { mercator, utils } from "@openglobus/og";
+import { mercator, utils, Vector, Entity } from "@openglobus/og";
 import { dispatchElementEvent } from "@eox/elements-utils";
 import Feature from "ol/Feature";
 import ImageWMS from "ol/source/ImageWMS.js";
 import TileWMS from "ol/source/TileWMS.js";
 import registerProj4 from "../../helpers/register-proj4";
+import VectorSource from "ol/source/Vector.js";
 import proj4 from "proj4";
 import { transform } from "../../helpers/index.js";
 import { flatStyleLikeToStyleFunction } from "ol/render/canvas/style.js";
@@ -28,12 +29,6 @@ const selectableGlobusLayers = new WeakSet();
  * @type {WeakMap<object, Record<string, any>>}
  */
 const highlightedEntities = new WeakMap();
-
-/**
- * Entities highlighted on `click` per map, reset on the next click.
- * @type {WeakMap<EOxMap, Set<any>>}
- */
-const clickHighlights = new WeakMap();
 
 /**
  * Applies the `style` of a select interaction to a globe vector entity,
@@ -110,32 +105,47 @@ export function reapplyGlobeHighlight(entity) {
 }
 
 /**
- * Restores all entities highlighted on `click` for a map.
+ * Mirrors the features a layer's select interactions highlight by id (`highlightById`) on its globe entities.
  *
  * @param {EOxMap} EOxMap - Instance of EOxMap class.
+ * @param {import("ol/layer/Base").default} olLayer - The OL layer of the globe entities.
  */
-function resetClickHighlights(EOxMap) {
-  clickHighlights.get(EOxMap)?.forEach(resetGlobeEntity);
-  clickHighlights.get(EOxMap)?.clear();
+export function highlightGlobeEntitiesById(EOxMap, olLayer) {
+  const ogLayer = EOxMap.globe?.planet.getLayerByName(olLayer.get("id"));
+  if (!(ogLayer instanceof Vector)) return;
+  ogLayer.getEntities().forEach((entity) => {
+    // Later interactions draw on top, as their select layers do in 2D.
+    resetGlobeEntity(entity);
+    getSelectionStyles(EOxMap, olLayer, entity).forEach((style) =>
+      highlightGlobeEntity(entity, style),
+    );
+  });
 }
 
 /**
- * Returns the active select interactions with a `style` and the given condition
- * registered for a given OL layer.
+ * The styles of the select interactions that have this entity's feature selected, in interaction order.
  *
  * @param {EOxMap} EOxMap - Instance of EOxMap class.
- * @param {import("ol/layer/Base").default} olLayer - The OL layer the globus layer was created from.
- * @param {"click" | "pointermove"} condition - The interaction condition.
- * @returns {Array<EOxSelectInteraction>}
+ * @param {import("ol/layer/Base").default} olLayer - The OL layer of the entity.
+ * @param {import("@openglobus/og").Entity} entity - The globe entity.
+ * @returns {Array<import("../../types").SelectOptions["style"]>}
  */
-function getStyledSelectInteractions(EOxMap, olLayer, condition) {
-  return Object.values(EOxMap.selectInteractions || {}).filter(
-    (interaction) =>
-      interaction.active &&
-      interaction.options?.style &&
-      (interaction.options.condition || "click") === condition &&
-      (interaction.selectLayer === olLayer ||
-        interaction.selectLayer?.get("id") === olLayer.get("id")),
+function getSelectionStyles(EOxMap, olLayer, entity) {
+  const feature = entityFeatures.get(entity);
+  if (!feature) return [];
+  return (
+    Object.values(EOxMap.selectInteractions || {})
+      .filter(
+        (interaction) =>
+          interaction.selectLayer?.get("id") === olLayer.get("id") &&
+          interaction.selectedFids?.includes(interaction.getId(feature)),
+      )
+      // The 2D select layer holds `style` or the style of a custom select `layer`.
+      .map(
+        (interaction) =>
+          interaction.selectStyleLayer?.get("_jsonDefinition")?.style,
+      )
+      .filter(Boolean)
   );
 }
 
@@ -297,6 +307,25 @@ export function hideGlobeTooltip(EOxMap) {
 }
 
 /**
+ * Shows the tooltip of a select interaction for a feature at a pixel of the globe.
+ *
+ * @param {EOxMap} EOxMap - Instance of EOxMap class.
+ * @param {EOxSelectInteraction} interaction - The select interaction.
+ * @param {import("ol/Feature").FeatureLike} feature - The feature to show.
+ * @param {number[]} pixel - Pixel in the map element.
+ */
+export function placeGlobeTooltip(EOxMap, interaction, feature, [x, y]) {
+  const wrapper = getTooltipWrapper(EOxMap);
+  if (!wrapper || !interaction.tooltipElement) return;
+  // @ts-expect-error TODO
+  interaction.tooltipElement.feature = feature;
+  const xTranslate = x > EOxMap.offsetWidth / 2 ? "-100%" : "0";
+  const yTranslate = y > EOxMap.offsetHeight / 2 ? "-100%" : "0";
+  wrapper.style.transform = `translate(${x}px, ${y}px) translate(${xTranslate}, ${yTranslate})`;
+  wrapper.style.display = "block";
+}
+
+/**
  * Shows the tooltip of a select interaction at the picked pixel in globe mode,
  * and dispatches the `select` event on the map.
  *
@@ -327,17 +356,7 @@ export function showGlobeTooltip(
       : {}),
   });
   if (id !== undefined) feature.setId(id);
-
-  const wrapper = getTooltipWrapper(EOxMap);
-  if (wrapper && interaction.tooltipElement) {
-    // @ts-expect-error TODO
-    interaction.tooltipElement.feature = feature;
-    const { x, y } = event.pos;
-    const xTranslate = x > EOxMap.offsetWidth / 2 ? "-100%" : "0";
-    const yTranslate = y > EOxMap.offsetHeight / 2 ? "-100%" : "0";
-    wrapper.style.transform = `translate(${x}px, ${y}px) translate(${xTranslate}, ${yTranslate})`;
-    wrapper.style.display = "block";
-  }
+  placeGlobeTooltip(EOxMap, interaction, feature, [event.pos.x, event.pos.y]);
 
   const isHover = (options.condition || "click") === "pointermove";
 
@@ -371,19 +390,6 @@ function pickAndShow(EOxMap, interaction, olLayer, ogLayer, event) {
   const globe = EOxMap.globe;
   if (!globe) return;
   const lonLat = globe.planet.getLonLatFromPixelTerrain(event.pos);
-
-  // Vector: properties are stored on the picked entity
-  if (event.pickingObject?._layer === ogLayer) {
-    showGlobeTooltip(
-      EOxMap,
-      interaction,
-      event.pickingObject.properties || null,
-      event,
-      lonLat,
-      entityFeatures.get(event.pickingObject)?.getId(),
-    );
-    return;
-  }
 
   // WMS: request GetFeatureInfo through the OL source
   const source = /** @type {any} */ (olLayer).getSource?.();
@@ -438,6 +444,8 @@ function pickAndShow(EOxMap, interaction, olLayer, ogLayer, event) {
 export function attachGlobeSelect(EOxMap, olLayer, ogLayer) {
   if (!EOxMap || !ogLayer?.events) return;
   selectableGlobusLayers.add(ogLayer);
+  // Vectors select through the globe-wide pointer events, as in 2D.
+  if (ogLayer instanceof Vector) return;
 
   /**
    * @param {"click" | "pointermove"} condition
@@ -461,32 +469,6 @@ export function attachGlobeSelect(EOxMap, olLayer, ogLayer) {
 
   ogLayer.events.on("lclick", handler("click"));
   ogLayer.events.on("mousemove", handler("pointermove"));
-
-  // Vector: apply the interaction `style` to the hovered/clicked entity, as in 2D
-  ogLayer.events.on("mouseenter", (/** @type {any} */ event) => {
-    const entity = event.pickingObject;
-    if (entity?._layer !== ogLayer) return;
-    getStyledSelectInteractions(EOxMap, olLayer, "pointermove").forEach(
-      (interaction) => highlightGlobeEntity(entity, interaction.options.style),
-    );
-  });
-  ogLayer.events.on("mouseleave", (/** @type {any} */ event) => {
-    const entity = event.pickingObject;
-    if (clickHighlights.get(EOxMap)?.has(entity)) return;
-    resetGlobeEntity(entity);
-  });
-  ogLayer.events.on("lclick", (/** @type {any} */ event) => {
-    const entity = event.pickingObject;
-    if (entity?._layer !== ogLayer) return;
-    const interactions = getStyledSelectInteractions(EOxMap, olLayer, "click");
-    if (!interactions.length) return;
-    resetClickHighlights(EOxMap);
-    if (!clickHighlights.has(EOxMap)) clickHighlights.set(EOxMap, new Set());
-    interactions.forEach((interaction) =>
-      highlightGlobeEntity(entity, interaction.options.style),
-    );
-    clickHighlights.get(EOxMap).add(entity);
-  });
   ogLayer.events.on("mouseleave", () => {
     if (
       getGlobeSelectInteractions(EOxMap, olLayer).some(
@@ -499,6 +481,151 @@ export function attachGlobeSelect(EOxMap, olLayer, ogLayer) {
 }
 
 /**
+ * Runs the select interactions of vector layers on globe clicks and pointer moves,
+ * as OL runs them on map events: each gets the feature under the pointer, or none.
+ *
+ * @param {EOxMap} EOxMap - Instance of EOxMap class.
+ * @param {HTMLElement} globeDiv - The globe container element.
+ */
+export function mountGlobeSelection(EOxMap, globeDiv) {
+  const { renderer } = EOxMap.globe;
+  renderer.events.on("lclick", (/** @type {any} */ event) =>
+    selectAtGlobePointer(EOxMap, "click", event),
+  );
+  renderer.events.on("mousemove", (/** @type {any} */ event) => {
+    // og does not update the picked object while dragging.
+    if (event.leftButtonHold) return;
+    selectAtGlobePointer(EOxMap, "pointermove", event);
+    renderer.handler.canvas.style.cursor = getGlobeCursor(
+      EOxMap,
+      event.pickingObject,
+    );
+  });
+  globeDiv.addEventListener("pointerleave", () => {
+    getVectorSelectInteractions(EOxMap, "pointermove").forEach((interaction) =>
+      interaction.pointerLeaveListener(),
+    );
+    renderer.handler.canvas.style.cursor = "auto";
+  });
+}
+
+/**
+ * Runs the vector select interactions of a condition for a globe pointer event.
+ *
+ * @param {EOxMap} EOxMap - Instance of EOxMap class.
+ * @param {"click" | "pointermove"} condition - The interaction condition.
+ * @param {any} event - The OpenGlobus mouse state.
+ */
+function selectAtGlobePointer(EOxMap, condition, event) {
+  const interactions = getVectorSelectInteractions(EOxMap, condition);
+  if (!interactions.length) return;
+  const entity =
+    event.pickingObject instanceof Entity ? event.pickingObject : undefined;
+  const pointer = getGlobePointer(EOxMap, event, entity);
+  interactions.forEach((interaction) =>
+    interaction.selectFeature(
+      entity?.layer?.name === interaction.selectLayer.get("id")
+        ? getSourceFeature(interaction, entity)
+        : undefined,
+      pointer,
+    ),
+  );
+}
+
+/**
+ * The select interactions of a condition that select vector features.
+ *
+ * @param {EOxMap} EOxMap - Instance of EOxMap class.
+ * @param {"click" | "pointermove"} condition - The interaction condition.
+ * @returns {Array<EOxSelectInteraction>}
+ */
+function getVectorSelectInteractions(EOxMap, condition) {
+  return Object.values(EOxMap.selectInteractions || {}).filter(
+    (interaction) =>
+      interaction.selectFeature &&
+      (interaction.options.condition || "click") === condition,
+  );
+}
+
+/**
+ * Where a globe pointer event happened, as a select interaction expects it.
+ *
+ * @param {EOxMap} EOxMap - Instance of EOxMap class.
+ * @param {any} event - The OpenGlobus mouse state.
+ * @param {Entity | undefined} entity - The entity under the pointer.
+ * @returns {import("../../types").SelectPointer}
+ */
+function getGlobePointer(EOxMap, event, entity) {
+  // Picking reads the depth buffer, so only pick over an entity.
+  const lonLat =
+    entity && EOxMap.globe.planet.getLonLatFromPixelTerrain(event.pos);
+  return {
+    pixel: [event.pos.x, event.pos.y],
+    coordinate: lonLat
+      ? transform(
+          [lonLat.lon, lonLat.lat],
+          "EPSG:4326",
+          EOxMap.map.getView().getProjection().getCode(),
+        )
+      : undefined,
+    originalEvent: event,
+  };
+}
+
+/**
+ * The layer's own feature behind a globe entity; the globe draws a copy of it.
+ * Falls back to the copy while the layer has not loaded its features.
+ *
+ * @param {EOxSelectInteraction} interaction - The select interaction.
+ * @param {Entity} entity - The globe entity.
+ * @returns {import("ol/Feature").default | undefined}
+ */
+function getSourceFeature(interaction, entity) {
+  const copy = entityFeatures.get(entity);
+  if (!copy) return undefined;
+  const id = interaction.getId(copy);
+  const source = interaction.selectLayer.getSource();
+  const features = source instanceof VectorSource ? source.getFeatures() : [];
+  const sourceFeature = features.find(
+    (feature) => interaction.getId(feature) === id,
+  );
+  return sourceFeature ?? getMapFeature(interaction.eoxMap, copy);
+}
+
+/**
+ * The map's version of a globe feature: a clone moved from EPSG:4326 into the view projection.
+ *
+ * @param {EOxMap} EOxMap - Instance of EOxMap class.
+ * @param {import("ol/Feature").default} globeFeature - The globe's copy of a feature.
+ * @returns {import("ol/Feature").default}
+ */
+export function getMapFeature(EOxMap, globeFeature) {
+  const feature = globeFeature.clone();
+  feature.setId(globeFeature.getId());
+  feature
+    .getGeometry()
+    ?.transform("EPSG:4326", EOxMap.map.getView().getProjection());
+  return feature;
+}
+
+/**
+ * The cursor over a globe entity: as in 2D, a pointer over clickable features.
+ *
+ * @param {EOxMap} EOxMap - Instance of EOxMap class.
+ * @param {unknown} picked - The object under the pointer.
+ * @returns {string}
+ */
+function getGlobeCursor(EOxMap, picked) {
+  if (!(picked instanceof Entity)) return "auto";
+  const clickable = getVectorSelectInteractions(EOxMap, "click").find(
+    (interaction) =>
+      interaction.active &&
+      interaction.selectLayer.get("id") === picked.layer?.name,
+  );
+  return clickable ? clickable.options.cursor || "pointer" : "auto";
+}
+
+/**
  * Moves the shared tooltip element from the OL overlay into the globe container,
  * and hides it when clicking outside a selectable layer or leaving the globe.
  *
@@ -506,14 +633,6 @@ export function attachGlobeSelect(EOxMap, olLayer, ogLayer) {
  * @param {HTMLElement} globeDiv - The globe container element.
  */
 export function mountGlobeTooltip(EOxMap, globeDiv) {
-  // Reset click highlights when clicking outside a selectable layer
-  EOxMap.globe?.renderer.events.on("lclick", (/** @type {any} */ event) => {
-    const picked = event.pickingObject?._layer || event.pickingObject;
-    if (!picked || !selectableGlobusLayers.has(picked)) {
-      resetClickHighlights(EOxMap);
-    }
-  });
-
   const overlay = EOxMap.map.getOverlayById("eox-map-tooltip");
   const tooltipElement = overlay?.getElement();
   if (!tooltipElement || getTooltipWrapper(EOxMap)) return;

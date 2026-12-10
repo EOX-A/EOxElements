@@ -39,6 +39,9 @@ export const TRANSPARENT =
 // Stroke colour of OL's default style
 export const DEFAULT_STROKE_COLOR = "#3399CC";
 
+// Lowest fill alpha og picks; it ignores fully transparent pixels when picking.
+export const MIN_PICKABLE_ALPHA = 1 / 255;
+
 // og paints non-finite expression results, so hidden pixels get a finite value below the display range.
 export const HIDDEN_PIXEL_VALUE = -1e30;
 export const VISIBLE_PIXEL_RANGE = Object.freeze([-1e29, Infinity]);
