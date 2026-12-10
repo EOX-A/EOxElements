@@ -1,16 +1,31 @@
-import { createGlobe, refreshGlobe } from "./openglobus.js";
-import { createMapPool, syncMapPoolLayers } from "./methods.js";
 import {
+  createGlobe,
+  refreshGlobe,
+  enableGlobe,
+  disableGlobe,
+  flyGlobeToState,
+  setGlobeTerrain,
+  getGlobeViewForExtent,
+  getGlobeLayerFeatures,
   setupLayerListeners,
   createGlobusLayer,
   syncGlobeLayerOrder,
   watchGlobeLayerOrder,
 } from "./openglobus.js";
+import { createMapPool, syncMapPoolLayers } from "./methods.js";
 import {
   registerGlobeSynchronization,
   connectGlobeSynchronization,
+  disconnectGlobeSynchronization,
 } from "./lifecycle.js";
 import { mountGlobeControls } from "./controls.js";
+import { getGlobeLonLatExtent } from "./view-extent.js";
+import {
+  highlightGlobeEntitiesById,
+  placeGlobeTooltip,
+  hideGlobeTooltip,
+  getMapFeature,
+} from "./select.js";
 import { unByKey } from "ol/Observable";
 
 /**
@@ -175,4 +190,17 @@ export const create = ({ EOxMap, target }) => {
 window.eoxMapGlobe = {
   create,
   refresh: refreshGlobe,
+  enable: enableGlobe,
+  disable: disableGlobe,
+  flyToState: flyGlobeToState,
+  setTerrain: setGlobeTerrain,
+  getLonLatExtent: getGlobeLonLatExtent,
+  connectSynchronization: connectGlobeSynchronization,
+  disconnectSynchronization: disconnectGlobeSynchronization,
+  getViewForExtent: getGlobeViewForExtent,
+  getLayerFeatures: getGlobeLayerFeatures,
+  highlightEntitiesById: highlightGlobeEntitiesById,
+  placeTooltip: placeGlobeTooltip,
+  hideTooltip: hideGlobeTooltip,
+  getMapFeature,
 };

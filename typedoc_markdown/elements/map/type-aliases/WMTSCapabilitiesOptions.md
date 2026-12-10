@@ -8,7 +8,7 @@
 
 > **WMTSCapabilitiesOptions** = `object`
 
-Defined in: [elements/map/src/types.ts:245](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L245)
+Defined in: [elements/map/src/types.ts:245](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L245)
 
 ## Properties
 
@@ -16,7 +16,7 @@ Defined in: [elements/map/src/types.ts:245](https://github.com/EOX-A/EOxElements
 
 > `optional` **attributions?**: `AttributionLike`
 
-Defined in: [elements/map/src/types.ts:248](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L248)
+Defined in: [elements/map/src/types.ts:248](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L248)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [elements/map/src/types.ts:248](https://github.com/EOX-A/EOxElements
 
 > `optional` **attributionsCollapsible?**: `boolean`
 
-Defined in: [elements/map/src/types.ts:249](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L249)
+Defined in: [elements/map/src/types.ts:249](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L249)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [elements/map/src/types.ts:249](https://github.com/EOX-A/EOxElements
 
 > `optional` **cacheSize?**: `number`
 
-Defined in: [elements/map/src/types.ts:250](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L250)
+Defined in: [elements/map/src/types.ts:250](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L250)
 
 ***
 
@@ -40,7 +40,7 @@ Defined in: [elements/map/src/types.ts:250](https://github.com/EOX-A/EOxElements
 
 > `optional` **crossOrigin?**: `null` \| `string`
 
-Defined in: [elements/map/src/types.ts:251](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L251)
+Defined in: [elements/map/src/types.ts:251](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L251)
 
 ***
 
@@ -48,7 +48,7 @@ Defined in: [elements/map/src/types.ts:251](https://github.com/EOX-A/EOxElements
 
 > **dimensions**: `object`
 
-Defined in: [elements/map/src/types.ts:259](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L259)
+Defined in: [elements/map/src/types.ts:259](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L259)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [elements/map/src/types.ts:259](https://github.com/EOX-A/EOxElements
 
 > `optional` **interpolate?**: `boolean`
 
-Defined in: [elements/map/src/types.ts:252](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L252)
+Defined in: [elements/map/src/types.ts:252](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L252)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [elements/map/src/types.ts:252](https://github.com/EOX-A/EOxElements
 
 > `optional` **key?**: `string`
 
-Defined in: [elements/map/src/types.ts:255](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L255)
+Defined in: [elements/map/src/types.ts:255](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L255)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [elements/map/src/types.ts:255](https://github.com/EOX-A/EOxElements
 
 > **layer**: `string`
 
-Defined in: [elements/map/src/types.ts:247](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L247)
+Defined in: [elements/map/src/types.ts:247](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L247)
 
 ***
 
@@ -80,7 +80,7 @@ Defined in: [elements/map/src/types.ts:247](https://github.com/EOX-A/EOxElements
 
 > `optional` **projection?**: [`ProjectionLike`](ProjectionLike.md)
 
-Defined in: [elements/map/src/types.ts:253](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L253)
+Defined in: [elements/map/src/types.ts:253](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L253)
 
 ***
 
@@ -88,7 +88,7 @@ Defined in: [elements/map/src/types.ts:253](https://github.com/EOX-A/EOxElements
 
 > `optional` **tilePixelRatio?**: `number`
 
-Defined in: [elements/map/src/types.ts:256](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L256)
+Defined in: [elements/map/src/types.ts:256](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L256)
 
 ***
 
@@ -96,7 +96,7 @@ Defined in: [elements/map/src/types.ts:256](https://github.com/EOX-A/EOxElements
 
 > `optional` **transition?**: `number`
 
-Defined in: [elements/map/src/types.ts:254](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L254)
+Defined in: [elements/map/src/types.ts:254](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L254)
 
 ***
 
@@ -104,7 +104,7 @@ Defined in: [elements/map/src/types.ts:254](https://github.com/EOX-A/EOxElements
 
 > **url**: `string`
 
-Defined in: [elements/map/src/types.ts:246](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L246)
+Defined in: [elements/map/src/types.ts:246](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L246)
 
 ***
 
@@ -112,7 +112,7 @@ Defined in: [elements/map/src/types.ts:246](https://github.com/EOX-A/EOxElements
 
 > **version**: `string`
 
-Defined in: [elements/map/src/types.ts:260](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L260)
+Defined in: [elements/map/src/types.ts:260](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L260)
 
 ***
 
@@ -120,7 +120,7 @@ Defined in: [elements/map/src/types.ts:260](https://github.com/EOX-A/EOxElements
 
 > `optional` **wrapX?**: `boolean`
 
-Defined in: [elements/map/src/types.ts:258](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L258)
+Defined in: [elements/map/src/types.ts:258](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L258)
 
 ***
 
@@ -128,4 +128,4 @@ Defined in: [elements/map/src/types.ts:258](https://github.com/EOX-A/EOxElements
 
 > `optional` **zDirection?**: `number`
 
-Defined in: [elements/map/src/types.ts:257](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L257)
+Defined in: [elements/map/src/types.ts:257](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L257)

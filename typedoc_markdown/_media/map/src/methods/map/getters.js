@@ -1,5 +1,5 @@
 import { transform, transformExtent } from "../../helpers";
-import { getGlobeLonLatExtent } from "../../plugins/globe/view-extent.js";
+import { WORLD_LON_LAT_EXTENT } from "../../enums";
 
 /**
  * Retrieves the current center of the map in longitude and latitude coordinates.
@@ -27,7 +27,12 @@ export function getLonLatCenterMethod(EOxMap) {
  * @returns {Array<number>} - The extent of the map in longitude and latitude.
  */
 export function getLonLatExtentMethod(EOxMap) {
-  if (EOxMap.projection === "globe") return getGlobeLonLatExtent(EOxMap.globe);
+  if (EOxMap.projection === "globe")
+    return (
+      window.eoxMapGlobe?.getLonLatExtent(EOxMap.globe) ?? [
+        ...WORLD_LON_LAT_EXTENT,
+      ]
+    );
   // Calculate the current extent of the map based on its view and size
   const currentExtent = EOxMap.map
     .getView()

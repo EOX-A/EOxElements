@@ -4,252 +4,6 @@
   "modules": [
     {
       "kind": "javascript-module",
-      "path": "elements/chart/src/main.js",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "Chart component based on [Vega-Lite](https://vega.github.io/vega-lite/)/[Vega-Embed](https://github.com/vega/vega-embed).\nPass a valid Vega spec as `spec` property or attribute in order to render a chart.\nOptionally for transfer of chart definitions with both single and double quote as attribute, use the `spec` as base64 encoded string.\n\nThe `eox-chart` provides some default `spec` settings (merged with the provided `spec` property/attribute) and helper functionalities on top of Vega-Lite.\n\nDefault `spec` settings (see the file `src/enums/default-spec.js`):\n- `width`: \"container\" (make the chart width responsive to the parent)\n- `height`: \"container\" (make the chart height responsive to the parent)\n- `autosize`: \"fit\" (automatically adjust the layout in an attempt to force the total visualization size to fit within the given width, height and padding values)\n- `resize`: true (autosize layout is re-calculated on every view update)\n- `padding`: 16 (the padding in pixels to add around the visualization)\n\nThese default `spec` settings can be overwritten by setting them to a differnt value in the `spec` property/attribute passed to `eox-chart`. Also, there are default\nVega-Embed options (see the file `src/enums/default-opt.js`), which can also be overwritten in the passed `opt` property/attribute.\n\nHelper functionalities:\n\nThe `eox-chart` automatically emits mouse/pointer events from the Vega-Lite chart. See below for the emitted events.\nFor working with base64 encoded `spec` or `dataValues` attributes, `eox-chart` exports two helper methods: `base64EncodeSpec` (encoding), `parseSpec` (decoding).",
-          "name": "EOxChart",
-          "members": [
-            {
-              "kind": "method",
-              "name": "_dispatchItemPointerMoveEvent",
-              "parameters": [
-                {
-                  "name": "detail"
-                }
-              ],
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "_dispatchItemClickEvent",
-              "parameters": [
-                {
-                  "name": "detail"
-                }
-              ],
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "_disposeChart",
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "_observeResize",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "spec",
-              "privacy": "public",
-              "type": {
-                "text": "VisualizationSpec | string"
-              },
-              "description": "[Vega-Lite spec](https://vega.github.io/vega-lite/docs/spec.html) either as an object or base64 encoded string.",
-              "default": "undefined",
-              "attribute": "spec"
-            },
-            {
-              "kind": "field",
-              "name": "opt",
-              "privacy": "public",
-              "type": {
-                "text": "EmbedOptions"
-              },
-              "description": "[Vega-Embed options](https://github.com/vega/vega-embed?tab=readme-ov-file#options)",
-              "default": "undefined",
-              "attribute": "opt"
-            },
-            {
-              "kind": "field",
-              "name": "dataValues",
-              "privacy": "public",
-              "type": {
-                "text": "{[dataSourceName: string]: InlineData} | string"
-              },
-              "description": "Data values passed on runtime. Requires a [named data source](https://vega.github.io/vega-lite/docs/data.html#named) in the provided `spec`. Either passed as a base64 encoded string or as an object.",
-              "default": "undefined",
-              "attribute": "dataValues"
-            },
-            {
-              "kind": "field",
-              "name": "noShadow",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Renders the element without a shadow root",
-              "default": "false",
-              "attribute": "no-shadow"
-            },
-            {
-              "kind": "field",
-              "name": "unstyled",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Render the element without additional styles",
-              "default": "false",
-              "attribute": "unstyled"
-            },
-            {
-              "kind": "field",
-              "name": "_resizeObserver",
-              "type": {
-                "text": "ResizeObserver | null"
-              },
-              "description": "ResizeObserver instance to handle auto-resizing",
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "_vegaView",
-              "type": {
-                "text": "View | null"
-              },
-              "description": "Vega view instance",
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "_embedResult",
-              "type": {
-                "text": "Result | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "_renderRequest",
-              "type": {
-                "text": "object | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            }
-          ],
-          "events": [
-            {
-              "name": "pointermove:item",
-              "type": {
-                "text": "CustomEvent<{ event: PointerEvent, item: any }>"
-              },
-              "description": "Chart item is hovered"
-            },
-            {
-              "type": {
-                "text": "CustomEvent<{ event: MouseEvent, item: any }>"
-              },
-              "description": "Chart item is clicked",
-              "name": "click:item"
-            },
-            {
-              "type": {
-                "text": "CustomEvent<EOxActivityDetail>"
-              },
-              "description": "Fires on genuine user interactions, wrapping the original event for analytics tracking (excludes mouse/pointer movements).",
-              "name": "eox:activity"
-            }
-          ],
-          "attributes": [
-            {
-              "name": "dataValues",
-              "type": {
-                "text": "{[dataSourceName: string]: InlineData} | string"
-              },
-              "description": "Data values passed on runtime. Requires a [named data source](https://vega.github.io/vega-lite/docs/data.html#named) in the provided `spec`. Either passed as a base64 encoded string or as an object.",
-              "default": "undefined",
-              "fieldName": "dataValues"
-            },
-            {
-              "name": "spec",
-              "type": {
-                "text": "VisualizationSpec | string"
-              },
-              "description": "[Vega-Lite spec](https://vega.github.io/vega-lite/docs/spec.html) either as an object or base64 encoded string.",
-              "default": "undefined",
-              "fieldName": "spec"
-            },
-            {
-              "name": "opt",
-              "type": {
-                "text": "EmbedOptions"
-              },
-              "description": "[Vega-Embed options](https://github.com/vega/vega-embed?tab=readme-ov-file#options)",
-              "default": "undefined",
-              "fieldName": "opt"
-            },
-            {
-              "name": "no-shadow",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Renders the element without a shadow root",
-              "default": "false",
-              "fieldName": "noShadow"
-            },
-            {
-              "name": "unstyled",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Render the element without additional styles",
-              "default": "false",
-              "fieldName": "unstyled"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "eox-chart",
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "EOxChart",
-          "declaration": {
-            "name": "EOxChart",
-            "module": "elements/chart/src/main.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "base64EncodeSpec",
-          "declaration": {
-            "name": "base64EncodeSpec",
-            "module": "elements/chart/src/main.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "parseSpec",
-          "declaration": {
-            "name": "parseSpec",
-            "module": "elements/chart/src/main.js"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "eox-chart",
-          "declaration": {
-            "name": "EOxChart",
-            "module": "elements/chart/src/main.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "elements/drawtools/src/main.js",
       "declarations": [
         {
@@ -821,6 +575,252 @@
           "declaration": {
             "name": "EOxDrawTools",
             "module": "elements/drawtools/src/main.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "elements/chart/src/main.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Chart component based on [Vega-Lite](https://vega.github.io/vega-lite/)/[Vega-Embed](https://github.com/vega/vega-embed).\nPass a valid Vega spec as `spec` property or attribute in order to render a chart.\nOptionally for transfer of chart definitions with both single and double quote as attribute, use the `spec` as base64 encoded string.\n\nThe `eox-chart` provides some default `spec` settings (merged with the provided `spec` property/attribute) and helper functionalities on top of Vega-Lite.\n\nDefault `spec` settings (see the file `src/enums/default-spec.js`):\n- `width`: \"container\" (make the chart width responsive to the parent)\n- `height`: \"container\" (make the chart height responsive to the parent)\n- `autosize`: \"fit\" (automatically adjust the layout in an attempt to force the total visualization size to fit within the given width, height and padding values)\n- `resize`: true (autosize layout is re-calculated on every view update)\n- `padding`: 16 (the padding in pixels to add around the visualization)\n\nThese default `spec` settings can be overwritten by setting them to a differnt value in the `spec` property/attribute passed to `eox-chart`. Also, there are default\nVega-Embed options (see the file `src/enums/default-opt.js`), which can also be overwritten in the passed `opt` property/attribute.\n\nHelper functionalities:\n\nThe `eox-chart` automatically emits mouse/pointer events from the Vega-Lite chart. See below for the emitted events.\nFor working with base64 encoded `spec` or `dataValues` attributes, `eox-chart` exports two helper methods: `base64EncodeSpec` (encoding), `parseSpec` (decoding).",
+          "name": "EOxChart",
+          "members": [
+            {
+              "kind": "method",
+              "name": "_dispatchItemPointerMoveEvent",
+              "parameters": [
+                {
+                  "name": "detail"
+                }
+              ],
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "_dispatchItemClickEvent",
+              "parameters": [
+                {
+                  "name": "detail"
+                }
+              ],
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "_disposeChart",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "_observeResize",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "spec",
+              "privacy": "public",
+              "type": {
+                "text": "VisualizationSpec | string"
+              },
+              "description": "[Vega-Lite spec](https://vega.github.io/vega-lite/docs/spec.html) either as an object or base64 encoded string.",
+              "default": "undefined",
+              "attribute": "spec"
+            },
+            {
+              "kind": "field",
+              "name": "opt",
+              "privacy": "public",
+              "type": {
+                "text": "EmbedOptions"
+              },
+              "description": "[Vega-Embed options](https://github.com/vega/vega-embed?tab=readme-ov-file#options)",
+              "default": "undefined",
+              "attribute": "opt"
+            },
+            {
+              "kind": "field",
+              "name": "dataValues",
+              "privacy": "public",
+              "type": {
+                "text": "{[dataSourceName: string]: InlineData} | string"
+              },
+              "description": "Data values passed on runtime. Requires a [named data source](https://vega.github.io/vega-lite/docs/data.html#named) in the provided `spec`. Either passed as a base64 encoded string or as an object.",
+              "default": "undefined",
+              "attribute": "dataValues"
+            },
+            {
+              "kind": "field",
+              "name": "noShadow",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Renders the element without a shadow root",
+              "default": "false",
+              "attribute": "no-shadow"
+            },
+            {
+              "kind": "field",
+              "name": "unstyled",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Render the element without additional styles",
+              "default": "false",
+              "attribute": "unstyled"
+            },
+            {
+              "kind": "field",
+              "name": "_resizeObserver",
+              "type": {
+                "text": "ResizeObserver | null"
+              },
+              "description": "ResizeObserver instance to handle auto-resizing",
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_vegaView",
+              "type": {
+                "text": "View | null"
+              },
+              "description": "Vega view instance",
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_embedResult",
+              "type": {
+                "text": "Result | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_renderRequest",
+              "type": {
+                "text": "object | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            }
+          ],
+          "events": [
+            {
+              "name": "pointermove:item",
+              "type": {
+                "text": "CustomEvent<{ event: PointerEvent, item: any }>"
+              },
+              "description": "Chart item is hovered"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<{ event: MouseEvent, item: any }>"
+              },
+              "description": "Chart item is clicked",
+              "name": "click:item"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<EOxActivityDetail>"
+              },
+              "description": "Fires on genuine user interactions, wrapping the original event for analytics tracking (excludes mouse/pointer movements).",
+              "name": "eox:activity"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "dataValues",
+              "type": {
+                "text": "{[dataSourceName: string]: InlineData} | string"
+              },
+              "description": "Data values passed on runtime. Requires a [named data source](https://vega.github.io/vega-lite/docs/data.html#named) in the provided `spec`. Either passed as a base64 encoded string or as an object.",
+              "default": "undefined",
+              "fieldName": "dataValues"
+            },
+            {
+              "name": "spec",
+              "type": {
+                "text": "VisualizationSpec | string"
+              },
+              "description": "[Vega-Lite spec](https://vega.github.io/vega-lite/docs/spec.html) either as an object or base64 encoded string.",
+              "default": "undefined",
+              "fieldName": "spec"
+            },
+            {
+              "name": "opt",
+              "type": {
+                "text": "EmbedOptions"
+              },
+              "description": "[Vega-Embed options](https://github.com/vega/vega-embed?tab=readme-ov-file#options)",
+              "default": "undefined",
+              "fieldName": "opt"
+            },
+            {
+              "name": "no-shadow",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Renders the element without a shadow root",
+              "default": "false",
+              "fieldName": "noShadow"
+            },
+            {
+              "name": "unstyled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Render the element without additional styles",
+              "default": "false",
+              "fieldName": "unstyled"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "eox-chart",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "EOxChart",
+          "declaration": {
+            "name": "EOxChart",
+            "module": "elements/chart/src/main.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "base64EncodeSpec",
+          "declaration": {
+            "name": "base64EncodeSpec",
+            "module": "elements/chart/src/main.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "parseSpec",
+          "declaration": {
+            "name": "parseSpec",
+            "module": "elements/chart/src/main.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "eox-chart",
+          "declaration": {
+            "name": "EOxChart",
+            "module": "elements/chart/src/main.js"
           }
         }
       ]
@@ -3145,7 +3145,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "The `eox-map` element is a powerful wrapper around [OpenLayers](https://openlayers.org/) that provides a declarative, highly configurable map element for web applications. It supports a wide range of layer types, sources, controls, and advanced features, making it suitable for interactive mapping, data visualization, and geospatial analysis.\n\n## Basic usage:\n\n```\nimport \"@eox/map\"\n\n<eox-map [...]></eox-map>\n```\n\nSome basic layers, sources and formats are included in the default bundle, for advanced usage it is\nrequired to import the `advancedLayersAndSources` plugin.\n\nIncluded in the base bundle:\n- Formats: `GeoJSON`, `MVT`\n- Layers: `Group`, `Image`, `Tile`, `Vector`, `VectorTile`\n- Sources: `ImageWMS`, `OSM`, `Tile`, `TileWMS`, `Vector`, `VectorTile`, `WMTS`, `XYZ`\n\nIn order to use the rest of the layers and sources provided by OpenLayers, import the plugin as well:\n\n```\nimport \"@eox/map/src/plugins/advancedLayersAndSources\"\nimport \"@eox/map\"\n\n<eox-map [...]></eox-map>\n```\nIncluded in the advanced plugin bundle:\n- Layers:\n  - All OpenLayers layer types\n  - [`STAC`](https://github.com/m-mohr/ol-stac)\n- Sources:\n  - All OpenLayers source types\n  - [`WMTSCapabilities`](https://github.com/EOX-A/EOxElements/tree/main/elements/map/src/custom/sources/WMTSCapabilities.ts)\n- Reprojection through [proj4](https://github.com/proj4js/proj4js)\n\nFor usage and story examples, see the Storybook stories in `/elements/map/stories`.\n\n## Features\n\n- **Layer Support:** Easily add and configure layers such as Tile, Vector, VectorTile, Image, Group, and advanced types like STAC, GeoTIFF, MapboxStyle, and FlatGeoBuf. Layers are passed via the `layers` property as an array of configuration objects.\n- **Source Formats:** Supports GeoJSON, MVT, OSM, TileWMS, WMTS, XYZ, ImageWMS, and more. Advanced sources (e.g., WMTSCapabilities) are available via plugin import.\n- **Controls:** Add built-in or custom controls (Zoom, Geolocation, LoadingIndicator, etc.) using the `controls` property. Controls can be configured with `position`, `target`, and `orientation` for flexible UI layouts. Developers can also inject custom HTML tools via Shadow DOM `<slot>`s mapped to specific regions.\n- **Responsive Design:** The map emits a `resize` event providing current dimensions and a mobile breakpoint flag (`isSmall`), allowing dynamic adjustment of control layouts and map properties.\n- **Interactions:** Enable feature selection, hover, click, cluster-explode, and highlight interactions. Interactions are configured per layer and can trigger custom events.\n- **Tooltips:** Built-in tooltip support via `<eox-map-tooltip></eox-map-tooltip>`, with options for property transformation, custom tooltips, and pixel/band value display for raster layers.\n- **Layer Groups:** Organize layers into groups for complex compositions and hierarchical management.\n- **Animations:** Animate view changes (zoom, center, extent) using the `animationOptions` property.\n- **Projection & Transformation:** Change map projection, register custom projections, and transform coordinates/extents using helper methods.\n- **Sync & Compare:** Synchronize multiple maps using the `sync` property, and compare maps side-by-side with `<eox-map-compare>`.\n- **Config Object:** Pass a configuration object for advanced map setup and dynamic updates.\n- **Scroll Prevention:** Prevent scroll/drag interactions for embedded maps using the `preventScroll` property.\n- **Globe View:** Interactive 3D globe by using \"globe\" projection property. Configure via the `globeConfig` object.\n\n## Events\n\n- `clusterSelect`: Fired when a cluster is selected.\n- `loadend`: Fired when the map has finished loading.\n- `mapmounted`: Fired when the map is successfully mounted.\n- `select`: Fired when a feature is selected.\n- `layerschanged`: Fired when the layers have been changed.\n\n## Methods\n\n- `registerProjection`, `registerProjectionFromCode`: Register custom or EPSG projections.\n- `getLayerById`, `getFlatLayersArray`: Retrieve layers by ID or as a flat array.\n- `addOrUpdateLayer`, `removeInteraction`, `removeSelect`, `removeControl`: Manage layers and interactions programmatically.\n- `parseFeature`: Parses a feature from the input data.\n- `parseTextToFeature`: Parses text into a feature.\n\nUsage: `document.querySelector(\"eox-map\").registerProjection([...]);`\n\n## Additional Helper Methods\n\n- `buffer`: Applies a buffer around an extent\n- `transform`, `transformExtent`: Transform coordinates and extents between projections.\n\nUsage: `import { buffer, transform, transformExtent } from \"@eox/map\";`",
+          "description": "The `eox-map` element is a powerful wrapper around [OpenLayers](https://openlayers.org/) that provides a declarative, highly configurable map element for web applications. It supports a wide range of layer types, sources, controls, and advanced features, making it suitable for interactive mapping, data visualization, and geospatial analysis.\n\n## Basic usage:\n\n```\nimport \"@eox/map\"\n\n<eox-map [...]></eox-map>\n```\n\nSome basic layers, sources and formats are included in the default bundle, for advanced usage it is\nrequired to import the `advancedLayersAndSources` plugin.\n\nIncluded in the base bundle:\n- Formats: `GeoJSON`, `MVT`\n- Layers: `Group`, `Image`, `Tile`, `Vector`, `VectorTile`\n- Sources: `ImageWMS`, `OSM`, `Tile`, `TileWMS`, `Vector`, `VectorTile`, `WMTS`, `XYZ`\n\nIn order to use the rest of the layers and sources provided by OpenLayers, import the plugin as well:\n\n```\nimport \"@eox/map/src/plugins/advancedLayersAndSources\"\nimport \"@eox/map\"\n\n<eox-map [...]></eox-map>\n```\nIncluded in the advanced plugin bundle:\n- Layers:\n  - All OpenLayers layer types\n  - [`STAC`](https://github.com/m-mohr/ol-stac)\n- Sources:\n  - All OpenLayers source types\n  - [`WMTSCapabilities`](https://github.com/EOX-A/EOxElements/tree/main/elements/map/src/custom/sources/WMTSCapabilities.ts)\n- Reprojection through [proj4](https://github.com/proj4js/proj4js)\n\nFor usage and story examples, see the Storybook stories in `/elements/map/stories`.\n\n## Features\n\n- **Layer Support:** Easily add and configure layers such as Tile, Vector, VectorTile, Image, Group, and advanced types like STAC, GeoTIFF, MapboxStyle, and FlatGeoBuf. Layers are passed via the `layers` property as an array of configuration objects.\n- **Source Formats:** Supports GeoJSON, MVT, OSM, TileWMS, WMTS, XYZ, ImageWMS, and more. Advanced sources (e.g., WMTSCapabilities) are available via plugin import.\n- **Controls:** Add built-in or custom controls (Zoom, Geolocation, LoadingIndicator, etc.) using the `controls` property. Controls can be configured with `position`, `target`, and `orientation` for flexible UI layouts. Developers can also inject custom HTML tools via Shadow DOM `<slot>`s mapped to specific regions.\n- **Responsive Design:** The map emits a `resize` event providing current dimensions and a mobile breakpoint flag (`isSmall`), allowing dynamic adjustment of control layouts and map properties.\n- **Interactions:** Enable feature selection, hover, click, cluster-explode, and highlight interactions. Interactions are configured per layer and can trigger custom events.\n- **Tooltips:** Built-in tooltip support via `<eox-map-tooltip></eox-map-tooltip>`, with options for property transformation, custom tooltips, and pixel/band value display for raster layers.\n- **Layer Groups:** Organize layers into groups for complex compositions and hierarchical management.\n- **Animations:** Animate view changes (zoom, center, extent) using the `animationOptions` property.\n- **Projection & Transformation:** Change map projection, register custom projections, and transform coordinates/extents using helper methods.\n- **Sync & Compare:** Synchronize multiple maps using the `sync` property, and compare maps side-by-side with `<eox-map-compare>`.\n- **Config Object:** Pass a configuration object for advanced map setup and dynamic updates.\n- **Scroll Prevention:** Prevent scroll/drag interactions for embedded maps using the `preventScroll` property.\n- **Globe View:** Interactive 3D globe by importing `@eox/map/src/plugins/globe` (or `dist/eox-map-globe.js`) and using the `\"globe\"` projection property. Configure via the `globeConfig` object.\n\n## Events\n\n- `clusterSelect`: Fired when a cluster is selected.\n- `loadend`: Fired when the map has finished loading.\n- `mapmounted`: Fired when the map is successfully mounted.\n- `select`: Fired when a feature is selected.\n- `layerschanged`: Fired when the layers have been changed.\n\n## Methods\n\n- `registerProjection`, `registerProjectionFromCode`: Register custom or EPSG projections.\n- `getLayerById`, `getFlatLayersArray`: Retrieve layers by ID or as a flat array.\n- `addOrUpdateLayer`, `removeInteraction`, `removeSelect`, `removeControl`: Manage layers and interactions programmatically.\n- `parseFeature`: Parses a feature from the input data.\n- `parseTextToFeature`: Parses text into a feature.\n\nUsage: `document.querySelector(\"eox-map\").registerProjection([...]);`\n\n## Additional Helper Methods\n\n- `buffer`: Applies a buffer around an extent\n- `transform`, `transformExtent`: Transform coordinates and extents between projections.\n\nUsage: `import { buffer, transform, transformExtent } from \"@eox/map\";`",
           "name": "EOxMap",
           "cssProperties": [
             {

@@ -33,7 +33,7 @@ The **`Window`** interface represents a window containing a DOM document; the `d
 
 > `optional` **\_\_eoxMapRegistry?**: `Record`\<`string`, `any`\>
 
-Defined in: [elements/map/src/typings.d.ts:5](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/typings.d.ts#L5)
+Defined in: [elements/map/src/typings.d.ts:5](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/typings.d.ts#L5)
 
 ***
 
@@ -41,7 +41,7 @@ Defined in: [elements/map/src/typings.d.ts:5](https://github.com/EOX-A/EOxElemen
 
 > **ace**: `__module`
 
-Defined in: [elements/storytelling/src/types.ts:17](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/storytelling/src/types.ts#L17)
+Defined in: [elements/storytelling/src/types.ts:17](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/storytelling/src/types.ts#L17)
 
 ***
 
@@ -255,7 +255,7 @@ Defined in: node\_modules/typescript/lib/lib.dom.d.ts:36394
 
 > **eoxMapAdvancedOlFormats**: [`OLAdvancedFormats`](../../map/type-aliases/OLAdvancedFormats.md)
 
-Defined in: [elements/map/src/types.ts:328](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L328)
+Defined in: [elements/map/src/types.ts:328](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L328)
 
 ***
 
@@ -263,7 +263,7 @@ Defined in: [elements/map/src/types.ts:328](https://github.com/EOX-A/EOxElements
 
 > **eoxMapAdvancedOlLayers**: [`OLAdvancedLayers`](../../map/type-aliases/OLAdvancedLayers.md)
 
-Defined in: [elements/map/src/types.ts:329](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L329)
+Defined in: [elements/map/src/types.ts:329](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L329)
 
 ***
 
@@ -271,7 +271,7 @@ Defined in: [elements/map/src/types.ts:329](https://github.com/EOX-A/EOxElements
 
 > **eoxMapAdvancedOlSources**: [`OLAdvancedSources`](../../map/type-aliases/OLAdvancedSources.md)
 
-Defined in: [elements/map/src/types.ts:330](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L330)
+Defined in: [elements/map/src/types.ts:330](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L330)
 
 ***
 
@@ -279,7 +279,25 @@ Defined in: [elements/map/src/types.ts:330](https://github.com/EOX-A/EOxElements
 
 > **eoxMapGlobe**: `object`
 
-Defined in: [elements/map/src/types.ts:331](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/map/src/types.ts#L331)
+Defined in: [elements/map/src/types.ts:331](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L331)
+
+#### connectSynchronization
+
+> **connectSynchronization**: (`globe`) => `void`
+
+Restores synchronization when an existing globe is reconnected.
+
+##### Parameters
+
+###### globe
+
+`Globe`
+
+The globe instance, if initialized.
+
+##### Returns
+
+`void`
 
 #### create
 
@@ -307,6 +325,259 @@ The map and globe container.
 
 The created globe.
 
+#### disable
+
+> **disable**: (`map`) => `void`
+
+##### Parameters
+
+###### map
+
+`any`
+
+##### Returns
+
+`void`
+
+#### disconnectSynchronization
+
+> **disconnectSynchronization**: (`globe`) => `void`
+
+Releases subscriptions and pending work while retaining reconnection state.
+
+##### Parameters
+
+###### globe
+
+`Globe`
+
+The globe instance, if initialized.
+
+##### Returns
+
+`void`
+
+#### enable
+
+> **enable**: (`map`) => `any`
+
+##### Parameters
+
+###### map
+
+`any`
+
+##### Returns
+
+`any`
+
+#### flyToState
+
+> **flyToState**: (`EOxMap`, `animateToOptions`, `extent?`) => `void`
+
+Initiates a 3D globe camera flight based on the OpenLayers animateOptions.
+Supports flying to center/zoom, or to an extent.
+Supports `pitch` and `heading` (radians) in the animateOptions, which are
+animated together with the flight.
+
+##### Parameters
+
+###### EOxMap
+
+[`EOxMapType`](../../timecontrol/interfaces/EOxMapType.md)
+
+###### animateToOptions
+
+`any`
+
+###### extent?
+
+`Extent`
+
+Extent to fly to, in the view projection; otherwise center/zoom.
+
+##### Returns
+
+`void`
+
+#### getLayerFeatures
+
+> **getLayerFeatures**: (`EOxMap`, `layerId`) => `Feature`\<`Geometry`, \{\[`x`: `string`\]: `any`; \}\>[]
+
+The features the globe loaded for a vector layer, in EPSG:4326.
+
+##### Parameters
+
+###### EOxMap
+
+[`EOxMapType`](../../timecontrol/interfaces/EOxMapType.md)
+
+###### layerId
+
+`string`
+
+##### Returns
+
+`Feature`\<`Geometry`, \{\[`x`: `string`\]: `any`; \}\>[]
+
+#### getLonLatExtent
+
+> **getLonLatExtent**: (`globe`) => `number`[]
+
+Returns the lon/lat extent of the globe area visible on screen.
+Projects the screen border onto the ellipsoid, so it follows tilt.
+
+##### Parameters
+
+###### globe
+
+`Globe`
+
+##### Returns
+
+`number`[]
+
+- [minLon, minLat, maxLon, maxLat]; lons go beyond ±180 when the view crosses the antimeridian.
+
+#### getMapFeature
+
+> **getMapFeature**: (`EOxMap`, `globeFeature`) => `Feature`\<`Geometry`, \{\[`x`: `string`\]: `any`; \}\>
+
+The map's version of a globe feature: a clone moved from EPSG:4326 into the view projection.
+
+##### Parameters
+
+###### EOxMap
+
+[`EOxMapType`](../../timecontrol/interfaces/EOxMapType.md)
+
+Instance of EOxMap class.
+
+###### globeFeature
+
+`Feature`\<`Geometry`, \{\[`x`: `string`\]: `any`; \}\>
+
+The globe's copy of a feature.
+
+##### Returns
+
+`Feature`\<`Geometry`, \{\[`x`: `string`\]: `any`; \}\>
+
+#### getViewForExtent
+
+> **getViewForExtent**: (`EOxMap`, `extent`, `padding?`) => `object`
+
+The 2D view center and zoom at which the globe frames an extent, for animating the view.
+The 2D map is hidden on the globe, so it has no size to fit an extent into.
+
+##### Parameters
+
+###### EOxMap
+
+[`EOxMapType`](../../timecontrol/interfaces/EOxMapType.md)
+
+###### extent
+
+`Extent`
+
+Extent in the view projection.
+
+###### padding?
+
+`number`[] = `...`
+
+Padding in pixels: top, right, bottom, left.
+
+##### Returns
+
+`object`
+
+###### center
+
+> **center**: `Coordinate`
+
+###### zoom
+
+> **zoom**: `number`
+
+#### hideTooltip
+
+> **hideTooltip**: (`EOxMap`) => `void`
+
+Hides the globe tooltip.
+
+##### Parameters
+
+###### EOxMap
+
+[`EOxMapType`](../../timecontrol/interfaces/EOxMapType.md)
+
+Instance of EOxMap class.
+
+##### Returns
+
+`void`
+
+#### highlightEntitiesById
+
+> **highlightEntitiesById**: (`EOxMap`, `olLayer`) => `void`
+
+Mirrors the features a layer's select interactions highlight by id (`highlightById`) on its globe entities.
+
+##### Parameters
+
+###### EOxMap
+
+[`EOxMapType`](../../timecontrol/interfaces/EOxMapType.md)
+
+Instance of EOxMap class.
+
+###### olLayer
+
+`BaseLayer`\<\{\[`x`: `string`\]: `any`; \}\>
+
+The OL layer of the globe entities.
+
+##### Returns
+
+`void`
+
+#### placeTooltip
+
+> **placeTooltip**: (`EOxMap`, `interaction`, `feature`, `pixel`) => `void`
+
+Shows the tooltip of a select interaction for a feature at a pixel of the globe.
+
+##### Parameters
+
+###### EOxMap
+
+[`EOxMapType`](../../timecontrol/interfaces/EOxMapType.md)
+
+Instance of EOxMap class.
+
+###### interaction
+
+`EOxSelectInteraction`
+
+The select interaction.
+
+###### feature
+
+`FeatureLike`
+
+The feature to show.
+
+###### pixel
+
+`number`[]
+
+Pixel in the map element.
+
+##### Returns
+
+`void`
+
 #### refresh
 
 > **refresh**: (`globus`) => `void`
@@ -316,6 +587,30 @@ The created globe.
 ###### globus
 
 `Globe`
+
+##### Returns
+
+`void`
+
+#### setTerrain
+
+> **setTerrain**: (`globe`, `enabled`) => `void`
+
+Switches a running globe between RGB elevation terrain and a flat ellipsoid.
+
+##### Parameters
+
+###### globe
+
+`Globe`
+
+The globe instance.
+
+###### enabled
+
+`boolean`
+
+Whether terrain elevation is enabled.
 
 ##### Returns
 
@@ -4294,7 +4589,7 @@ https://mochajs.org/api/global.html#beforeEach
 
 > **SimpleMDE**: `object`
 
-Defined in: [elements/storytelling/src/types.ts:16](https://github.com/EOX-A/EOxElements/blob/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017/elements/storytelling/src/types.ts#L16)
+Defined in: [elements/storytelling/src/types.ts:16](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/storytelling/src/types.ts#L16)
 
 ***
 

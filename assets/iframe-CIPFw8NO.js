@@ -1,1 +1,0 @@
-import{t as e}from"./iframe-qBypc_E8.js";e();

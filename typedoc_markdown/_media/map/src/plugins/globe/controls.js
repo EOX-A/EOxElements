@@ -1,6 +1,7 @@
 import ScaleLine from "ol/control/ScaleLine.js";
 import MousePosition from "ol/control/MousePosition.js";
 import { fromLonLat, get as getProjection, transform } from "ol/proj.js";
+import { ELLIPSOID_PICK_ALTITUDE } from "../../enums";
 
 /**
  * Keeps the OL scale lines and mouse positions of a map working on its globe,
@@ -20,11 +21,7 @@ export function mountGlobeControls(EOxMap, globe) {
     const controls = getControlsOfType(EOxMap, MousePosition);
     // Picking reads the GPU depth buffer, so only pick when something shows it.
     if (controls.length)
-      showMousePosition(
-        controls,
-        EOxMap,
-        planet.getLonLatFromPixelTerrain(event),
-      );
+      showMousePosition(controls, EOxMap, pickGlobeLonLat(planet, event.pos));
   });
   planet.renderer.events.on("mouseleave", () =>
     showMousePosition(getControlsOfType(EOxMap, MousePosition), EOxMap),
@@ -71,6 +68,27 @@ function getGlobeViewState(globe) {
     // EPSG:3857 stretches by 1 / cos(lat); OL's scale line undoes that.
     resolution: metresPerPixel / Math.cos((lat * Math.PI) / 180),
   });
+}
+
+/**
+ * Picks the geographic coordinate at a canvas pixel on the globe.
+ * Uses analytical ellipsoid intersection when terrain is flat or the camera is
+ * high enough that terrain relief is negligible, avoiding stale async depth
+ * buffer reads after camera jumps.
+ *
+ * @param {import("@openglobus/og").Planet} planet - The OpenGlobus planet.
+ * @param {import("@openglobus/og").Vec2} pixel - Canvas pixel position.
+ * @returns {import("@openglobus/og").LonLat | undefined}
+ */
+export function pickGlobeLonLat(planet, pixel) {
+  if (
+    typeof planet.getLonLatFromPixelEllipsoid === "function" &&
+    (planet.terrain?.isEmpty ||
+      (planet.camera?.getAltitude?.() ?? 0) > ELLIPSOID_PICK_ALTITUDE)
+  ) {
+    return planet.getLonLatFromPixelEllipsoid(pixel);
+  }
+  return planet.getLonLatFromPixelTerrain(pixel);
 }
 
 /**

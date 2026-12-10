@@ -14441,7 +14441,7 @@ Shows how to handle form validation and submit events.
             },
             timestamp: {
               type: "string",
-              default: "2026-12-10T17:05:34.773Z",
+              default: "2026-12-10T17:32:57.081Z",
               options: {
                 hidden: true,
               },
@@ -14992,7 +14992,7 @@ For usage and story examples, see the Storybook stories in `/elements/map/storie
 - **Sync & Compare:** Synchronize multiple maps using the `sync` property, and compare maps side-by-side with `<eox-map-compare>`.
 - **Config Object:** Pass a configuration object for advanced map setup and dynamic updates.
 - **Scroll Prevention:** Prevent scroll/drag interactions for embedded maps using the `preventScroll` property.
-- **Globe View:** Interactive 3D globe by using "globe" projection property. Configure via the `globeConfig` object.
+- **Globe View:** Interactive 3D globe by importing `@eox/map/src/plugins/globe` (or `dist/eox-map-globe.js`) and using the `"globe"` projection property. Configure via the `globeConfig` object.
 
 ## Events
 
