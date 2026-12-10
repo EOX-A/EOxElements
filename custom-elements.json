@@ -4369,248 +4369,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "elements/stacinfo/src/main.js",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "### Introduction\nWorking with STAC catalogs, collections and items often times requires\nto fetch a JSON file, parse its contents and display some of its fields\nin some formatted way. To make these steps reusable, the `eox-stacinfo`\nelement offers a set of functionalities:\n- **automatically fetch a STAC file** as soon as the element loads\n- offer a **property whitelist** functionality to choose which properties to display\n- display the properties in **configurable sections** (header, body, featured, footer)\n- allow to **override** any property display for application-specific custom needs\n\nThe use case for this element is alongside a map which displays STAC files\nor in a catalog browsing scenario where a quick look at the most important properties\nis needed.\n\n#### Technology\nUnder the hood, this element uses [stac-fields](https://github.com/stac-utils/stac-fields) for parsing and pre-formatting properties.\n\n#### Usage\nPlace `<eox-stacinfo></eox-stacinfo>` in your application and set the `for` property to a valid STAC resource URL. The element will fetch the file and display its properties in configurable sections.\n\nEach section (`header`, `tags`, `body`, `featured`, `footer`) accepts an array of strings (property keys) or `Filter` objects. These can be passed as properties or stringified JSON attributes.\n\nA `Filter` object has the following structure:\n```javascript\n{\n  key: \"links\",\n  filter: (link) => {\n    // Return true/false to include/exclude items from a list (e.g. assets, links)\n    return link.rel === \"example\";\n  }\n}\n```\n\nSections:\n- `header`: Array of property keys or Filters to display at the top\n- `tags`: Array of property keys or Filters to display as tags\n- `body`: Array of property keys or Filters for the main content\n- `featured`: Array of property keys or Filters for prominent display\n- `footer`: Array of property keys or Filters for the bottom section\n\n#### Customization\n- **Slots**: You can override the default rendering of any property by providing a slot with the property name. This enables advanced customization and integration with application-specific UI.\n- **Unstyled mode**: By setting the `unstyled` property, only minimal styles are applied, allowing for full custom styling and integration into different design systems.",
-          "name": "EOxStacInfo",
-          "members": [
-            {
-              "kind": "field",
-              "name": "allowHtml",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Whether to allow HTML in the property display",
-              "default": "false",
-              "attribute": "allow-html"
-            },
-            {
-              "kind": "field",
-              "name": "unstyled",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Whether to use unstyled mode",
-              "default": "false",
-              "attribute": "unstyled"
-            },
-            {
-              "kind": "field",
-              "name": "for",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "description": "The identifier for the STAC resource to fetch",
-              "default": "\"\"",
-              "attribute": "for"
-            },
-            {
-              "kind": "field",
-              "name": "header",
-              "privacy": "public",
-              "type": {
-                "text": "Array<string | Filter>"
-              },
-              "description": "Keys of properties to display in the header",
-              "default": "[]",
-              "attribute": "header"
-            },
-            {
-              "kind": "field",
-              "name": "tags",
-              "privacy": "public",
-              "type": {
-                "text": "Array<string | Filter>"
-              },
-              "description": "Keys of properties to display to display as tags",
-              "default": "[]",
-              "attribute": "tags"
-            },
-            {
-              "kind": "field",
-              "name": "body",
-              "privacy": "public",
-              "type": {
-                "text": "Array<string | Filter>"
-              },
-              "description": "Keys of properties to display to display in the main body",
-              "default": "[]",
-              "attribute": "body"
-            },
-            {
-              "kind": "field",
-              "name": "featured",
-              "privacy": "public",
-              "type": {
-                "text": "Array<string | Filter>"
-              },
-              "description": "Keys of properties to display in the featured section",
-              "default": "[]",
-              "attribute": "featured"
-            },
-            {
-              "kind": "field",
-              "name": "footer",
-              "privacy": "public",
-              "type": {
-                "text": "Array<string | Filter>"
-              },
-              "description": "Keys of properties to display in the footer",
-              "default": "[]",
-              "attribute": "footer"
-            },
-            {
-              "kind": "field",
-              "name": "stacInfo",
-              "privacy": "public",
-              "type": {
-                "text": "Array<any>"
-              },
-              "description": "The state object containing the fetched STAC information",
-              "default": "[]"
-            },
-            {
-              "kind": "field",
-              "name": "stacProperties",
-              "privacy": "public",
-              "type": {
-                "text": "Array<any>"
-              },
-              "description": "The state object containing the parsed STAC properties",
-              "default": "[]"
-            }
-          ],
-          "events": [
-            {
-              "type": {
-                "text": "CustomEvent"
-              },
-              "description": "Fired when the STAC data has been loaded",
-              "name": "loaded"
-            },
-            {
-              "type": {
-                "text": "CustomEvent<{ href: string, text: string, section?: string }>"
-              },
-              "description": "Fired when an anchor tag is clicked within the STAC info",
-              "name": "click:link"
-            },
-            {
-              "type": {
-                "text": "CustomEvent<EOxActivityDetail>"
-              },
-              "description": "Fires on genuine user interactions, wrapping the original event for analytics tracking.",
-              "name": "eox:activity"
-            }
-          ],
-          "attributes": [
-            {
-              "name": "allow-html",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Whether to allow HTML in the property display",
-              "default": "false",
-              "fieldName": "allowHtml"
-            },
-            {
-              "name": "unstyled",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Whether to use unstyled mode",
-              "default": "false",
-              "fieldName": "unstyled"
-            },
-            {
-              "name": "for",
-              "type": {
-                "text": "string"
-              },
-              "description": "The identifier for the STAC resource to fetch",
-              "default": "\"\"",
-              "fieldName": "for"
-            },
-            {
-              "name": "header",
-              "type": {
-                "text": "Array<string | Filter>"
-              },
-              "description": "Keys of properties to display in the header",
-              "default": "[]",
-              "fieldName": "header"
-            },
-            {
-              "name": "tags",
-              "type": {
-                "text": "Array<string | Filter>"
-              },
-              "description": "Keys of properties to display to display as tags",
-              "default": "[]",
-              "fieldName": "tags"
-            },
-            {
-              "name": "body",
-              "type": {
-                "text": "Array<string | Filter>"
-              },
-              "description": "Keys of properties to display to display in the main body",
-              "default": "[]",
-              "fieldName": "body"
-            },
-            {
-              "name": "featured",
-              "type": {
-                "text": "Array<string | Filter>"
-              },
-              "description": "Keys of properties to display in the featured section",
-              "default": "[]",
-              "fieldName": "featured"
-            },
-            {
-              "name": "footer",
-              "type": {
-                "text": "Array<string | Filter>"
-              },
-              "description": "Keys of properties to display in the footer",
-              "default": "[]",
-              "fieldName": "footer"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "eox-stacinfo",
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "EOxStacInfo",
-          "declaration": {
-            "name": "EOxStacInfo",
-            "module": "elements/stacinfo/src/main.js"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "eox-stacinfo",
-          "declaration": {
-            "name": "EOxStacInfo",
-            "module": "elements/stacinfo/src/main.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "elements/storytelling/src/main.js",
       "declarations": [
         {
@@ -4976,6 +4734,248 @@
           "declaration": {
             "name": "EOxStoryTelling",
             "module": "elements/storytelling/src/main.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "elements/stacinfo/src/main.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "### Introduction\nWorking with STAC catalogs, collections and items often times requires\nto fetch a JSON file, parse its contents and display some of its fields\nin some formatted way. To make these steps reusable, the `eox-stacinfo`\nelement offers a set of functionalities:\n- **automatically fetch a STAC file** as soon as the element loads\n- offer a **property whitelist** functionality to choose which properties to display\n- display the properties in **configurable sections** (header, body, featured, footer)\n- allow to **override** any property display for application-specific custom needs\n\nThe use case for this element is alongside a map which displays STAC files\nor in a catalog browsing scenario where a quick look at the most important properties\nis needed.\n\n#### Technology\nUnder the hood, this element uses [stac-fields](https://github.com/stac-utils/stac-fields) for parsing and pre-formatting properties.\n\n#### Usage\nPlace `<eox-stacinfo></eox-stacinfo>` in your application and set the `for` property to a valid STAC resource URL. The element will fetch the file and display its properties in configurable sections.\n\nEach section (`header`, `tags`, `body`, `featured`, `footer`) accepts an array of strings (property keys) or `Filter` objects. These can be passed as properties or stringified JSON attributes.\n\nA `Filter` object has the following structure:\n```javascript\n{\n  key: \"links\",\n  filter: (link) => {\n    // Return true/false to include/exclude items from a list (e.g. assets, links)\n    return link.rel === \"example\";\n  }\n}\n```\n\nSections:\n- `header`: Array of property keys or Filters to display at the top\n- `tags`: Array of property keys or Filters to display as tags\n- `body`: Array of property keys or Filters for the main content\n- `featured`: Array of property keys or Filters for prominent display\n- `footer`: Array of property keys or Filters for the bottom section\n\n#### Customization\n- **Slots**: You can override the default rendering of any property by providing a slot with the property name. This enables advanced customization and integration with application-specific UI.\n- **Unstyled mode**: By setting the `unstyled` property, only minimal styles are applied, allowing for full custom styling and integration into different design systems.",
+          "name": "EOxStacInfo",
+          "members": [
+            {
+              "kind": "field",
+              "name": "allowHtml",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether to allow HTML in the property display",
+              "default": "false",
+              "attribute": "allow-html"
+            },
+            {
+              "kind": "field",
+              "name": "unstyled",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether to use unstyled mode",
+              "default": "false",
+              "attribute": "unstyled"
+            },
+            {
+              "kind": "field",
+              "name": "for",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "The identifier for the STAC resource to fetch",
+              "default": "\"\"",
+              "attribute": "for"
+            },
+            {
+              "kind": "field",
+              "name": "header",
+              "privacy": "public",
+              "type": {
+                "text": "Array<string | Filter>"
+              },
+              "description": "Keys of properties to display in the header",
+              "default": "[]",
+              "attribute": "header"
+            },
+            {
+              "kind": "field",
+              "name": "tags",
+              "privacy": "public",
+              "type": {
+                "text": "Array<string | Filter>"
+              },
+              "description": "Keys of properties to display to display as tags",
+              "default": "[]",
+              "attribute": "tags"
+            },
+            {
+              "kind": "field",
+              "name": "body",
+              "privacy": "public",
+              "type": {
+                "text": "Array<string | Filter>"
+              },
+              "description": "Keys of properties to display to display in the main body",
+              "default": "[]",
+              "attribute": "body"
+            },
+            {
+              "kind": "field",
+              "name": "featured",
+              "privacy": "public",
+              "type": {
+                "text": "Array<string | Filter>"
+              },
+              "description": "Keys of properties to display in the featured section",
+              "default": "[]",
+              "attribute": "featured"
+            },
+            {
+              "kind": "field",
+              "name": "footer",
+              "privacy": "public",
+              "type": {
+                "text": "Array<string | Filter>"
+              },
+              "description": "Keys of properties to display in the footer",
+              "default": "[]",
+              "attribute": "footer"
+            },
+            {
+              "kind": "field",
+              "name": "stacInfo",
+              "privacy": "public",
+              "type": {
+                "text": "Array<any>"
+              },
+              "description": "The state object containing the fetched STAC information",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "stacProperties",
+              "privacy": "public",
+              "type": {
+                "text": "Array<any>"
+              },
+              "description": "The state object containing the parsed STAC properties",
+              "default": "[]"
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fired when the STAC data has been loaded",
+              "name": "loaded"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<{ href: string, text: string, section?: string }>"
+              },
+              "description": "Fired when an anchor tag is clicked within the STAC info",
+              "name": "click:link"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<EOxActivityDetail>"
+              },
+              "description": "Fires on genuine user interactions, wrapping the original event for analytics tracking.",
+              "name": "eox:activity"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "allow-html",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether to allow HTML in the property display",
+              "default": "false",
+              "fieldName": "allowHtml"
+            },
+            {
+              "name": "unstyled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether to use unstyled mode",
+              "default": "false",
+              "fieldName": "unstyled"
+            },
+            {
+              "name": "for",
+              "type": {
+                "text": "string"
+              },
+              "description": "The identifier for the STAC resource to fetch",
+              "default": "\"\"",
+              "fieldName": "for"
+            },
+            {
+              "name": "header",
+              "type": {
+                "text": "Array<string | Filter>"
+              },
+              "description": "Keys of properties to display in the header",
+              "default": "[]",
+              "fieldName": "header"
+            },
+            {
+              "name": "tags",
+              "type": {
+                "text": "Array<string | Filter>"
+              },
+              "description": "Keys of properties to display to display as tags",
+              "default": "[]",
+              "fieldName": "tags"
+            },
+            {
+              "name": "body",
+              "type": {
+                "text": "Array<string | Filter>"
+              },
+              "description": "Keys of properties to display to display in the main body",
+              "default": "[]",
+              "fieldName": "body"
+            },
+            {
+              "name": "featured",
+              "type": {
+                "text": "Array<string | Filter>"
+              },
+              "description": "Keys of properties to display in the featured section",
+              "default": "[]",
+              "fieldName": "featured"
+            },
+            {
+              "name": "footer",
+              "type": {
+                "text": "Array<string | Filter>"
+              },
+              "description": "Keys of properties to display in the footer",
+              "default": "[]",
+              "fieldName": "footer"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "eox-stacinfo",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "EOxStacInfo",
+          "declaration": {
+            "name": "EOxStacInfo",
+            "module": "elements/stacinfo/src/main.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "eox-stacinfo",
+          "declaration": {
+            "name": "EOxStacInfo",
+            "module": "elements/stacinfo/src/main.js"
           }
         }
       ]

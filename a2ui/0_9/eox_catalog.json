@@ -734,73 +734,6 @@
       ],
       "unevaluatedProperties": false
     },
-    "EOxStacinfo": {
-      "type": "object",
-      "allOf": [
-        {
-          "$ref": "common_types.json#/$defs/ComponentCommon"
-        },
-        {
-          "type": "object",
-          "properties": {
-            "component": {
-              "const": "EOxStacinfo"
-            },
-            "allowHtml": {
-              "description": "Whether to allow HTML in the property display",
-              "type": "boolean"
-            },
-            "unstyled": {
-              "description": "Whether to use unstyled mode",
-              "type": "boolean"
-            },
-            "for": {
-              "description": "The identifier for the STAC resource to fetch",
-              "type": "string"
-            },
-            "header": {
-              "description": "Keys of properties to display in the header",
-              "type": "array",
-              "items": {}
-            },
-            "tags": {
-              "description": "Keys of properties to display to display as tags",
-              "type": "array",
-              "items": {}
-            },
-            "body": {
-              "description": "Keys of properties to display to display in the main body",
-              "type": "array",
-              "items": {}
-            },
-            "featured": {
-              "description": "Keys of properties to display in the featured section",
-              "type": "array",
-              "items": {}
-            },
-            "footer": {
-              "description": "Keys of properties to display in the footer",
-              "type": "array",
-              "items": {}
-            },
-            "stacInfo": {
-              "description": "The state object containing the fetched STAC information",
-              "type": "array",
-              "items": {}
-            },
-            "stacProperties": {
-              "description": "The state object containing the parsed STAC properties",
-              "type": "array",
-              "items": {}
-            }
-          },
-          "required": [
-            "component"
-          ]
-        }
-      ],
-      "unevaluatedProperties": false
-    },
     "EOxStorytelling": {
       "type": "object",
       "allOf": [
@@ -859,6 +792,73 @@
             },
             "nav": {
               "description": "List of items in navigation",
+              "type": "array",
+              "items": {}
+            }
+          },
+          "required": [
+            "component"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "EOxStacinfo": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "EOxStacinfo"
+            },
+            "allowHtml": {
+              "description": "Whether to allow HTML in the property display",
+              "type": "boolean"
+            },
+            "unstyled": {
+              "description": "Whether to use unstyled mode",
+              "type": "boolean"
+            },
+            "for": {
+              "description": "The identifier for the STAC resource to fetch",
+              "type": "string"
+            },
+            "header": {
+              "description": "Keys of properties to display in the header",
+              "type": "array",
+              "items": {}
+            },
+            "tags": {
+              "description": "Keys of properties to display to display as tags",
+              "type": "array",
+              "items": {}
+            },
+            "body": {
+              "description": "Keys of properties to display to display in the main body",
+              "type": "array",
+              "items": {}
+            },
+            "featured": {
+              "description": "Keys of properties to display in the featured section",
+              "type": "array",
+              "items": {}
+            },
+            "footer": {
+              "description": "Keys of properties to display in the footer",
+              "type": "array",
+              "items": {}
+            },
+            "stacInfo": {
+              "description": "The state object containing the fetched STAC information",
+              "type": "array",
+              "items": {}
+            },
+            "stacProperties": {
+              "description": "The state object containing the parsed STAC properties",
               "type": "array",
               "items": {}
             }
