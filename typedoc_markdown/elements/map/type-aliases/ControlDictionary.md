@@ -8,7 +8,7 @@
 
 > **ControlDictionary** = `object`
 
-Defined in: [elements/map/src/types.ts:182](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L182)
+Defined in: [elements/map/src/types.ts:182](https://github.com/EOX-A/EOxElements/blob/6ff3e34dccbae268e2cec6b11184c0dc176ff922/elements/map/src/types.ts#L182)
 
 ## Properties
 
@@ -16,7 +16,7 @@ Defined in: [elements/map/src/types.ts:182](https://github.com/EOX-A/EOxElements
 
 > `optional` **Attribution?**: `ConstructorParameters`\<`default`\>\[`0`\] & [`EOxControlLayoutOptions`](EOxControlLayoutOptions.md)
 
-Defined in: [elements/map/src/types.ts:201](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L201)
+Defined in: [elements/map/src/types.ts:201](https://github.com/EOX-A/EOxElements/blob/6ff3e34dccbae268e2cec6b11184c0dc176ff922/elements/map/src/types.ts#L201)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [elements/map/src/types.ts:201](https://github.com/EOX-A/EOxElements
 
 > `optional` **FullScreen?**: `ConstructorParameters`\<`default`\>\[`0`\] & [`EOxControlLayoutOptions`](EOxControlLayoutOptions.md)
 
-Defined in: [elements/map/src/types.ts:193](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L193)
+Defined in: [elements/map/src/types.ts:193](https://github.com/EOX-A/EOxElements/blob/6ff3e34dccbae268e2cec6b11184c0dc176ff922/elements/map/src/types.ts#L193)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [elements/map/src/types.ts:193](https://github.com/EOX-A/EOxElements
 
 > `optional` **Geolocation?**: `ConstructorParameters`\<`default`\>\[`0`\] & [`EOxControlLayoutOptions`](EOxControlLayoutOptions.md)
 
-Defined in: [elements/map/src/types.ts:222](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L222)
+Defined in: [elements/map/src/types.ts:222](https://github.com/EOX-A/EOxElements/blob/6ff3e34dccbae268e2cec6b11184c0dc176ff922/elements/map/src/types.ts#L222)
 
 ***
 
@@ -40,7 +40,7 @@ Defined in: [elements/map/src/types.ts:222](https://github.com/EOX-A/EOxElements
 
 > `optional` **GlobeSwitcher?**: `ConstructorParameters`\<`GlobeSwitcher`\>\[`0`\] & [`EOxControlLayoutOptions`](EOxControlLayoutOptions.md)
 
-Defined in: [elements/map/src/types.ts:218](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L218)
+Defined in: [elements/map/src/types.ts:218](https://github.com/EOX-A/EOxElements/blob/6ff3e34dccbae268e2cec6b11184c0dc176ff922/elements/map/src/types.ts#L218)
 
 ***
 
@@ -48,7 +48,7 @@ Defined in: [elements/map/src/types.ts:218](https://github.com/EOX-A/EOxElements
 
 > `optional` **LoadingIndicator?**: `ConstructorParameters`\<`default`\>\[`0`\] & [`EOxControlLayoutOptions`](EOxControlLayoutOptions.md)
 
-Defined in: [elements/map/src/types.ts:226](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L226)
+Defined in: [elements/map/src/types.ts:226](https://github.com/EOX-A/EOxElements/blob/6ff3e34dccbae268e2cec6b11184c0dc176ff922/elements/map/src/types.ts#L226)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [elements/map/src/types.ts:226](https://github.com/EOX-A/EOxElements
 
 > `optional` **MousePosition?**: `ConstructorParameters`\<`default`\>\[`0`\] & [`EOxControlLayoutOptions`](EOxControlLayoutOptions.md)
 
-Defined in: [elements/map/src/types.ts:214](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L214)
+Defined in: [elements/map/src/types.ts:214](https://github.com/EOX-A/EOxElements/blob/6ff3e34dccbae268e2cec6b11184c0dc176ff922/elements/map/src/types.ts#L214)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [elements/map/src/types.ts:214](https://github.com/EOX-A/EOxElements
 
 > `optional` **OverviewMap?**: `Override`\<`ConstructorParameters`\<`default`\>\[`0`\], \{ `layers?`: [`EoxLayer`](EoxLayer-1.md)[] \| [`AnyLayer`](AnyLayer.md)[]; \}\> & [`EOxControlLayoutOptions`](EOxControlLayoutOptions.md)
 
-Defined in: [elements/map/src/types.ts:205](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L205)
+Defined in: [elements/map/src/types.ts:205](https://github.com/EOX-A/EOxElements/blob/6ff3e34dccbae268e2cec6b11184c0dc176ff922/elements/map/src/types.ts#L205)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [elements/map/src/types.ts:205](https://github.com/EOX-A/EOxElements
 
 > `optional` **Rotate?**: `ConstructorParameters`\<`default`\>\[`0`\] & [`EOxControlLayoutOptions`](EOxControlLayoutOptions.md)
 
-Defined in: [elements/map/src/types.ts:189](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L189)
+Defined in: [elements/map/src/types.ts:189](https://github.com/EOX-A/EOxElements/blob/6ff3e34dccbae268e2cec6b11184c0dc176ff922/elements/map/src/types.ts#L189)
 
 ***
 
@@ -80,7 +80,7 @@ Defined in: [elements/map/src/types.ts:189](https://github.com/EOX-A/EOxElements
 
 > `optional` **ScaleLine?**: `ConstructorParameters`\<`default`\>\[`0`\] & [`EOxControlLayoutOptions`](EOxControlLayoutOptions.md)
 
-Defined in: [elements/map/src/types.ts:185](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L185)
+Defined in: [elements/map/src/types.ts:185](https://github.com/EOX-A/EOxElements/blob/6ff3e34dccbae268e2cec6b11184c0dc176ff922/elements/map/src/types.ts#L185)
 
 ***
 
@@ -88,7 +88,7 @@ Defined in: [elements/map/src/types.ts:185](https://github.com/EOX-A/EOxElements
 
 > `optional` **Zoom?**: `ConstructorParameters`\<`default`\>\[`0`\] & [`EOxControlLayoutOptions`](EOxControlLayoutOptions.md)
 
-Defined in: [elements/map/src/types.ts:183](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L183)
+Defined in: [elements/map/src/types.ts:183](https://github.com/EOX-A/EOxElements/blob/6ff3e34dccbae268e2cec6b11184c0dc176ff922/elements/map/src/types.ts#L183)
 
 ***
 
@@ -96,7 +96,7 @@ Defined in: [elements/map/src/types.ts:183](https://github.com/EOX-A/EOxElements
 
 > `optional` **ZoomSlider?**: `ConstructorParameters`\<`default`\>\[`0`\] & [`EOxControlLayoutOptions`](EOxControlLayoutOptions.md)
 
-Defined in: [elements/map/src/types.ts:197](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L197)
+Defined in: [elements/map/src/types.ts:197](https://github.com/EOX-A/EOxElements/blob/6ff3e34dccbae268e2cec6b11184c0dc176ff922/elements/map/src/types.ts#L197)
 
 ***
 
@@ -104,4 +104,4 @@ Defined in: [elements/map/src/types.ts:197](https://github.com/EOX-A/EOxElements
 
 > `optional` **ZoomToExtent?**: `ConstructorParameters`\<`default`\>\[`0`\] & [`EOxControlLayoutOptions`](EOxControlLayoutOptions.md)
 
-Defined in: [elements/map/src/types.ts:210](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L210)
+Defined in: [elements/map/src/types.ts:210](https://github.com/EOX-A/EOxElements/blob/6ff3e34dccbae268e2cec6b11184c0dc176ff922/elements/map/src/types.ts#L210)

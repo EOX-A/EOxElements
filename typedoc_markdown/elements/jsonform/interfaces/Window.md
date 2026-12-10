@@ -33,7 +33,7 @@ The **`Window`** interface represents a window containing a DOM document; the `d
 
 > `optional` **\_\_eoxMapRegistry?**: `Record`\<`string`, `any`\>
 
-Defined in: [elements/map/src/typings.d.ts:5](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/typings.d.ts#L5)
+Defined in: [elements/map/src/typings.d.ts:5](https://github.com/EOX-A/EOxElements/blob/6ff3e34dccbae268e2cec6b11184c0dc176ff922/elements/map/src/typings.d.ts#L5)
 
 ***
 
@@ -41,7 +41,7 @@ Defined in: [elements/map/src/typings.d.ts:5](https://github.com/EOX-A/EOxElemen
 
 > **ace**: `__module`
 
-Defined in: [elements/storytelling/src/types.ts:17](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/storytelling/src/types.ts#L17)
+Defined in: [elements/storytelling/src/types.ts:17](https://github.com/EOX-A/EOxElements/blob/6ff3e34dccbae268e2cec6b11184c0dc176ff922/elements/storytelling/src/types.ts#L17)
 
 ***
 
@@ -255,7 +255,7 @@ Defined in: node\_modules/typescript/lib/lib.dom.d.ts:36394
 
 > **eoxMapAdvancedOlFormats**: [`OLAdvancedFormats`](../../map/type-aliases/OLAdvancedFormats.md)
 
-Defined in: [elements/map/src/types.ts:328](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L328)
+Defined in: [elements/map/src/types.ts:328](https://github.com/EOX-A/EOxElements/blob/6ff3e34dccbae268e2cec6b11184c0dc176ff922/elements/map/src/types.ts#L328)
 
 ***
 
@@ -263,7 +263,7 @@ Defined in: [elements/map/src/types.ts:328](https://github.com/EOX-A/EOxElements
 
 > **eoxMapAdvancedOlLayers**: [`OLAdvancedLayers`](../../map/type-aliases/OLAdvancedLayers.md)
 
-Defined in: [elements/map/src/types.ts:329](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L329)
+Defined in: [elements/map/src/types.ts:329](https://github.com/EOX-A/EOxElements/blob/6ff3e34dccbae268e2cec6b11184c0dc176ff922/elements/map/src/types.ts#L329)
 
 ***
 
@@ -271,7 +271,7 @@ Defined in: [elements/map/src/types.ts:329](https://github.com/EOX-A/EOxElements
 
 > **eoxMapAdvancedOlSources**: [`OLAdvancedSources`](../../map/type-aliases/OLAdvancedSources.md)
 
-Defined in: [elements/map/src/types.ts:330](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L330)
+Defined in: [elements/map/src/types.ts:330](https://github.com/EOX-A/EOxElements/blob/6ff3e34dccbae268e2cec6b11184c0dc176ff922/elements/map/src/types.ts#L330)
 
 ***
 
@@ -279,7 +279,7 @@ Defined in: [elements/map/src/types.ts:330](https://github.com/EOX-A/EOxElements
 
 > **eoxMapGlobe**: `object`
 
-Defined in: [elements/map/src/types.ts:331](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/map/src/types.ts#L331)
+Defined in: [elements/map/src/types.ts:331](https://github.com/EOX-A/EOxElements/blob/6ff3e34dccbae268e2cec6b11184c0dc176ff922/elements/map/src/types.ts#L331)
 
 #### connectSynchronization
 
@@ -4589,7 +4589,7 @@ https://mochajs.org/api/global.html#beforeEach
 
 > **SimpleMDE**: `object`
 
-Defined in: [elements/storytelling/src/types.ts:16](https://github.com/EOX-A/EOxElements/blob/6fe2d70cc986630bc8998258b011b68e09a542ed/elements/storytelling/src/types.ts#L16)
+Defined in: [elements/storytelling/src/types.ts:16](https://github.com/EOX-A/EOxElements/blob/6ff3e34dccbae268e2cec6b11184c0dc176ff922/elements/storytelling/src/types.ts#L16)
 
 ***
 

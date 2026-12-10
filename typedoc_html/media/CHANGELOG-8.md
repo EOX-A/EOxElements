@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.14.0](https://github.com/EOX-A/EOxElements/compare/map-v2.13.0...map-v2.14.0) (2026-12-10)
+
+
+### Features
+
+* Select, highlight and zoom to features on the globe as in 2D ([#2721](https://github.com/EOX-A/EOxElements/issues/2721)) ([d4eb15a](https://github.com/EOX-A/EOxElements/commit/d4eb15ae32bf8e8dcce9013df7fe772be3cc8017))
+* Sync the map view with the 3D globe ([#2389](https://github.com/EOX-A/EOxElements/issues/2389)) ([9bc4f5d](https://github.com/EOX-A/EOxElements/commit/9bc4f5d9346214f762b5ab2076e37df830578250))
+
+
+### Bug Fixes
+
+* Decouple globe plugin from base map bundle ([#2750](https://github.com/EOX-A/EOxElements/issues/2750)) ([6fe2d70](https://github.com/EOX-A/EOxElements/commit/6fe2d70cc986630bc8998258b011b68e09a542ed))
+
 ## [2.13.0](https://github.com/EOX-A/EOxElements/compare/map-v2.12.1...map-v2.13.0) (2026-12-10)
 
 
