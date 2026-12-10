@@ -68,13 +68,14 @@ class WMTSCapabilities extends TileImage {
     this.tileGrid = capabilitiesOptions.tileGrid;
     this.requestEncoding_ = capabilitiesOptions.requestEncoding;
     this.matrixSet_ = capabilitiesOptions.matrixSet;
-    this.style_ = capabilitiesOptions.style;
     this.format_ = capabilitiesOptions.format;
-    // User-provided dimensions (e.g. time) take precedence
-    this.dimensions_ = {
+    // Read and write the effective style through the same field as updateParams.
+    const { style, ...dimensions } = {
       ...capabilitiesOptions.dimensions,
       ...options.dimensions,
     };
+    this.style_ = style ?? capabilitiesOptions.style;
+    this.dimensions_ = dimensions;
 
     // Set URLs for the tile source
     this.setUrls(capabilitiesOptions.urls);
