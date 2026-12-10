@@ -145,9 +145,11 @@ export const expectFramed = (lon) =>
     ].map(([x, y]) =>
       camera.project3v(ellipsoid.lonLatToCartesian(new LonLat(x, y))),
     );
+    // Without padding, the fit puts the feature's edges on the view border.
+    const edge = 2;
     corners.forEach(({ x, y }) => {
-      expect(x, "inside the view").to.be.within(0, camera.width);
-      expect(y, "inside the view").to.be.within(0, camera.height);
+      expect(x, "inside the view").to.be.within(-edge, camera.width + edge);
+      expect(y, "inside the view").to.be.within(-edge, camera.height + edge);
     });
     const xs = corners.map(({ x }) => x);
     expect(
