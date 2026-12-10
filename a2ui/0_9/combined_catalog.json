@@ -1719,6 +1719,75 @@
       ],
       "unevaluatedProperties": false
     },
+    "EOxStorytelling": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "EOxStorytelling"
+            },
+            "markdown": {
+              "description": "Markdown Content",
+              "type": "string"
+            },
+            "markdownURL": {
+              "description": "Markdown Content URL",
+              "type": "string"
+            },
+            "showNav": {
+              "description": "Enable or disable navigation",
+              "type": "boolean"
+            },
+            "showEditor": {
+              "description": "Enable or disable editor",
+              "type": "string"
+            },
+            "showHeroScrollIndicator": {
+              "description": "Enable or disable hero scroll indicator",
+              "type": "boolean"
+            },
+            "showMapLoadingIndicator": {
+              "description": "Enable or disable map loading indicator by default",
+              "type": "boolean"
+            },
+            "noShadow": {
+              "description": "Renders the element without a shadow root",
+              "type": "boolean"
+            },
+            "disableAutosave": {
+              "description": "Disable auto save",
+              "type": "boolean"
+            },
+            "unstyled": {
+              "description": "Render the element without additional styles",
+              "type": "boolean"
+            },
+            "addCustomSectionIndex": {
+              "description": "custom section index",
+              "type": "number"
+            },
+            "selectedCustomElement": {
+              "description": "Selected custom element object",
+              "type": "string"
+            },
+            "nav": {
+              "description": "List of items in navigation",
+              "type": "array",
+              "items": {}
+            }
+          },
+          "required": [
+            "component"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
     "EOxTimecontrol": {
       "type": "object",
       "allOf": [
@@ -1830,75 +1899,6 @@
             "unstyled": {
               "description": "Whether to disable the default EOx branded styling.",
               "type": "boolean"
-            }
-          },
-          "required": [
-            "component"
-          ]
-        }
-      ],
-      "unevaluatedProperties": false
-    },
-    "EOxStorytelling": {
-      "type": "object",
-      "allOf": [
-        {
-          "$ref": "common_types.json#/$defs/ComponentCommon"
-        },
-        {
-          "type": "object",
-          "properties": {
-            "component": {
-              "const": "EOxStorytelling"
-            },
-            "markdown": {
-              "description": "Markdown Content",
-              "type": "string"
-            },
-            "markdownURL": {
-              "description": "Markdown Content URL",
-              "type": "string"
-            },
-            "showNav": {
-              "description": "Enable or disable navigation",
-              "type": "boolean"
-            },
-            "showEditor": {
-              "description": "Enable or disable editor",
-              "type": "string"
-            },
-            "showHeroScrollIndicator": {
-              "description": "Enable or disable hero scroll indicator",
-              "type": "boolean"
-            },
-            "showMapLoadingIndicator": {
-              "description": "Enable or disable map loading indicator by default",
-              "type": "boolean"
-            },
-            "noShadow": {
-              "description": "Renders the element without a shadow root",
-              "type": "boolean"
-            },
-            "disableAutosave": {
-              "description": "Disable auto save",
-              "type": "boolean"
-            },
-            "unstyled": {
-              "description": "Render the element without additional styles",
-              "type": "boolean"
-            },
-            "addCustomSectionIndex": {
-              "description": "custom section index",
-              "type": "number"
-            },
-            "selectedCustomElement": {
-              "description": "Selected custom element object",
-              "type": "string"
-            },
-            "nav": {
-              "description": "List of items in navigation",
-              "type": "array",
-              "items": {}
             }
           },
           "required": [

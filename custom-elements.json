@@ -2285,7 +2285,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "`eox-jsonform` is a flexible and extensible web component for rendering dynamic forms based on JSON schema definitions.\nIt is based on [JSON Editor](https://github.com/json-editor/json-editor) and extends its functionality to support various advanced features.\nAlso check out the [JSON Editor Documentation](https://raw.githubusercontent.com/json-editor/json-editor/refs/heads/master/README.md) for full details on schema syntax, options, and built-in editors.\n\nCore JSON-Editor Features & Options Reference:\n- **Branching (`anyOf` / `oneOf`)**:\n  - Use `\"keep_oneof_values\": false` in `options` when variants define different defaults, types (e.g., string vs array), or numeric ranges/steps. By default, JSON-Editor carries over values (`keep_oneof_values: true`), corrupting branch defaults and slider ranges.\n  - Example: `\"options\": { \"no_additional_properties\": true, \"keep_oneof_values\": false }`\n- **Dynamic Field Dependencies & Templates**:\n  - `watch`: Watch other form fields (e.g. `\"watch\": { \"vminmax\": \"vminmax\" }`).\n  - `template`: Interpolate watched values into string templates (e.g. `\"template\": \"{{vminmax.vmin}},{{vminmax.vmax}}\"`).\n- **Custom & Advanced Inputs**:\n  - `format: \"minmax\"`: Dual-handle range slider (via `tc-range-slider`) for selecting min/max bounds with automatic precision detection based on `step`.\n  - `format: \"range\"`: Single range slider with `minimum`, `maximum`, and `step`.\n  - `format: \"markdown\"` / `format: \"ace\"`: Markdown and Ace code editor integration. Supports `options.markdownToolbar` with optional file upload (`options.markdownToolbar.upload` / `options.uploadEndpoint`) and custom buttons.\n  - `format: \"spatial\"`: Bounding box, polygon, point, and line drawing integrated with `eox-map` / `eox-drawtools`.\n- **URL Parameter Filtering (`removeProperties`)**:\n  - Use `options.removeProperties: [\"vminmax\"]` to drop intermediate form/slider properties from consumers and tile URL updates.\n- **Configuration Options**:\n  - `no_additional_properties: true`: Restrict output strictly to defined schema properties.\n  - `disable_collapse`, `disable_edit_json`, `disable_properties`: Standard JSON-Editor UI toggles.\n\nFeatures:\n- Renders forms from JSON schema, supporting complex nested structures, branching (`anyOf`/`oneOf`), and custom validation.\n- All properties and event handlers are passed via args, enabling dynamic configuration and integration. Properties can also be passed as stringified JSON attributes (e.g. `schema`, `value`, `options`).\n- Supports custom editor interfaces for advanced input types and external editor integration (e.g., Ace, Markdown, spatial drawtools).\n- Handles spatial inputs (bounding box, polygons, points, lines) and outputs in various formats (GeoJSON, WKT).\n- Allows toggling and opt-in/optional properties, with dynamic visibility and value updates.\n- Can load schema and values from external URLs, supporting async loading and ready events.\n- Integrates with `eox-map` for spatial feature selection when required.\n- Supports unstyled rendering for custom design integration.\n\nSee the stories for usage examples covering validation, custom editors, branching variants, spatial inputs, opt-in/optional properties, external loading, and more.",
+          "description": "`eox-jsonform` is a flexible and extensible web component for rendering dynamic forms based on JSON schema definitions.\nIt is based on [JSON Editor](https://github.com/json-editor/json-editor) and extends its functionality to support various advanced features.\nAlso check out the [JSON Editor Documentation](https://raw.githubusercontent.com/json-editor/json-editor/refs/heads/master/README.md) for full details on schema syntax, options, and built-in editors.\n\nCore JSON-Editor Features & Options Reference:\n- **Branching (`anyOf` / `oneOf`)**:\n  - Use `\"keep_oneof_values\": false` in `options` when variants define different defaults, types (e.g., string vs array), or numeric ranges/steps. By default, JSON-Editor carries over values (`keep_oneof_values: true`), corrupting branch defaults and slider ranges.\n  - Example: `\"options\": { \"no_additional_properties\": true, \"keep_oneof_values\": false }`\n- **Dynamic Field Dependencies & Templates**:\n  - `watch`: Watch other form fields (e.g. `\"watch\": { \"vminmax\": \"vminmax\" }`).\n  - `template`: Interpolate watched values into string templates (e.g. `\"template\": \"{{vminmax.vmin}},{{vminmax.vmax}}\"`).\n- **Custom & Advanced Inputs**:\n  - `format: \"minmax\"`: Dual-handle slider that retains raw form values. Set `options.displayUnitMultiplier` to a finite positive number to multiply visible labels only.\n  - `format: \"range\"`: Single range slider with `minimum`, `maximum`, and `step`.\n  - `format: \"markdown\"` / `format: \"ace\"`: Markdown and Ace code editor integration. Supports `options.markdownToolbar` with optional file upload (`options.markdownToolbar.upload` / `options.uploadEndpoint`) and custom buttons.\n  - `format: \"spatial\"`: Bounding box, polygon, point, and line drawing integrated with `eox-map` / `eox-drawtools`.\n- **URL Parameter Filtering (`removeProperties`)**:\n  - Use `options.removeProperties: [\"vminmax\"]` to drop intermediate form/slider properties from consumers and tile URL updates.\n- **Configuration Options**:\n  - `no_additional_properties: true`: Restrict output strictly to defined schema properties.\n  - `disable_collapse`, `disable_edit_json`, `disable_properties`: Standard JSON-Editor UI toggles.\n\nFeatures:\n- Renders forms from JSON schema, supporting complex nested structures, branching (`anyOf`/`oneOf`), and custom validation.\n- All properties and event handlers are passed via args, enabling dynamic configuration and integration. Properties can also be passed as stringified JSON attributes (e.g. `schema`, `value`, `options`).\n- Supports custom editor interfaces for advanced input types and external editor integration (e.g., Ace, Markdown, spatial drawtools).\n- Handles spatial inputs (bounding box, polygons, points, lines) and outputs in various formats (GeoJSON, WKT).\n- Allows toggling and opt-in/optional properties, with dynamic visibility and value updates.\n- Can load schema and values from external URLs, supporting async loading and ready events.\n- Integrates with `eox-map` for spatial feature selection when required.\n- Supports unstyled rendering for custom design integration.\n\nSee the stories for usage examples covering validation, custom editors, branching variants, spatial inputs, opt-in/optional properties, external loading, and more.",
           "name": "EOxJSONForm",
           "members": [
             {
@@ -4611,6 +4611,377 @@
     },
     {
       "kind": "javascript-module",
+      "path": "elements/storytelling/src/main.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "The `eox-storytelling` element enables the creation of interactive, multimedia-rich stories using Markdown and custom sections. It supports advanced features such as slot-based content, remote Markdown loading, and custom initialization logic via events.\n\n## Usage\nPlace `<eox-storytelling></eox-storytelling>` in your application and pass Markdown content via the `markdown` property, slot, or a remote URL using the `markdown-url` property. The component automatically renders the story, including custom sections such as maps, images, and videos, using extended Markdown syntax and HTML comments for configuration.\n\n## Features\n- **Markdown Rendering:** Supports standard and extended Markdown syntax for rich story content.\n- **Slot Content:** Accepts Markdown via slot for flexible content injection.\n- **Remote Markdown:** Loads Markdown from external URLs for dynamic stories.\n- **Custom Sections:** Add maps, images, videos, and more using HTML comment configuration.\n- **Events:** Emits events such as `init` for custom initialization logic (e.g., map projection setup).\n\n## Custom Markdown Extensions\nIn order to add custom functionality to the Markdown rendering, include HTML comments with a specific syntax: `<!--{ key=\"value\" }-->`. Here are some of the supported extensions:\n- **Section Configuration:** Define sections with attributes like `as`, `id`, `class`, `style`, and more.\n- **Hero Section:** Create a full-screen hero section using `#` (Header 1) with additional attributes for images or videos.\n- **Navigation Control:** Use the `nav` attribute to control the visibility of the navigation menu.\n- **Custom Attributes:** Use HTML comments to define attributes for sections, such as `as`, `class`, `style`, and more.\n\nRead the [Markdown with Tour story](./?path=/story/elements-eox-storytelling--markdown-tour) for a comprehensive guide on using Markdown extensions.",
+          "name": "EOxStoryTelling",
+          "members": [
+            {
+              "kind": "field",
+              "name": "#html",
+              "privacy": "private",
+              "description": "Generated HTML Elements using markdown",
+              "type": {
+                "text": "HTMLElement[]"
+              },
+              "default": "undefined"
+            },
+            {
+              "kind": "field",
+              "name": "#config",
+              "privacy": "private",
+              "type": {
+                "text": "object"
+              },
+              "default": "{}",
+              "description": "Basic config"
+            },
+            {
+              "kind": "field",
+              "name": "#debounceUpdateMarkdown",
+              "privacy": "private",
+              "type": {
+                "text": "object"
+              },
+              "default": "null",
+              "description": "Debounce update markdown"
+            },
+            {
+              "kind": "field",
+              "name": "#isEditorChange",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "method",
+              "name": "#dispatchInitEvent",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "element",
+                  "description": "Dom element",
+                  "type": {
+                    "text": "Element"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#dispatchUploaded",
+              "privacy": "private",
+              "description": "Dummy placeholder for file upload event dispatching\nas it is actually displatched from ./enums/custom-editor-interface.js"
+            },
+            {
+              "kind": "method",
+              "name": "handleSlotChange",
+              "description": "Handles changes to the slot's content, updating the component's internal state."
+            },
+            {
+              "kind": "method",
+              "name": "waitForHtmlInitialization"
+            },
+            {
+              "kind": "field",
+              "name": "markdown",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Markdown Content",
+              "default": "\"\"",
+              "attribute": "markdown"
+            },
+            {
+              "kind": "field",
+              "name": "markdownURL",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Markdown Content URL",
+              "default": "null",
+              "attribute": "markdown-url"
+            },
+            {
+              "kind": "field",
+              "name": "unstyled",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Render the element without additional styles",
+              "default": "false",
+              "attribute": "unstyled"
+            },
+            {
+              "kind": "field",
+              "name": "noShadow",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Renders the element without a shadow root",
+              "default": "false",
+              "attribute": "no-shadow"
+            },
+            {
+              "kind": "field",
+              "name": "disableAutosave",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Disable auto save",
+              "deprecated": "Will be removed in the next major version",
+              "default": "false",
+              "attribute": "disable-autosave"
+            },
+            {
+              "kind": "field",
+              "name": "showEditor",
+              "privacy": "public",
+              "type": {
+                "text": "string | \"closed\" | undefined"
+              },
+              "description": "Enable or disable editor",
+              "deprecated": "Will be removed in the next major version",
+              "default": "undefined",
+              "attribute": "show-editor"
+            },
+            {
+              "kind": "field",
+              "name": "showNav",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enable or disable navigation",
+              "default": "false",
+              "attribute": "show-nav"
+            },
+            {
+              "kind": "field",
+              "name": "showHeroScrollIndicator",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enable or disable hero scroll indicator",
+              "default": "false",
+              "attribute": "show-hero-scroll-indicator"
+            },
+            {
+              "kind": "field",
+              "name": "showMapLoadingIndicator",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enable or disable map loading indicator by default",
+              "default": "false",
+              "attribute": "show-map-loading-indicator"
+            },
+            {
+              "kind": "field",
+              "name": "nav",
+              "privacy": "public",
+              "type": {
+                "text": "Array<object>"
+              },
+              "description": "List of items in navigation",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "addCustomSectionIndex",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "description": "custom section index",
+              "default": "-1",
+              "attribute": "addCustomSectionIndex"
+            },
+            {
+              "kind": "field",
+              "name": "selectedCustomElement",
+              "privacy": "public",
+              "type": {
+                "text": "object | null"
+              },
+              "description": "Selected custom element object",
+              "default": "null",
+              "attribute": "selectedCustomElement"
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fires when eox-storytelling has initialized",
+              "name": "init"
+            },
+            {
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fires when markdown content has changed",
+              "name": "changed"
+            },
+            {
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fires when a file is uploaded via the built-in editor",
+              "name": "upload:file"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<EOxActivityDetail>"
+              },
+              "description": "Fires on genuine user interactions, wrapping the original event for analytics tracking.",
+              "name": "eox:activity"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "markdown",
+              "type": {
+                "text": "string"
+              },
+              "description": "Markdown Content",
+              "default": "\"\"",
+              "fieldName": "markdown"
+            },
+            {
+              "name": "markdown-url",
+              "type": {
+                "text": "string"
+              },
+              "description": "Markdown Content URL",
+              "default": "null",
+              "fieldName": "markdownURL"
+            },
+            {
+              "name": "show-nav",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enable or disable navigation",
+              "default": "false",
+              "fieldName": "showNav"
+            },
+            {
+              "name": "show-editor",
+              "type": {
+                "text": "string | \"closed\" | undefined"
+              },
+              "description": "Enable or disable editor",
+              "deprecated": "Will be removed in the next major version",
+              "default": "undefined",
+              "fieldName": "showEditor"
+            },
+            {
+              "name": "show-hero-scroll-indicator",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enable or disable hero scroll indicator",
+              "default": "false",
+              "fieldName": "showHeroScrollIndicator"
+            },
+            {
+              "name": "show-map-loading-indicator",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enable or disable map loading indicator by default",
+              "default": "false",
+              "fieldName": "showMapLoadingIndicator"
+            },
+            {
+              "name": "no-shadow",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Renders the element without a shadow root",
+              "default": "false",
+              "fieldName": "noShadow"
+            },
+            {
+              "name": "disable-autosave",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Disable auto save",
+              "deprecated": "Will be removed in the next major version",
+              "default": "false",
+              "fieldName": "disableAutosave"
+            },
+            {
+              "name": "unstyled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Render the element without additional styles",
+              "default": "false",
+              "fieldName": "unstyled"
+            },
+            {
+              "name": "addCustomSectionIndex",
+              "type": {
+                "text": "number"
+              },
+              "description": "custom section index",
+              "default": "-1",
+              "fieldName": "addCustomSectionIndex"
+            },
+            {
+              "name": "selectedCustomElement",
+              "type": {
+                "text": "object | null"
+              },
+              "description": "Selected custom element object",
+              "default": "null",
+              "fieldName": "selectedCustomElement"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "eox-storytelling",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "EOxStoryTelling",
+          "declaration": {
+            "name": "EOxStoryTelling",
+            "module": "elements/storytelling/src/main.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "eox-storytelling",
+          "declaration": {
+            "name": "EOxStoryTelling",
+            "module": "elements/storytelling/src/main.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "elements/timecontrol/src/main.js",
       "declarations": [
         {
@@ -5291,377 +5662,6 @@
           "declaration": {
             "name": "EOxTour",
             "module": "elements/tour/src/main.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "elements/storytelling/src/main.js",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "The `eox-storytelling` element enables the creation of interactive, multimedia-rich stories using Markdown and custom sections. It supports advanced features such as slot-based content, remote Markdown loading, and custom initialization logic via events.\n\n## Usage\nPlace `<eox-storytelling></eox-storytelling>` in your application and pass Markdown content via the `markdown` property, slot, or a remote URL using the `markdown-url` property. The component automatically renders the story, including custom sections such as maps, images, and videos, using extended Markdown syntax and HTML comments for configuration.\n\n## Features\n- **Markdown Rendering:** Supports standard and extended Markdown syntax for rich story content.\n- **Slot Content:** Accepts Markdown via slot for flexible content injection.\n- **Remote Markdown:** Loads Markdown from external URLs for dynamic stories.\n- **Custom Sections:** Add maps, images, videos, and more using HTML comment configuration.\n- **Events:** Emits events such as `init` for custom initialization logic (e.g., map projection setup).\n\n## Custom Markdown Extensions\nIn order to add custom functionality to the Markdown rendering, include HTML comments with a specific syntax: `<!--{ key=\"value\" }-->`. Here are some of the supported extensions:\n- **Section Configuration:** Define sections with attributes like `as`, `id`, `class`, `style`, and more.\n- **Hero Section:** Create a full-screen hero section using `#` (Header 1) with additional attributes for images or videos.\n- **Navigation Control:** Use the `nav` attribute to control the visibility of the navigation menu.\n- **Custom Attributes:** Use HTML comments to define attributes for sections, such as `as`, `class`, `style`, and more.\n\nRead the [Markdown with Tour story](./?path=/story/elements-eox-storytelling--markdown-tour) for a comprehensive guide on using Markdown extensions.",
-          "name": "EOxStoryTelling",
-          "members": [
-            {
-              "kind": "field",
-              "name": "#html",
-              "privacy": "private",
-              "description": "Generated HTML Elements using markdown",
-              "type": {
-                "text": "HTMLElement[]"
-              },
-              "default": "undefined"
-            },
-            {
-              "kind": "field",
-              "name": "#config",
-              "privacy": "private",
-              "type": {
-                "text": "object"
-              },
-              "default": "{}",
-              "description": "Basic config"
-            },
-            {
-              "kind": "field",
-              "name": "#debounceUpdateMarkdown",
-              "privacy": "private",
-              "type": {
-                "text": "object"
-              },
-              "default": "null",
-              "description": "Debounce update markdown"
-            },
-            {
-              "kind": "field",
-              "name": "#isEditorChange",
-              "privacy": "private",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false"
-            },
-            {
-              "kind": "method",
-              "name": "#dispatchInitEvent",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "element",
-                  "description": "Dom element",
-                  "type": {
-                    "text": "Element"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "#dispatchUploaded",
-              "privacy": "private",
-              "description": "Dummy placeholder for file upload event dispatching\nas it is actually displatched from ./enums/custom-editor-interface.js"
-            },
-            {
-              "kind": "method",
-              "name": "handleSlotChange",
-              "description": "Handles changes to the slot's content, updating the component's internal state."
-            },
-            {
-              "kind": "method",
-              "name": "waitForHtmlInitialization"
-            },
-            {
-              "kind": "field",
-              "name": "markdown",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "description": "Markdown Content",
-              "default": "\"\"",
-              "attribute": "markdown"
-            },
-            {
-              "kind": "field",
-              "name": "markdownURL",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "description": "Markdown Content URL",
-              "default": "null",
-              "attribute": "markdown-url"
-            },
-            {
-              "kind": "field",
-              "name": "unstyled",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Render the element without additional styles",
-              "default": "false",
-              "attribute": "unstyled"
-            },
-            {
-              "kind": "field",
-              "name": "noShadow",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Renders the element without a shadow root",
-              "default": "false",
-              "attribute": "no-shadow"
-            },
-            {
-              "kind": "field",
-              "name": "disableAutosave",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Disable auto save",
-              "deprecated": "Will be removed in the next major version",
-              "default": "false",
-              "attribute": "disable-autosave"
-            },
-            {
-              "kind": "field",
-              "name": "showEditor",
-              "privacy": "public",
-              "type": {
-                "text": "string | \"closed\" | undefined"
-              },
-              "description": "Enable or disable editor",
-              "deprecated": "Will be removed in the next major version",
-              "default": "undefined",
-              "attribute": "show-editor"
-            },
-            {
-              "kind": "field",
-              "name": "showNav",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Enable or disable navigation",
-              "default": "false",
-              "attribute": "show-nav"
-            },
-            {
-              "kind": "field",
-              "name": "showHeroScrollIndicator",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Enable or disable hero scroll indicator",
-              "default": "false",
-              "attribute": "show-hero-scroll-indicator"
-            },
-            {
-              "kind": "field",
-              "name": "showMapLoadingIndicator",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Enable or disable map loading indicator by default",
-              "default": "false",
-              "attribute": "show-map-loading-indicator"
-            },
-            {
-              "kind": "field",
-              "name": "nav",
-              "privacy": "public",
-              "type": {
-                "text": "Array<object>"
-              },
-              "description": "List of items in navigation",
-              "default": "[]"
-            },
-            {
-              "kind": "field",
-              "name": "addCustomSectionIndex",
-              "privacy": "public",
-              "type": {
-                "text": "number"
-              },
-              "description": "custom section index",
-              "default": "-1",
-              "attribute": "addCustomSectionIndex"
-            },
-            {
-              "kind": "field",
-              "name": "selectedCustomElement",
-              "privacy": "public",
-              "type": {
-                "text": "object | null"
-              },
-              "description": "Selected custom element object",
-              "default": "null",
-              "attribute": "selectedCustomElement"
-            }
-          ],
-          "events": [
-            {
-              "type": {
-                "text": "CustomEvent"
-              },
-              "description": "Fires when eox-storytelling has initialized",
-              "name": "init"
-            },
-            {
-              "type": {
-                "text": "CustomEvent"
-              },
-              "description": "Fires when markdown content has changed",
-              "name": "changed"
-            },
-            {
-              "type": {
-                "text": "CustomEvent"
-              },
-              "description": "Fires when a file is uploaded via the built-in editor",
-              "name": "upload:file"
-            },
-            {
-              "type": {
-                "text": "CustomEvent<EOxActivityDetail>"
-              },
-              "description": "Fires on genuine user interactions, wrapping the original event for analytics tracking.",
-              "name": "eox:activity"
-            }
-          ],
-          "attributes": [
-            {
-              "name": "markdown",
-              "type": {
-                "text": "string"
-              },
-              "description": "Markdown Content",
-              "default": "\"\"",
-              "fieldName": "markdown"
-            },
-            {
-              "name": "markdown-url",
-              "type": {
-                "text": "string"
-              },
-              "description": "Markdown Content URL",
-              "default": "null",
-              "fieldName": "markdownURL"
-            },
-            {
-              "name": "show-nav",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Enable or disable navigation",
-              "default": "false",
-              "fieldName": "showNav"
-            },
-            {
-              "name": "show-editor",
-              "type": {
-                "text": "string | \"closed\" | undefined"
-              },
-              "description": "Enable or disable editor",
-              "deprecated": "Will be removed in the next major version",
-              "default": "undefined",
-              "fieldName": "showEditor"
-            },
-            {
-              "name": "show-hero-scroll-indicator",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Enable or disable hero scroll indicator",
-              "default": "false",
-              "fieldName": "showHeroScrollIndicator"
-            },
-            {
-              "name": "show-map-loading-indicator",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Enable or disable map loading indicator by default",
-              "default": "false",
-              "fieldName": "showMapLoadingIndicator"
-            },
-            {
-              "name": "no-shadow",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Renders the element without a shadow root",
-              "default": "false",
-              "fieldName": "noShadow"
-            },
-            {
-              "name": "disable-autosave",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Disable auto save",
-              "deprecated": "Will be removed in the next major version",
-              "default": "false",
-              "fieldName": "disableAutosave"
-            },
-            {
-              "name": "unstyled",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Render the element without additional styles",
-              "default": "false",
-              "fieldName": "unstyled"
-            },
-            {
-              "name": "addCustomSectionIndex",
-              "type": {
-                "text": "number"
-              },
-              "description": "custom section index",
-              "default": "-1",
-              "fieldName": "addCustomSectionIndex"
-            },
-            {
-              "name": "selectedCustomElement",
-              "type": {
-                "text": "object | null"
-              },
-              "description": "Selected custom element object",
-              "default": "null",
-              "fieldName": "selectedCustomElement"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "eox-storytelling",
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "EOxStoryTelling",
-          "declaration": {
-            "name": "EOxStoryTelling",
-            "module": "elements/storytelling/src/main.js"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "eox-storytelling",
-          "declaration": {
-            "name": "EOxStoryTelling",
-            "module": "elements/storytelling/src/main.js"
           }
         }
       ]

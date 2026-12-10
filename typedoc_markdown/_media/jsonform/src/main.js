@@ -25,7 +25,7 @@ import _DOMPurify from "isomorphic-dompurify"; // required for allowing HTML in 
  *   - `watch`: Watch other form fields (e.g. `"watch": { "vminmax": "vminmax" }`).
  *   - `template`: Interpolate watched values into string templates (e.g. `"template": "{{vminmax.vmin}},{{vminmax.vmax}}"`).
  * - **Custom & Advanced Inputs**:
- *   - `format: "minmax"`: Dual-handle range slider (via `tc-range-slider`) for selecting min/max bounds with automatic precision detection based on `step`.
+ *   - `format: "minmax"`: Dual-handle slider that retains raw form values. Set `options.displayUnitMultiplier` to a finite positive number to multiply visible labels only.
  *   - `format: "range"`: Single range slider with `minimum`, `maximum`, and `step`.
  *   - `format: "markdown"` / `format: "ace"`: Markdown and Ace code editor integration. Supports `options.markdownToolbar` with optional file upload (`options.markdownToolbar.upload` / `options.uploadEndpoint`) and custom buttons.
  *   - `format: "spatial"`: Bounding box, polygon, point, and line drawing integrated with `eox-map` / `eox-drawtools`.

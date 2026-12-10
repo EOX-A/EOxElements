@@ -10180,7 +10180,7 @@ Core JSON-Editor Features & Options Reference:
   - `watch`: Watch other form fields (e.g. `"watch": { "vminmax": "vminmax" }`).
   - `template`: Interpolate watched values into string templates (e.g. `"template": "{{vminmax.vmin}},{{vminmax.vmax}}"`).
 - **Custom & Advanced Inputs**:
-  - `format: "minmax"`: Dual-handle range slider (via `tc-range-slider`) for selecting min/max bounds with automatic precision detection based on `step`.
+  - `format: "minmax"`: Dual-handle slider that retains raw form values. Set `options.displayUnitMultiplier` to a finite positive number to multiply visible labels only.
   - `format: "range"`: Single range slider with `minimum`, `maximum`, and `step`.
   - `format: "markdown"` / `format: "ace"`: Markdown and Ace code editor integration. Supports `options.markdownToolbar` with optional file upload (`options.markdownToolbar.upload` / `options.uploadEndpoint`) and custom buttons.
   - `format: "spatial"`: Bounding box, polygon, point, and line drawing integrated with `eox-map` / `eox-drawtools`.
@@ -13224,8 +13224,9 @@ Demonstrates integration of markdown editing in forms.
 
 #### MinMaxEditor
 
-MinMax Editor example. Renders a custom min-max range input.
-Demonstrates custom input integration for range selection.
+A dual-handle `minmax` range input with `options.displayUnitMultiplier: 10`.
+The selected labels start at 20 and 80, while the form value starts at
+`{ vminmax: { vmin: 2, vmax: 8 } }`. Moving a handle still emits raw values.
 
 ```html
 <eox-jsonform></eox-jsonform>
@@ -13242,9 +13243,13 @@ Demonstrates custom input integration for range selection.
       properties: {
         vminmax: {
           type: "object",
+          options: {
+            displayUnitMultiplier: 10,
+          },
           properties: {
             vmin: {
               type: "number",
+              default: 2,
               minimum: 0,
               step: 2,
               maximum: 10,
@@ -13252,6 +13257,7 @@ Demonstrates custom input integration for range selection.
             },
             vmax: {
               type: "number",
+              default: 8,
               minimum: 0,
               step: 2,
               maximum: 10,
@@ -14435,7 +14441,7 @@ Shows how to handle form validation and submit events.
             },
             timestamp: {
               type: "string",
-              default: "2026-12-10T09:29:26.660Z",
+              default: "2026-12-10T11:40:04.707Z",
               options: {
                 hidden: true,
               },
