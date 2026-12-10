@@ -7,7 +7,10 @@ export const HORIZON_BISECT_STEPS = 20;
 
 // Must match the installed @openglobus/og, older font atlases do not load.
 export const OG_FONTS_SRC =
-  "https://cdn.jsdelivr.net/npm/@openglobus/og@1.0.0-rc34/lib/res/fonts";
+  "https://cdn.jsdelivr.net/npm/@openglobus/og@1.0.0-rc46/lib/res/fonts";
+
+// Above this camera altitude (m), terrain relief is negligible and og's async depth buffer can lag camera jumps.
+export const ELLIPSOID_PICK_ALTITUDE = 8e4;
 
 // Served with the docs (elements/map/stories/public/globe/stars); keep the path stable for released versions.
 const STARS_SRC = "https://eox-a.github.io/EOxElements/globe/stars";

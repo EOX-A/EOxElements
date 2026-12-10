@@ -1,5 +1,4 @@
 import { cancelAnimation, getCenterFromProperty } from "../../helpers";
-import { flyGlobeToState } from "../../plugins/globe/openglobus";
 
 const parseNestedString = (input) => {
   try {
@@ -31,7 +30,7 @@ export default function animateToStateMethod(EOxMap) {
   cancelAnimation(view);
 
   if (EOxMap.globeEnabled) {
-    flyGlobeToState(EOxMap, animateToOptions);
+    window.eoxMapGlobe?.flyToState(EOxMap, animateToOptions);
   }
 
   // If no animation options are provided, reset the view to the default center and zoom

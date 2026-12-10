@@ -16,8 +16,6 @@ import VectorLayer from "ol/layer/Vector";
 import View from "ol/View";
 import { getElement } from "@eox/elements-utils";
 import serialize from "serialize-javascript";
-import { GlobusRgbTerrain, EmptyTerrain } from "@openglobus/og";
-import { flyGlobeToState } from "../../plugins/globe/openglobus";
 
 /**
  * @typedef {import("../../layers").EoxLayer} EoxLayer
@@ -76,7 +74,7 @@ export function setZoomExtentMethod(extent, EOxMap) {
     cancelAnimation(view);
 
     if (EOxMap.globeEnabled) {
-      flyGlobeToState(EOxMap, EOxMap.animationOptions, extent);
+      window.eoxMapGlobe?.flyToState(EOxMap, EOxMap.animationOptions, extent);
     }
 
     view.fit(extent, EOxMap.animationOptions);
@@ -467,15 +465,10 @@ export function setSyncMethod(sync, EOxMap) {
 
 export function setTerrainMethod(globeConfig, EOxMap) {
   if (EOxMap.globe) {
-    if (globeConfig.terrain) {
-      setTimeout(() => {
-        EOxMap.globe.planet.setTerrain(new GlobusRgbTerrain());
-      });
-    } else {
-      setTimeout(() => {
-        EOxMap.globe.planet.setTerrain(new EmptyTerrain());
-      });
-    }
+    const enabled = !!globeConfig?.terrain;
+    setTimeout(() => {
+      window.eoxMapGlobe?.setTerrain(EOxMap.globe, enabled);
+    });
   }
   return globeConfig;
 }

@@ -9,6 +9,7 @@ import proj4 from "proj4";
 import { transform } from "../../helpers/index.js";
 import { flatStyleLikeToStyleFunction } from "ol/render/canvas/style.js";
 import { translateOLStyleExpressions, entityFeatures } from "./openglobus.js";
+import { pickGlobeLonLat } from "./controls.js";
 import { GEOMETRY_STYLE_SETTERS } from "../../enums/index.js";
 
 /**
@@ -389,7 +390,7 @@ export function showGlobeTooltip(
 function pickAndShow(EOxMap, interaction, olLayer, ogLayer, event) {
   const globe = EOxMap.globe;
   if (!globe) return;
-  const lonLat = globe.planet.getLonLatFromPixelTerrain(event.pos);
+  const lonLat = pickGlobeLonLat(globe.planet, event.pos);
 
   // WMS: request GetFeatureInfo through the OL source
   const source = /** @type {any} */ (olLayer).getSource?.();

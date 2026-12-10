@@ -14,16 +14,6 @@ import registerProj4 from "./register-proj4";
 import { get as getProjection, transform } from "ol/proj.js";
 import proj4 from "proj4";
 import { unByKey } from "ol/Observable.js";
-import {
-  getGlobeViewForExtent,
-  getGlobeLayerFeatures,
-} from "../plugins/globe/openglobus.js";
-import {
-  highlightGlobeEntitiesById,
-  placeGlobeTooltip,
-  hideGlobeTooltip,
-  getMapFeature,
-} from "../plugins/globe/select.js";
 
 /**
  * @typedef {import('../main').EOxMap} EOxMap
@@ -98,7 +88,10 @@ export class EOxSelectInteraction {
       if (this.selectedFids?.length) {
         this.selectedFids = [];
         this.selectStyleLayer?.changed();
-        highlightGlobeEntitiesById(this.eoxMap, this.selectLayer);
+        window.eoxMapGlobe?.highlightEntitiesById(
+          this.eoxMap,
+          this.selectLayer,
+        );
       }
     };
     const updatePointerLeaveTarget = () => {
@@ -248,7 +241,10 @@ export class EOxSelectInteraction {
         this.selectedFids = newSelectFids;
         if (idChanged) {
           this.selectStyleLayer.changed();
-          highlightGlobeEntitiesById(this.eoxMap, this.selectLayer);
+          window.eoxMapGlobe?.highlightEntitiesById(
+            this.eoxMap,
+            this.selectLayer,
+          );
           if (feature && this.panIn) this.panIntoFeature(feature);
         }
 
@@ -266,9 +262,15 @@ export class EOxSelectInteraction {
         }
         if (this.eoxMap.globe) {
           if (feature)
-            placeGlobeTooltip(this.eoxMap, this, feature, pointer.pixel);
+            window.eoxMapGlobe?.placeTooltip(
+              this.eoxMap,
+              this,
+              feature,
+              pointer.pixel,
+            );
           // Only its own tooltip, not one another layer showed for the same event.
-          else if (hadSelection && this.tooltip) hideGlobeTooltip(this.eoxMap);
+          else if (hadSelection && this.tooltip)
+            window.eoxMapGlobe?.hideTooltip(this.eoxMap);
         } else if (overlay) {
           const xPosition =
             pointer.pixel[0] > this.eoxMap.offsetWidth / 2 ? "right" : "left";
@@ -535,11 +537,11 @@ export class EOxSelectInteraction {
         ? featureOrExtent.getGeometry().getExtent()
         : featureOrExtent;
     const view = this.eoxMap.map.getView();
-    if (!this.eoxMap.globe) {
+    if (!this.eoxMap.globe || !window.eoxMapGlobe) {
       view.fit(extent, fitOptions);
       return;
     }
-    const { center, zoom } = getGlobeViewForExtent(
+    const { center, zoom } = window.eoxMapGlobe.getViewForExtent(
       this.eoxMap,
       extent,
       fitOptions.padding,
@@ -570,13 +572,16 @@ export class EOxSelectInteraction {
         const source = this.selectLayer.getSource();
         // The hidden 2D map loads no url in 3D; the globe loads its own copies.
         const globeFeatures = this.eoxMap.globe
-          ? getGlobeLayerFeatures(this.eoxMap, this.selectLayer.get("id"))
+          ? (window.eoxMapGlobe?.getLayerFeatures(
+              this.eoxMap,
+              this.selectLayer.get("id"),
+            ) ?? [])
           : [];
         for (const id of this.selectedFids) {
           const copy = globeFeatures.find((f) => this.getId(f) === id);
           const geometry = (
             source.getFeatureById(id) ??
-            (copy && getMapFeature(this.eoxMap, copy))
+            (copy && window.eoxMapGlobe?.getMapFeature(this.eoxMap, copy))
           )?.getGeometry();
           if (geometry) extend(extent, geometry.getExtent());
         }
@@ -597,7 +602,7 @@ export class EOxSelectInteraction {
       }
     }
     this.selectStyleLayer.changed();
-    highlightGlobeEntitiesById(this.eoxMap, this.selectLayer);
+    window.eoxMapGlobe?.highlightEntitiesById(this.eoxMap, this.selectLayer);
   }
 
   /**
@@ -620,7 +625,7 @@ export class EOxSelectInteraction {
       delete this.eoxMap.selectInteractions[this.options.id];
       this.selectLayer.un("change:source", this.changeSourceListener);
       this.eoxMap.map.un("pointermove", this.pointerMoveListener);
-      highlightGlobeEntitiesById(this.eoxMap, this.selectLayer);
+      window.eoxMapGlobe?.highlightEntitiesById(this.eoxMap, this.selectLayer);
     }
   }
 

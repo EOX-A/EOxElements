@@ -628,6 +628,19 @@ export const refreshGlobe = (globus) => {
 };
 
 /**
+ * Switches a running globe between RGB elevation terrain and a flat ellipsoid.
+ *
+ * @param {import("@openglobus/og").Globe | null | undefined} globe - The globe instance.
+ * @param {boolean} enabled - Whether terrain elevation is enabled.
+ */
+export const setGlobeTerrain = (globe, enabled) => {
+  if (!globe?.planet) return;
+  globe.planet.setTerrain(
+    enabled ? new GlobusRgbTerrain() : new EmptyTerrain(),
+  );
+};
+
+/**
  * Standard WMS GetMap parameters managed directly by OpenGlobus `WMS.createRequestUrl`.
  * Forwarding these in `extra` produces duplicate or conflicting query parameters
  * (e.g. `SRS=EPSG:3857` alongside `SRS=EPSG:4326` with an `EPSG:3857` `BBOX`).

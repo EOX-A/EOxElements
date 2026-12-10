@@ -44,11 +44,6 @@ import {
 } from "./methods/map/";
 import eoxStyle from "@eox/ui/style.css?inline";
 import { addCommonStylesheet } from "@eox/elements-utils";
-import { enableGlobe, disableGlobe } from "./plugins/globe/openglobus";
-import {
-  connectGlobeSynchronization,
-  disconnectGlobeSynchronization,
-} from "./plugins/globe/lifecycle.js";
 
 addCommonStylesheet();
 
@@ -114,7 +109,7 @@ addCommonStylesheet();
  * - **Sync & Compare:** Synchronize multiple maps using the `sync` property, and compare maps side-by-side with `<eox-map-compare>`.
  * - **Config Object:** Pass a configuration object for advanced map setup and dynamic updates.
  * - **Scroll Prevention:** Prevent scroll/drag interactions for embedded maps using the `preventScroll` property.
- * - **Globe View:** Interactive 3D globe by using "globe" projection property. Configure via the `globeConfig` object.
+ * - **Globe View:** Interactive 3D globe by importing `@eox/map/src/plugins/globe` (or `dist/eox-map-globe.js`) and using the `"globe"` projection property. Configure via the `globeConfig` object.
  *
  * ## Events
  *
@@ -539,12 +534,18 @@ export class EOxMap extends LitElement {
         );
       }
       setTimeout(() => {
-        enableGlobe(this);
+        if (!window.eoxMapGlobe) {
+          console.error(
+            'EOxMap: Globe plugin is not loaded. Import "@eox/map/src/plugins/globe" or "@eox/map/dist/eox-map-globe.js" to use projection="globe".',
+          );
+          return;
+        }
+        window.eoxMapGlobe.enable(this);
       });
     } else {
       if (this.#isGlobeEnabled) {
         setTimeout(() => {
-          disableGlobe(this);
+          window.eoxMapGlobe?.disable(this);
         });
       }
 
@@ -710,7 +711,7 @@ export class EOxMap extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
-    connectGlobeSynchronization(this.globe);
+    window.eoxMapGlobe?.connectSynchronization(this.globe);
     window.__eoxMapRegistry = window.__eoxMapRegistry || {};
     if (this.id) {
       window.__eoxMapRegistry[this.id] = this;
@@ -722,7 +723,7 @@ export class EOxMap extends LitElement {
    * Ensures that any associated event listeners or observers are properly disconnected.
    */
   disconnectedCallback() {
-    disconnectGlobeSynchronization(this.globe);
+    window.eoxMapGlobe?.disconnectSynchronization(this.globe);
     if (this.id && window.__eoxMapRegistry) {
       delete window.__eoxMapRegistry[this.id];
     }

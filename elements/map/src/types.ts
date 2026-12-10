@@ -331,6 +331,19 @@ declare global {
     eoxMapGlobe: {
       create: typeof import("./plugins/globe/index").create;
       refresh: typeof import("./plugins/globe/openglobus").refreshGlobe;
+      enable: typeof import("./plugins/globe/openglobus").enableGlobe;
+      disable: typeof import("./plugins/globe/openglobus").disableGlobe;
+      flyToState: typeof import("./plugins/globe/openglobus").flyGlobeToState;
+      setTerrain: typeof import("./plugins/globe/openglobus").setGlobeTerrain;
+      getLonLatExtent: typeof import("./plugins/globe/view-extent").getGlobeLonLatExtent;
+      connectSynchronization: typeof import("./plugins/globe/lifecycle").connectGlobeSynchronization;
+      disconnectSynchronization: typeof import("./plugins/globe/lifecycle").disconnectGlobeSynchronization;
+      getViewForExtent: typeof import("./plugins/globe/openglobus").getGlobeViewForExtent;
+      getLayerFeatures: typeof import("./plugins/globe/openglobus").getGlobeLayerFeatures;
+      highlightEntitiesById: typeof import("./plugins/globe/select").highlightGlobeEntitiesById;
+      placeTooltip: typeof import("./plugins/globe/select").placeGlobeTooltip;
+      hideTooltip: typeof import("./plugins/globe/select").hideGlobeTooltip;
+      getMapFeature: typeof import("./plugins/globe/select").getMapFeature;
     };
   }
 }
