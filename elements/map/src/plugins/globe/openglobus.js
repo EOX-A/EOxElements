@@ -24,6 +24,7 @@ import {
   LABEL_ALIGN,
   TRANSPARENT,
   DEFAULT_STROKE_COLOR,
+  MIN_PICKABLE_ALPHA,
   OG_GEOMETRY_TYPES,
   GEOMETRY_STYLE_SETTERS,
   OL_ALPHA_VALID,
@@ -443,9 +444,11 @@ function geometryOptions(style) {
   const stroke = style.getStroke();
   if (!fill && !stroke) return undefined;
   const width = stroke?.getWidth() ?? 1;
+  const [r, g, b, a] = normalizeColor(fill?.getColor());
   // Only set keys, so merged styles keep earlier fills or strokes.
   return {
-    ...(fill && { fillColor: normalizeColor(fill.getColor()) }),
+    // OL hit-detects transparent fills; og only picks visible pixels.
+    ...(fill && { fillColor: [r, g, b, Math.max(a, MIN_PICKABLE_ALPHA)] }),
     ...(stroke && {
       // og draws width 0 as 3, so hide the line by its colour.
       lineColor: normalizeColor(
