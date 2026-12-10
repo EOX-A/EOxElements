@@ -14435,7 +14435,7 @@ Shows how to handle form validation and submit events.
             },
             timestamp: {
               type: "string",
-              default: "2026-12-10T08:53:39.953Z",
+              default: "2026-12-10T09:16:00.645Z",
               options: {
                 hidden: true,
               },
@@ -16940,6 +16940,89 @@ The `mapboxStyle` property and the `applyOptions` property of the EOxLayer are m
       },
     ],
     zoom: 0,
+  });
+</script>
+
+```
+
+#### MapboxStyleLayer4326
+
+Renders a `MapboxStyle` vector tile layer in `EPSG:4326` (`WorldCRS84Quad`).
+`eox-map` automatically inherits the map projection and aligns tile grids to `WorldCRS84Quad`.
+
+```html
+<eox-map projection="EPSG:4326" center="[16.3738,48.2082]" zoom="5"></eox-map>
+
+<script type="module">
+  import "@eox/map/dist/eox-map.js";
+
+  import "@eox/map/src/plugins/advancedLayersAndSources";
+
+  const eoxMap = document.querySelector("eox-map");
+
+  // Assign properties
+  Object.assign(eoxMap, {
+    layers: [
+      {
+        type: "MapboxStyle",
+        properties: {
+          id: "mapboxStyle4326",
+          title: "EOX Terrain Light (EPSG:4326)",
+          mapboxStyle: {
+            version: 8,
+            sources: {
+              "terrain-light": {
+                type: "raster",
+                tiles: [
+                  "https://tiles.maps.eox.at/wmts/1.0.0/terrain-light/default/WGS84/{z}/{y}/{x}.jpg",
+                ],
+                tileSize: 256,
+                attribution:
+                  "Terrain light © EOX IT Services GmbH (Contains modified Copernicus Sentinel data)",
+              },
+              vienna: {
+                type: "geojson",
+                data: {
+                  type: "FeatureCollection",
+                  features: [
+                    {
+                      type: "Feature",
+                      geometry: {
+                        type: "Point",
+                        coordinates: [16.3738, 48.2082],
+                      },
+                      properties: {
+                        name: "Vienna",
+                      },
+                    },
+                  ],
+                },
+              },
+            },
+            layers: [
+              {
+                id: "terrain-light-base",
+                type: "raster",
+                source: "terrain-light",
+                minzoom: 0,
+                maxzoom: 18,
+              },
+              {
+                id: "vienna-point",
+                type: "circle",
+                source: "vienna",
+                paint: {
+                  "circle-radius": 8,
+                  "circle-color": "#004170",
+                  "circle-stroke-width": 2,
+                  "circle-stroke-color": "#ffffff",
+                },
+              },
+            ],
+          },
+        },
+      },
+    ],
   });
 </script>
 

@@ -95,6 +95,21 @@ export function createLayer(EOxMap, layer, createInteractions = true) {
     throw new Error(`Layer type ${layer.type} not supported!`);
   }
 
+  // Resolve default applyOptions for MapboxStyle layers so they inherit the map's projection
+  const mapboxApplyOptions =
+    layer.type === "MapboxStyle"
+      ? {
+          ...(EOxMap?.projection &&
+            EOxMap.projection !== "globe" && {
+              projection:
+                typeof EOxMap.projection === "string"
+                  ? EOxMap.projection
+                  : EOxMap.projection.getCode(),
+            }),
+          ...layer.properties?.applyOptions,
+        }
+      : undefined;
+
   // Create the OpenLayers layer with the specified options
   const olLayer = new newLayer({
     ...layer,
@@ -105,6 +120,7 @@ export function createLayer(EOxMap, layer, createInteractions = true) {
       }),
     ...(layer.type === "Group" && { layers: [] }), // Initialize an empty layer collection for group layers
     ...layer.properties,
+    ...(mapboxApplyOptions && { applyOptions: mapboxApplyOptions }),
     style: undefined, // Reset the style; it will be applied later if specified
   });
 
@@ -374,10 +390,16 @@ export function updateLayer(EOxMap, newLayerDefinition, existingLayer) {
       .getLayers()
       .clear();
     //@ts-expect-error MapboxStyle-Layers can update via `applyMapboxStyle`
-    existingLayer.applyMapboxStyle(
-      newLayerDefinition.properties.mapboxStyle,
-      newLayerDefinition.properties.applyOptions,
-    );
+    existingLayer.applyMapboxStyle(newLayerDefinition.properties.mapboxStyle, {
+      ...(EOxMap?.projection &&
+        EOxMap.projection !== "globe" && {
+          projection:
+            typeof EOxMap.projection === "string"
+              ? EOxMap.projection
+              : EOxMap.projection.getCode(),
+        }),
+      ...newLayerDefinition.properties.applyOptions,
+    });
   }
 
   // Update style if different
