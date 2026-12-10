@@ -1,4 +1,5 @@
 import "../src/main";
+import "../src/plugins/globe/index";
 import {
   addSelectInteractionVector,
   addSelectInteractionVectorTile,
@@ -9,6 +10,11 @@ import {
   removeSelectInteraction,
   removeSelectInteractionCleansUp,
   noDuplicateVectorLoad,
+  testGlobeHighlightById,
+  testGlobeClickSelection,
+  testGlobeSelectEvent,
+  testGlobeFitSelection,
+  testGlobeFitAfterUrlChange,
 } from "./cases/select/index.js";
 
 const vectorTileInteraction = [
@@ -90,4 +96,19 @@ describe("select interaction on click", () => {
    */
   it("does not duplicate vector source XHR with select interaction", () =>
     noDuplicateVectorLoad());
+
+  it("highlights globe vectors selected by id, as from a list", () =>
+    testGlobeHighlightById());
+
+  it("selects, replaces and clears features by clicking the globe", () =>
+    testGlobeClickSelection());
+
+  it("fires the same select events on the globe as in 2D", () =>
+    testGlobeSelectEvent());
+
+  it("zooms the globe to panned and fitted features", () =>
+    testGlobeFitSelection());
+
+  it("zooms the globe to features fitted after their url changed in 3D", () =>
+    testGlobeFitAfterUrlChange());
 });

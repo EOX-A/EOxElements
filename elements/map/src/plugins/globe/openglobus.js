@@ -24,6 +24,7 @@ import {
   LABEL_ALIGN,
   TRANSPARENT,
   DEFAULT_STROKE_COLOR,
+  MIN_PICKABLE_ALPHA,
   OG_GEOMETRY_TYPES,
   GEOMETRY_STYLE_SETTERS,
   OL_ALPHA_VALID,
@@ -34,7 +35,12 @@ import {
   disposeMapPool,
   syncGeoZarrPoolLayer,
 } from "./methods.js";
-import { transform, isGeoZarrLayer } from "../../helpers/index.js";
+import {
+  transform,
+  transformExtent,
+  isGeoZarrLayer,
+} from "../../helpers/index.js";
+import cancelAnimation from "../../helpers/cancel-animation.js";
 import OSM from "ol/source/OSM.js";
 import XYZ_ol from "ol/source/XYZ.js";
 import WMS_ol from "ol/source/TileWMS.js";
@@ -51,8 +57,10 @@ import { createStarsSkyBox } from "./stars.js";
 import {
   attachGlobeSelect,
   mountGlobeTooltip,
+  mountGlobeSelection,
   unmountGlobeTooltip,
   reapplyGlobeHighlight,
+  highlightGlobeEntitiesById,
 } from "./select.js";
 
 /** @typedef {import("./types").ExtendedOLLayer} ExtendedOLLayer */
@@ -237,7 +245,8 @@ export const setupGlobeSync = (EOxMap, globus) => {
   const { planet } = globus;
   const map = EOxMap.map;
   const onGlobeMove = () => {
-    // Do not sync from globe to OL if a programmatic move is in progress.
+    // Let a running view animation (e.g. panIn) drive the globe.
+    if (map.getView().getAnimating()) return;
     const cam = planet.camera;
 
     const centerCartesian = planet.getCartesianFromPixelEllipsoid(
@@ -342,6 +351,8 @@ export const setupGlobeSync = (EOxMap, globus) => {
   const startMove = () => {
     // Only attach the listener if we are not in the middle of a programmatic update
     if (!EOxMap._isSyncing) {
+      // The user takes over from a running view animation, e.g. a fit.
+      cancelAnimation(map.getView());
       planet.renderer.events.on("draw", onGlobeMove);
     }
   };
@@ -368,7 +379,8 @@ export const setupGlobeSync = (EOxMap, globus) => {
     // When the mouse is released, we don't stop the sync immediately.
     // Instead, we wait for the camera to completely stop moving (including inertia).
     planet.camera.events.on("moveend", endMove);
-    onMouseWheel();
+    // Keep a view animation the click started, e.g. panIn.
+    if (!map.getView().getAnimating()) onMouseWheel();
   };
 
   // Attach listeners for events that signify the start of a user interaction
@@ -432,9 +444,11 @@ function geometryOptions(style) {
   const stroke = style.getStroke();
   if (!fill && !stroke) return undefined;
   const width = stroke?.getWidth() ?? 1;
+  const [r, g, b, a] = normalizeColor(fill?.getColor());
   // Only set keys, so merged styles keep earlier fills or strokes.
   return {
-    ...(fill && { fillColor: normalizeColor(fill.getColor()) }),
+    // OL hit-detects transparent fills; og only picks visible pixels.
+    ...(fill && { fillColor: [r, g, b, Math.max(a, MIN_PICKABLE_ALPHA)] }),
     ...(stroke && {
       // og draws width 0 as 3, so hide the line by its colour.
       lineColor: normalizeColor(
@@ -882,6 +896,7 @@ export const createGlobusLayer = (olLayer, mapPool, EOxMap) => {
           syncGlobeLayerOrder(EOxMap, targetGlobe);
           attachGlobeSelect(EOxMap, olLayer, vectorLayer);
           vectorLayer.addEntities(entities);
+          highlightGlobeEntitiesById(EOxMap, olLayer);
           return vectorLayer;
         } else {
           return undefined;
@@ -1005,6 +1020,7 @@ export const enableGlobe = (map) => {
       target: globeDiv,
     });
     mountGlobeTooltip(map, globeDiv);
+    mountGlobeSelection(map, globeDiv);
 
     /** @type {HTMLElement} */
     (map.shadowRoot.querySelector("#map")).style.display = "none";
@@ -1334,9 +1350,10 @@ function debounce(func, wait) {
  * @param {ExtendedOLLayer} olLayer
  * @param {import("@openglobus/og").Globe} globe
  * @param {Array<any>} mapPool
+ * @param {import("../../main").EOxMap} EOxMap - The map of the layer, for its select interactions.
  * @returns {() => void} Disposes layer listeners and cancels queued refreshes.
  */
-export const setupLayerListeners = (olLayer, globe, mapPool) => {
+export const setupLayerListeners = (olLayer, globe, mapPool, EOxMap) => {
   let disposed = false;
   /** @type {Map<CanvasTiles, ReturnType<typeof setTimeout>>} */
   const animationTimers = new Map();
@@ -1525,6 +1542,7 @@ export const setupLayerListeners = (olLayer, globe, mapPool) => {
           createGlobeEntities(feature, styleFunction),
         ),
       );
+      highlightGlobeEntitiesById(EOxMap, olLayer);
     }
   });
 
@@ -1757,3 +1775,57 @@ export const flyGlobeToState = (EOxMap, animateToOptions, extent) => {
     planet.camera.flyLonLat(lonLat, { duration });
   }
 };
+
+/**
+ * The 2D view center and zoom at which the globe frames an extent, for animating the view.
+ * The 2D map is hidden on the globe, so it has no size to fit an extent into.
+ *
+ * @param {import("../../main").EOxMap} EOxMap
+ * @param {import("ol/extent").Extent} extent - Extent in the view projection.
+ * @param {number[]} [padding] - Padding in pixels: top, right, bottom, left.
+ * @returns {{ center: import("ol/coordinate").Coordinate, zoom: number }}
+ */
+export const getGlobeViewForExtent = (
+  EOxMap,
+  extent,
+  padding = [0, 0, 0, 0],
+) => {
+  const { planet } = EOxMap.globe;
+  const projection = EOxMap.map.getView().getProjection().getCode();
+  const [west, south, east, north] = transformExtent(
+    extent,
+    projection,
+    "EPSG:4326",
+  );
+  const eye = planet.camera.getExtentPosition(
+    new OgExtent(new LonLat(west, south), new LonLat(east, north)),
+  );
+  const { lon, lat, height } = planet.ellipsoid.cartesianToLonLat(eye);
+  // Moves the camera back until the extent fits between the paddings.
+  const { clientWidth: width, clientHeight: canvasHeight } =
+    planet.renderer.handler.canvas;
+  const [top, right, bottom, left] = padding;
+  const scale = Math.max(
+    width / (width - left - right),
+    canvasHeight / (canvasHeight - top - bottom),
+  );
+  return {
+    center: transform([lon, lat], "EPSG:4326", projection),
+    zoom:
+      Math.log2(21050000 / Math.max(height * scale, 1)) +
+      (EOxMap.globeConfig?.useHighLOD ? 1 : 2),
+  };
+};
+/**
+ * The features the globe loaded for a vector layer, in EPSG:4326.
+ *
+ * @param {import("../../main").EOxMap} EOxMap
+ * @param {string} layerId
+ * @returns {import("ol/Feature").default[]}
+ */
+export function getGlobeLayerFeatures(EOxMap, layerId) {
+  const globusLayer = EOxMap.globe.planet.getLayerByName(layerId);
+  return globusLayer instanceof Vector
+    ? (layerFeatures.get(globusLayer) ?? [])
+    : [];
+}
