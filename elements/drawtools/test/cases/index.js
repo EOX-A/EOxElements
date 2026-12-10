@@ -13,3 +13,4 @@ export { default as drawUpdateEventTest } from "./drawupdate-event";
 export { default as abortDrawingWithEscapeTest } from "./abort-drawing-with-escape";
 export { default as stopDrawingMethodTest } from "./stop-drawing-method";
 export { default as removeFeatureTest } from "./remove-feature";
+export { default as forwardFitView } from "./forward-fit-view";
