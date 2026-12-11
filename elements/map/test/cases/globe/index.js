@@ -36,3 +36,4 @@ export {
   testGlobeFlatGeoBufPatches,
 } from "./flatgeobuf-native.js";
 export { testGlobeGeoParquetLayer } from "./geoparquet-native.js";
+export { testGlobeShapefileLayer } from "./shapefile-native.js";

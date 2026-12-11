@@ -19,3 +19,4 @@ export { default as streamFlatGeoBufFeatures } from "./stream-flatgeobuf-feature
 export { default as loadGeoParquetLayer } from "./load-geoparquet-layer";
 export { default as streamGeoParquetFeatures } from "./stream-geoparquet-features";
 export { default as loadGeoParquetInView } from "./load-geoparquet-in-view";
+export { default as loadShapefileLayer } from "./load-shapefile-layer";
