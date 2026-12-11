@@ -10,6 +10,15 @@ const ShapefileStory = {
     controls: { GlobeSwitcher: {} },
     layers: [
       {
+        type: "Tile",
+        properties: {
+          id: "osm",
+        },
+        source: {
+          type: "OSM",
+        },
+      },
+      {
         type: "Vector",
         properties: {
           id: "ShapefileLayer",
@@ -37,15 +46,6 @@ const ShapefileStory = {
             },
           },
         ],
-      },
-      {
-        type: "Tile",
-        properties: {
-          id: "osm",
-        },
-        source: {
-          type: "OSM",
-        },
       },
     ],
     storyCodeBefore: `import "@eox/map/src/plugins/advancedLayersAndSources";
