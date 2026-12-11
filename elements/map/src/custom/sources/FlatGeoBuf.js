@@ -9,6 +9,20 @@ import { READ_FEATURES_OPTIONS } from "../../enums";
 /**
  * @typedef {import("../../types").FlatGeoBufOptions} FlatGeoBufOptions
  */
+
+/**
+ * Fetches a whole file.
+ *
+ * @param {string} url
+ * @returns {Promise<Uint8Array>}
+ */
+async function fetchBytes(url) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Failed to fetch ${url}: ${response.status}`);
+  }
+  return new Uint8Array(await response.arrayBuffer());
+}
 class FlatGeoBuf extends Vector {
   /**
    * @param {FlatGeoBufOptions} options
@@ -143,49 +157,75 @@ class FlatGeoBuf extends Vector {
   }
 
   /**
+   * Reads the features of all urls, optionally limited to bounding boxes.
+   * Ids combine url and feature id, so features found in several boxes are
+   * kept once, while features from different urls stay apart.
+   *
+   * @param {Array<{minX: number, minY: number, maxX: number, maxY: number}> | null} rects - Bounding boxes in data projection; `null` reads everything.
+   * @param {import("ol/proj").ProjectionLike} featureProjection - Projection of the returned features.
+   * @returns {Promise<Array<import("ol/Feature").default>>}
+   */
+  async #readFeatures(rects, featureProjection) {
+    /**
+     * @type {Array<import("ol/Feature").default>}
+     */
+    const features = [];
+    const usedIds = new Set();
+    let fallbackCounter = 0;
+    const geoJsonFormat = new GeoJSON({
+      featureProjection,
+      dataProjection: this.dataProjection,
+    });
+
+    for (const url of this.resourceURLs) {
+      for (const rect of rects ?? [null]) {
+        if (rect && (rect.minX === -Infinity || rect.maxX === Infinity))
+          continue;
+        // Without a box, the whole file is read in one request.
+        const iter = rect
+          ? deserialize(url, { rect })
+          : deserialize(await fetchBytes(url));
+        for await (const feature of iter) {
+          const olFeature = /** @type {import("ol/Feature").default} */ (
+            geoJsonFormat.readFeature(feature)
+          );
+          const id = olFeature.getId();
+
+          const actualId =
+            id !== null && id !== undefined ? id : fallbackCounter++;
+          const combinedId = `${url}_${actualId}`;
+          if (usedIds.has(combinedId)) {
+            continue;
+          }
+          usedIds.add(combinedId);
+
+          olFeature.setId(combinedId);
+          features.push(olFeature);
+        }
+      }
+    }
+    return features;
+  }
+
+  /**
+   * Reads all features of all urls at once, e.g. to render them on the globe.
+   * Feature ids are the same as those of the features loaded in 2D.
+   *
+   * @param {import("ol/proj").ProjectionLike} featureProjection - Projection of the returned features, e.g. `"EPSG:4326"`.
+   * @returns {Promise<Array<import("ol/Feature").default>>} All features of the source.
+   */
+  readAllFeatures(featureProjection) {
+    return this.#readFeatures(null, featureProjection);
+  }
+
+  /**
    * @type {import("ol/featureloader").FeatureLoader}
    * @this {FlatGeoBuf}
    */
   async loader(extent, _, projection, success, failure) {
     const rects = this.fgbBoundingBoxes(extent, projection);
     try {
-      /**
-       * @type {Array<import("ol/Feature").default>}
-       */
-      const features = [];
-      const usedIds = new Set();
-      let fallbackCounter = 0;
-      const geoJsonFormat = new GeoJSON({
-        featureProjection: projection,
-        dataProjection: this.dataProjection,
-      });
-
-      for (const url of this.resourceURLs) {
-        for (const rect of rects) {
-          if (rect.minX === -Infinity || rect.maxX === Infinity) continue;
-          const iter = deserialize(url, { rect });
-          for await (const feature of iter) {
-            const olFeature = geoJsonFormat.readFeature(feature);
-            //@ts-expect-error for GeoJSON-Format this should always be a single feature.
-            const id = olFeature.getId();
-
-            const actualId =
-              id !== null && id !== undefined ? id : fallbackCounter++;
-            // Create a unique internal ID combining URL and feature ID
-            // to allow deduplication across split boxes but keep features from different URLs
-            const combinedId = `${url}_${actualId}`;
-            if (usedIds.has(combinedId)) {
-              continue;
-            }
-            usedIds.add(combinedId);
-
-            //@ts-expect-error for GeoJSON-Format this should always be a single feature.
-            olFeature.setId(combinedId);
-            //@ts-expect-error for GeoJSON-Format this should always be a single feature.
-            features.push(olFeature);
-          }
-        }
-      }
+      const features = await this.#readFeatures(rects, projection);
       super.clear();
       super.addFeatures(features);
       success(features);

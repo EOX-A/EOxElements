@@ -25,6 +25,7 @@ import {
   testGlobeVectorRestyle,
   testGlobeVectorLayer,
   testGlobeVectorProjection,
+  testGlobeFlatGeoBufLayer,
   testGlobeScaleLine,
   testGlobeMousePosition,
   testGlobeStars,
@@ -172,6 +173,9 @@ describe("globe", () => {
 
   it("reprojects GeoJSON vectors with a crs onto the globe", () =>
     testGlobeVectorProjection());
+
+  it("renders FlatGeoBuf vectors natively on the globe", () =>
+    testGlobeFlatGeoBufLayer());
 
   it("shows the ground scale at the screen centre in 3D", () =>
     testGlobeScaleLine());

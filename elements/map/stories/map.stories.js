@@ -34,6 +34,7 @@ import {
   PreventScrollStory,
   FlatGeoBufStory,
   FlatGeoBufStoryMultipleUrls,
+  FlatGeoBufGlobeStory,
   CustomTooltipStory,
   GetFeatureInfoTooltipStory,
   CoordinatesCustomTooltipsStory,
@@ -181,6 +182,44 @@ export const FlatGeoBuf = FlatGeoBufStory;
  * Renders `FlatGeoBuf` layer
  */
 export const FlatGeoBufTwoUrls = FlatGeoBufStoryMultipleUrls;
+
+/**
+ * Renders a `FlatGeoBuf` layer natively on the 3D globe (`projection: "globe"`).
+ *
+ * On the globe, the whole file is read once (in `EPSG:4326`) and each feature is drawn as an OpenGlobus vector entity,
+ * styled from the layer `style`, instead of being rasterized into tiles. Select interactions work in 3D as in 2D.
+ * FlatGeoBuf features carry no id of their own, so the select interaction uses `idProperty` to match features between 2D and 3D.
+ * Use the globe switcher to toggle between 2D and 3D.
+ *
+ * ```js
+ * import "@eox/map";
+ * import "@eox/map/src/plugins/advancedLayersAndSources";
+ * import "@eox/map/src/plugins/globe";
+ *
+ * const eoxMap = document.querySelector("eox-map");
+ * eoxMap.projection = "globe";
+ * eoxMap.controls = { GlobeSwitcher: {} };
+ * eoxMap.layers = [
+ *   {
+ *     type: "Vector",
+ *     properties: { id: "countries" },
+ *     source: {
+ *       type: "FlatGeoBuf",
+ *       url: "https://flatgeobuf.org/test/data/countries.fgb",
+ *     },
+ *     style: { "stroke-color": "#004170", "fill-color": "rgba(0, 65, 112, 0.3)" },
+ *     interactions: [
+ *       {
+ *         type: "select",
+ *         options: { id: "selectCountry", condition: "click", idProperty: "id" },
+ *       },
+ *     ],
+ *   },
+ *   { type: "Tile", properties: { id: "osm" }, source: { type: "OSM" } },
+ * ];
+ * ```
+ */
+export const FlatGeoBufGlobe = FlatGeoBufGlobeStory;
 
 /**
  * Renders `WMTSCapabilities` layer and fetches the provided capabilities url

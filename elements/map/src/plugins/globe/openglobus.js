@@ -810,6 +810,48 @@ const getLoadingOptions = (olLayer) => ({
 });
 
 /**
+ * Replaces the globe layer of an OL vector layer with an og Vector layer
+ * holding one entity set per feature.
+ *
+ * @param {import("../../main").EOxMap} EOxMap
+ * @param {ExtendedOLLayer} olLayer - The OL vector layer.
+ * @param {import("@openglobus/og").Globe} targetGlobe - The globe to add the layer to.
+ * @param {import("ol/Feature").default[]} features - The features, in EPSG:4326.
+ * @returns {Vector} The added og Vector layer.
+ */
+function addGlobeVectorLayer(EOxMap, olLayer, targetGlobe, features) {
+  const id = olLayer.get("id");
+  const vectorOlLayer = /** @type {import("ol/layer/Vector").default} */ (
+    /** @type {unknown} */ (olLayer)
+  );
+  // Built before the swap, so a style error keeps the CanvasTiles fallback.
+  const entities = features.flatMap((feature) =>
+    createGlobeEntities(feature, vectorOlLayer.getStyleFunction()),
+  );
+
+  // remove existing layer with same id if any
+  const existingLayer = targetGlobe.planet.getLayerByName(id);
+  if (existingLayer) {
+    targetGlobe.planet.removeLayer(existingLayer);
+  }
+  const vectorLayer = new Vector(id, {
+    ...getLoadingOptions(olLayer),
+    visibility: olLayer.getVisible(),
+    opacity: olLayer.getOpacity(),
+    isBaseLayer: olLayer.get("base"),
+  });
+  layerFeatures.set(vectorLayer, features);
+
+  vectorLayer.addTo(targetGlobe.planet);
+  // the vector layer is added asynchronously, so re-apply the OL order
+  syncGlobeLayerOrder(EOxMap, targetGlobe);
+  attachGlobeSelect(EOxMap, olLayer, vectorLayer);
+  vectorLayer.addEntities(entities);
+  highlightGlobeEntitiesById(EOxMap, olLayer);
+  return vectorLayer;
+}
+
+/**
  * Creates the OpenGlobus counterpart of an OL layer.
  *
  * @param {any} olLayer - The OL layer.
@@ -857,8 +899,16 @@ export const createGlobusLayer = (olLayer, mapPool, EOxMap) => {
     attachGlobeSelect(EOxMap, olLayer, wmsLayer);
     return wmsLayer;
   }
+  // Sources that read a whole file (e.g. FlatGeoBuf) hand over their features in EPSG:4326.
+  const readAllFeatures =
+    source instanceof Vector_ol &&
+    typeof (/** @type {any} */ (source).readAllFeatures) === "function"
+      ? /** @type {(projection: string) => Promise<import("ol/Feature").default[]>} */ (
+          /** @type {any} */ (source).readAllFeatures.bind(source)
+        )
+      : null;
   const vectorUrl = source instanceof Vector_ol && source.getUrl();
-  if (typeof vectorUrl === "string") {
+  if (readAllFeatures || typeof vectorUrl === "string") {
     /** @type {import("@openglobus/og").Globe | null | undefined} */
     let targetGlobe = EOxMap?.globe;
     if (!targetGlobe) {
@@ -866,13 +916,23 @@ export const createGlobusLayer = (olLayer, mapPool, EOxMap) => {
         targetGlobe = EOxMap?.globe;
       });
     }
-    fetch(vectorUrl)
-      .then((r) => {
-        return r.json();
-      })
-      .then((data) => {
-        // The source or the layer was replaced, or globe mode left, while fetching.
+    const loadFeatures = readAllFeatures
+      ? readAllFeatures("EPSG:4326")
+      : fetch(/** @type {string} */ (vectorUrl))
+          .then((r) => r.json())
+          .then((data) => {
+            const format = new GeoJSON();
+            // A `crs` OL doesn't know keeps the CanvasTiles fallback.
+            if (!format.readProjection(data)) return null;
+            return format.readFeatures(data, {
+              featureProjection: "EPSG:4326",
+            });
+          });
+    loadFeatures
+      .then((features) => {
+        // The source or the layer was replaced, or globe mode left, while loading.
         if (
+          !features ||
           !targetGlobe ||
           EOxMap?.globe !== targetGlobe ||
           !EOxMap?.globeEnabled ||
@@ -880,43 +940,26 @@ export const createGlobusLayer = (olLayer, mapPool, EOxMap) => {
           !EOxMap.map.getAllLayers().includes(olLayer)
         )
           return undefined;
-        const format = new GeoJSON();
-        // A `crs` OL doesn't know keeps the CanvasTiles fallback.
-        if (format.readProjection(data)) {
-          const features = format
-            .readFeatures(data, { featureProjection: "EPSG:4326" })
-            .filter((feature) => feature.getGeometry());
-          // Built before the swap, so a style error keeps the CanvasTiles fallback.
-          const entities = features.flatMap((feature) =>
-            createGlobeEntities(feature, olLayer.getStyleFunction()),
-          );
-
-          // remove existing layer with same id if any
-          const existingLayer = targetGlobe.planet.getLayerByName(id);
-          if (existingLayer) {
-            targetGlobe.planet.removeLayer(existingLayer);
-          }
-          const vectorLayer = new Vector(id, {
-            ...getLoadingOptions(olLayer),
-            visibility: olLayer.getVisible(),
-            opacity: olLayer.getOpacity(),
-            isBaseLayer: olLayer.get("base"),
-          });
-          layerFeatures.set(vectorLayer, features);
-
-          vectorLayer.addTo(targetGlobe.planet);
-          // the vector layer is added asynchronously, so re-apply the OL order
-          syncGlobeLayerOrder(EOxMap, targetGlobe);
-          attachGlobeSelect(EOxMap, olLayer, vectorLayer);
-          vectorLayer.addEntities(entities);
-          highlightGlobeEntitiesById(EOxMap, olLayer);
-          return vectorLayer;
-        } else {
-          return undefined;
-        }
+        return addGlobeVectorLayer(
+          EOxMap,
+          olLayer,
+          targetGlobe,
+          features.filter((feature) => feature.getGeometry()),
+        );
       })
-      // The CanvasTiles fallback stays on fetch or style errors.
+      // On loading or style errors, the CanvasTiles fallback (or the empty placeholder) stays.
       .catch((error) => console.warn(error));
+
+    // An empty placeholder until the file is read: rendering the source through
+    // CanvasTiles meanwhile would load it a second time, tile by tile.
+    if (readAllFeatures) {
+      return new Vector(id, {
+        ...getLoadingOptions(olLayer),
+        visibility: olLayer.getVisible(),
+        opacity: olLayer.getOpacity(),
+        isBaseLayer: olLayer.get("base"),
+      });
+    }
   }
 
   // Check if GeoTIFF layer can be natively rendered in OpenGlobus
