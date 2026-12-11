@@ -32,3 +32,4 @@ export {
 export { testGlobeScaleLine, testGlobeMousePosition } from "./controls.js";
 export { testGlobeStars, testGlobeAtmosphere } from "./appearance.js";
 export { testGlobeFlatGeoBufLayer } from "./flatgeobuf-native.js";
+export { testGlobeGeoParquetLayer } from "./geoparquet-native.js";

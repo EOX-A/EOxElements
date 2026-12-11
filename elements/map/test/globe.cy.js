@@ -26,6 +26,7 @@ import {
   testGlobeVectorLayer,
   testGlobeVectorProjection,
   testGlobeFlatGeoBufLayer,
+  testGlobeGeoParquetLayer,
   testGlobeScaleLine,
   testGlobeMousePosition,
   testGlobeStars,
@@ -176,6 +177,9 @@ describe("globe", () => {
 
   it("renders FlatGeoBuf vectors natively on the globe", () =>
     testGlobeFlatGeoBufLayer());
+
+  it("renders GeoParquet vectors natively on the globe", () =>
+    testGlobeGeoParquetLayer());
 
   it("shows the ground scale at the screen centre in 3D", () =>
     testGlobeScaleLine());

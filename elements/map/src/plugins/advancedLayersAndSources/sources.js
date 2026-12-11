@@ -27,6 +27,7 @@ import Zoomify from "ol/source/Zoomify";
 import Cluster from "../../custom/sources/Cluster";
 import WMTSCapabilities from "../../custom/sources/WMTSCapabilities";
 import FlatGeoBuf from "../../custom/sources/FlatGeoBuf";
+import GeoParquet from "../../custom/sources/GeoParquet";
 
 // Extend the global window object to include advanced OpenLayers sources.
 // This includes all standard OpenLayers sources (imported as `olSources`) and a custom `WMTSCapabilities` source.
@@ -62,4 +63,5 @@ window.eoxMapAdvancedOlSources = {
   },
   WMTSCapabilities,
   FlatGeoBuf,
+  GeoParquet,
 };

@@ -242,6 +242,15 @@ export type FlatGeoBufOptions = {
   projection?: ProjectionLike;
 };
 
+export type GeoParquetOptions = {
+  /** URL of the GeoParquet file (WKB-encoded geometries). The whole file is read at once. */
+  url: string;
+  attributions?: import("ol/source/Source").AttributionLike;
+  wrapX?: boolean;
+  /** Projection of the geometries; overrides the CRS in the file's "geo" metadata (default: EPSG:4326). */
+  projection?: ProjectionLike;
+};
+
 export type WMTSCapabilitiesOptions = {
   url: string;
   layer: string;

@@ -35,6 +35,7 @@ import {
   FlatGeoBufStory,
   FlatGeoBufStoryMultipleUrls,
   FlatGeoBufGlobeStory,
+  GeoParquetStory,
   CustomTooltipStory,
   GetFeatureInfoTooltipStory,
   CoordinatesCustomTooltipsStory,
@@ -220,6 +221,41 @@ export const FlatGeoBufTwoUrls = FlatGeoBufStoryMultipleUrls;
  * ```
  */
 export const FlatGeoBufGlobe = FlatGeoBufGlobeStory;
+
+/**
+ * Renders a `GeoParquet` layer, in 2D and natively on the 3D globe (use the globe switcher to toggle).
+ *
+ * The `GeoParquet` source reads a [GeoParquet](https://geoparquet.org) file with WKB-encoded geometries
+ * (read with [hyparquet](https://github.com/hyparam/hyparquet)). The whole file is fetched once, and its features are
+ * reused by the 2D map and the globe. The data projection is taken from the file's `geo` metadata (unknown EPSG codes are
+ * looked up automatically) and can be overridden with `projection`. Feature ids are `<url>_<row index>`, so select
+ * interactions match the same feature in 2D and 3D. 64-bit integer columns are converted to numbers.
+ *
+ * ```js
+ * import "@eox/map";
+ * import "@eox/map/src/plugins/advancedLayersAndSources";
+ * import "@eox/map/src/plugins/globe"; // only needed for the 3D globe
+ *
+ * const eoxMap = document.querySelector("eox-map");
+ * eoxMap.controls = { GlobeSwitcher: {} };
+ * eoxMap.layers = [
+ *   {
+ *     type: "Vector",
+ *     properties: { id: "countries" },
+ *     source: {
+ *       type: "GeoParquet",
+ *       url: "https://raw.githubusercontent.com/opengeospatial/geoparquet/main/examples/example.parquet",
+ *     },
+ *     style: { "stroke-color": "#004170", "fill-color": "rgba(0, 65, 112, 0.3)" },
+ *     interactions: [
+ *       { type: "select", options: { id: "selectCountry", condition: "click" } },
+ *     ],
+ *   },
+ *   { type: "Tile", properties: { id: "osm" }, source: { type: "OSM" } },
+ * ];
+ * ```
+ */
+export const GeoParquet = GeoParquetStory;
 
 /**
  * Renders `WMTSCapabilities` layer and fetches the provided capabilities url
