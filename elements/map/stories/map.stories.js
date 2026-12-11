@@ -36,6 +36,7 @@ import {
   FlatGeoBufStoryMultipleUrls,
   FlatGeoBufGlobeStory,
   GeoParquetStory,
+  ShapefileStory,
   CustomTooltipStory,
   GetFeatureInfoTooltipStory,
   CoordinatesCustomTooltipsStory,
@@ -256,6 +257,41 @@ export const FlatGeoBufGlobe = FlatGeoBufGlobeStory;
  * ```
  */
 export const GeoParquet = GeoParquetStory;
+
+/**
+ * Renders a `Shapefile` layer, in 2D and natively on the 3D globe (use the globe switcher to toggle).
+ *
+ * The `Shapefile` source reads an ESRI Shapefile with [loaders.gl](https://loaders.gl/docs/modules/shapefile/api-reference/shapefile-loader).
+ * `url` points to the `.shp` file; the `.shx` (index), `.dbf` (attributes), `.prj` (projection) and `.cpg` (attribute encoding)
+ * files are loaded from the same location. The whole file is fetched once, and its features are reused by the 2D map and the globe.
+ * Coordinates are reprojected from the projection in the `.prj` file (EPSG:4326 without one), which can be overridden with `projection`.
+ * Feature ids are `<url>_<index>`, so select interactions match the same feature in 2D and 3D.
+ *
+ * ```js
+ * import "@eox/map";
+ * import "@eox/map/src/plugins/advancedLayersAndSources";
+ * import "@eox/map/src/plugins/globe"; // only needed for the 3D globe
+ *
+ * const eoxMap = document.querySelector("eox-map");
+ * eoxMap.controls = { GlobeSwitcher: {} };
+ * eoxMap.layers = [
+ *   {
+ *     type: "Vector",
+ *     properties: { id: "countries" },
+ *     source: {
+ *       type: "Shapefile",
+ *       url: "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/110m_cultural/ne_110m_admin_0_countries.shp",
+ *     },
+ *     style: { "stroke-color": "#004170", "fill-color": "rgba(0, 65, 112, 0.3)" },
+ *     interactions: [
+ *       { type: "select", options: { id: "selectCountry", condition: "click" } },
+ *     ],
+ *   },
+ *   { type: "Tile", properties: { id: "osm" }, source: { type: "OSM" } },
+ * ];
+ * ```
+ */
+export const Shapefile = ShapefileStory;
 
 /**
  * Renders `WMTSCapabilities` layer and fetches the provided capabilities url

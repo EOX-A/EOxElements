@@ -251,6 +251,15 @@ export type GeoParquetOptions = {
   projection?: ProjectionLike;
 };
 
+export type ShapefileOptions = {
+  /** URL of the `.shp` file. The `.shx`, `.dbf`, `.prj` and `.cpg` files are loaded from the same location. The whole file is read at once. */
+  url: string;
+  attributions?: import("ol/source/Source").AttributionLike;
+  wrapX?: boolean;
+  /** Projection of the coordinates; overrides the `.prj` file (default without `.prj`: EPSG:4326). */
+  projection?: ProjectionLike;
+};
+
 export type WMTSCapabilitiesOptions = {
   url: string;
   layer: string;
