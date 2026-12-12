@@ -18,3 +18,4 @@ export { default as testFlatGeoBufPolarLogic } from "./test-flatgeobuf-polar-log
 export { default as streamFlatGeoBufFeatures } from "./stream-flatgeobuf-features";
 export { default as loadGeoParquetLayer } from "./load-geoparquet-layer";
 export { default as streamGeoParquetFeatures } from "./stream-geoparquet-features";
+export { default as loadGeoParquetInView } from "./load-geoparquet-in-view";

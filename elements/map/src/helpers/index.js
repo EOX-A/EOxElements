@@ -5,6 +5,7 @@ export { default as registerProjection } from "./register-projection";
 export { default as registerProjectionFromCode } from "./register-projection-from-code";
 export { default as parseFeature } from "./parse-feature";
 export { default as geoJsonToFeatures } from "./geojson-to-features";
+export { default as extentToBoundingBoxes } from "./extent-to-bounding-boxes";
 export { transform, transformExtent } from "./transform";
 export {
   addScrollInteractions,

@@ -230,7 +230,9 @@ export const FlatGeoBufGlobe = FlatGeoBufGlobeStory;
  * (read with [hyparquet](https://github.com/hyparam/hyparquet)). The file is read with HTTP range requests, one row
  * group at a time, and the features of each row group are shown as soon as it is read, in 2D and on the globe. Fetched
  * bytes are shared by the 2D map and the globe, so each row group is downloaded once. Servers without range support
- * send the whole file once instead. The data projection is taken from the file's `geo` metadata (unknown EPSG codes are
+ * send the whole file once instead. For files with a `bbox` covering column (GeoParquet 1.1), the 2D map reads only the
+ * rows in view, and row groups outside it are skipped by their bbox statistics without being downloaded; this pays off
+ * for spatially sorted files with several row groups. The data projection is taken from the file's `geo` metadata (unknown EPSG codes are
  * looked up automatically) and can be overridden with `projection`. Feature ids are `<url>_<row index>`, so select
  * interactions match the same feature in 2D and 3D. 64-bit integer columns are converted to numbers.
  *
