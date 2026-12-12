@@ -5,7 +5,10 @@ import registerProjectionFromCode from "../../helpers/register-projection-from-c
 
 /**
  * @typedef {import("../../types").GeoParquetOptions} GeoParquetOptions
- * @typedef {{ features: Array<import("geojson").Feature>, dataProjection: string }} GeoParquetData
+ * @typedef {object} GeoParquetFile - An opened GeoParquet file.
+ * @property {string} dataProjection - Projection code of the file's geometries.
+ * @property {(rowStart: number, rowEnd: number) => Promise<Array<import("geojson").Feature>>} readRows - Reads rows as GeoJSON features.
+ * @property {Array<[number, number]>} rowGroups - Row range of each row group.
  */
 
 /**
@@ -34,25 +37,50 @@ function toPropertyValue(value) {
 }
 
 /**
- * Reads a whole GeoParquet file into GeoJSON features.
+ * A file that fetches byte ranges with HTTP range requests.
+ * Servers without range support that send the size (HEAD `Content-Length`)
+ * answer the first range with the whole file, which is then reused.
+ * Without a size, the whole file is fetched at once.
+ *
+ * @param {string} url - The url of the file.
+ * @param {typeof import("hyparquet").asyncBufferFromUrl} asyncBufferFromUrl
+ * @param {typeof import("hyparquet").cachedAsyncBuffer} cachedAsyncBuffer
+ * @returns {Promise<import("hyparquet").AsyncBuffer>}
+ */
+async function openFile(url, asyncBufferFromUrl, cachedAsyncBuffer) {
+  try {
+    return cachedAsyncBuffer(await asyncBufferFromUrl({ url }));
+  } catch {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch ${url}: ${response.status}`);
+    }
+    return response.arrayBuffer();
+  }
+}
+
+/**
+ * Opens a GeoParquet file for reading with HTTP range requests:
+ * only the footer (schema and "geo" metadata) is fetched here.
+ * Fetched byte ranges are cached, so a row group is downloaded once
+ * even when read again (e.g. by the 2D map and the globe).
  *
  * @param {string} url - The url of the GeoParquet file.
- * @returns {Promise<GeoParquetData>}
+ * @returns {Promise<GeoParquetFile>}
  */
-async function readGeoParquet(url) {
-  // All rows and columns are read, so one request for the whole file is enough.
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch ${url}: ${response.status}`);
-  }
+async function openGeoParquet(url) {
   // Loaded on first use, so pages without GeoParquet layers don't load the reader.
-  const [{ parquetMetadata, parquetReadObjects }, { compressors }, file] =
-    await Promise.all([
-      import("hyparquet"),
-      import("hyparquet-compressors"),
-      response.arrayBuffer(),
-    ]);
-  const metadata = parquetMetadata(file);
+  const [
+    {
+      asyncBufferFromUrl,
+      cachedAsyncBuffer,
+      parquetMetadataAsync,
+      parquetReadObjects,
+    },
+    { compressors },
+  ] = await Promise.all([import("hyparquet"), import("hyparquet-compressors")]);
+  const file = await openFile(url, asyncBufferFromUrl, cachedAsyncBuffer);
+  const metadata = await parquetMetadataAsync(file);
   const geo = JSON.parse(
     metadata.key_value_metadata?.find(({ key }) => key === "geo")?.value ??
       "null",
@@ -67,32 +95,54 @@ async function readGeoParquet(url) {
       `${url}: unsupported GeoParquet geometry encoding "${encoding}", only WKB is supported`,
     );
   }
-  const dataProjection = getProjectionCode(geo.columns?.[geometryColumn]?.crs);
-
-  const rows = await parquetReadObjects({ file, metadata, compressors });
-  /** @type {Array<import("geojson").Feature>} */
-  const features = rows.map((row) => {
-    /** @type {Record<string, any>} */
-    const properties = {};
-    for (const [key, value] of Object.entries(row)) {
-      if (key !== geometryColumn) properties[key] = toPropertyValue(value);
-    }
-    return {
-      type: "Feature",
-      geometry: row[geometryColumn] ?? null,
-      properties,
-    };
-  });
-  return { features, dataProjection };
+  return {
+    dataProjection: getProjectionCode(geo.columns?.[geometryColumn]?.crs),
+    /**
+     * Reads rows as GeoJSON features, with their row index as id.
+     *
+     * @param {number} rowStart - First row (inclusive).
+     * @param {number} rowEnd - Last row (exclusive).
+     * @returns {Promise<Array<import("geojson").Feature>>}
+     */
+    async readRows(rowStart, rowEnd) {
+      const rows = await parquetReadObjects({
+        file,
+        metadata,
+        compressors,
+        rowStart,
+        rowEnd,
+      });
+      return rows.map((row, index) => {
+        /** @type {Record<string, any>} */
+        const properties = {};
+        for (const [key, value] of Object.entries(row)) {
+          if (key !== geometryColumn) properties[key] = toPropertyValue(value);
+        }
+        return {
+          type: "Feature",
+          id: rowStart + index,
+          geometry: row[geometryColumn] ?? null,
+          properties,
+        };
+      });
+    },
+    // [rowStart, rowEnd) of each row group, in file order.
+    rowGroups: metadata.row_groups.reduce((ranges, { num_rows }) => {
+      const rowStart = ranges.at(-1)?.[1] ?? 0;
+      ranges.push([rowStart, rowStart + Number(num_rows)]);
+      return ranges;
+    }, /** @type {Array<[number, number]>} */ ([])),
+  };
 }
 
 /**
- * Vector source that reads a GeoParquet file (WKB geometries) with hyparquet.
- * The whole file is read once, and reused for the 2D map and the globe.
+ * Vector source that reads a GeoParquet file (WKB geometries) with hyparquet,
+ * one row group at a time with HTTP range requests.
+ * The 2D map and the globe share the downloaded bytes.
  */
 class GeoParquet extends Vector {
-  /** @type {Promise<GeoParquetData> | null} */
-  #data = null;
+  /** @type {Promise<GeoParquetFile> | null} */
+  #file = null;
 
   /**
    * @param {GeoParquetOptions} options
@@ -109,47 +159,69 @@ class GeoParquet extends Vector {
   }
 
   /**
-   * Reads the file once; a failed read is retried on the next call.
+   * Opens the file once; a failed open is retried on the next call.
    *
-   * @returns {Promise<GeoParquetData>}
+   * @returns {Promise<GeoParquetFile>}
    */
-  #read() {
-    this.#data ??= readGeoParquet(this.url).catch((error) => {
-      this.#data = null;
+  #open() {
+    this.#file ??= openGeoParquet(this.url).catch((error) => {
+      this.#file = null;
       throw error;
     });
-    return this.#data;
+    return this.#file;
   }
 
   /**
-   * Reads all features of the file, e.g. to render them on the globe.
+   * Streams all features of the file, one batch per row group, e.g. to render them on the globe as they arrive.
+   * Feature ids (`${url}_${row index}`) are the same as those of the features loaded in 2D.
+   *
+   * @param {import("ol/proj").ProjectionLike} featureProjection - Projection of the returned features, e.g. `"EPSG:4326"`.
+   * @yields {Array<import("ol/Feature").default>} The features of each row group that have a geometry.
+   */
+  async *streamFeatures(featureProjection) {
+    const { dataProjection, readRows, rowGroups } = await this.#open();
+    if (!this.dataProjection) {
+      // The file's CRS: unknown codes are looked up and registered.
+      await registerProjectionFromCode(dataProjection);
+    }
+    for (const [rowStart, rowEnd] of rowGroups) {
+      yield geoJsonToFeatures(await readRows(rowStart, rowEnd), {
+        dataProjection: this.dataProjection ?? dataProjection,
+        featureProjection,
+        idPrefix: this.url,
+      });
+    }
+  }
+
+  /**
+   * Reads all features of the file at once.
    * Feature ids (`${url}_${row index}`) are the same as those of the features loaded in 2D.
    *
    * @param {import("ol/proj").ProjectionLike} featureProjection - Projection of the returned features, e.g. `"EPSG:4326"`.
    * @returns {Promise<Array<import("ol/Feature").default>>} All features of the source.
    */
   async readAllFeatures(featureProjection) {
-    const { features, dataProjection } = await this.#read();
-    if (!this.dataProjection) {
-      // The file's CRS: unknown codes are looked up and registered.
-      await registerProjectionFromCode(dataProjection);
+    const features = [];
+    for await (const batch of this.streamFeatures(featureProjection)) {
+      features.push(...batch);
     }
-    return geoJsonToFeatures(features, {
-      dataProjection: this.dataProjection ?? dataProjection,
-      featureProjection,
-      idPrefix: this.url,
-    });
+    return features;
   }
 
   /**
+   * Adds the features of each row group as it is read.
+   *
    * @type {import("ol/featureloader").FeatureLoader}
    * @this {GeoParquet}
    */
   async loader(_extent, _resolution, projection, success, failure) {
     try {
-      const features = await this.readAllFeatures(projection);
       super.clear();
-      super.addFeatures(features);
+      const features = [];
+      for await (const batch of this.streamFeatures(projection)) {
+        super.addFeatures(batch);
+        features.push(...batch);
+      }
       success(features);
     } catch (error) {
       console.warn(error);
