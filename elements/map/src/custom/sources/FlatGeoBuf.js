@@ -10,19 +10,6 @@ import { READ_FEATURES_OPTIONS } from "../../enums";
  * @typedef {import("../../types").FlatGeoBufOptions} FlatGeoBufOptions
  */
 
-/**
- * Fetches a whole file.
- *
- * @param {string} url
- * @returns {Promise<Uint8Array>}
- */
-async function fetchBytes(url) {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch ${url}: ${response.status}`);
-  }
-  return new Uint8Array(await response.arrayBuffer());
-}
 class FlatGeoBuf extends Vector {
   /**
    * @param {FlatGeoBufOptions} options
@@ -157,19 +144,15 @@ class FlatGeoBuf extends Vector {
   }
 
   /**
-   * Reads the features of all urls, optionally limited to bounding boxes.
+   * Reads the features of all urls one by one, optionally limited to bounding boxes.
    * Ids combine url and feature id, so features found in several boxes are
    * kept once, while features from different urls stay apart.
    *
-   * @param {Array<{minX: number, minY: number, maxX: number, maxY: number}> | null} rects - Bounding boxes in data projection; `null` reads everything.
+   * @param {Array<{minX: number, minY: number, maxX: number, maxY: number}> | null} rects - Bounding boxes in data projection; `null` streams the whole files.
    * @param {import("ol/proj").ProjectionLike} featureProjection - Projection of the returned features.
-   * @returns {Promise<Array<import("ol/Feature").default>>}
+   * @yields {import("ol/Feature").default} The features, one by one.
    */
-  async #readFeatures(rects, featureProjection) {
-    /**
-     * @type {Array<import("ol/Feature").default>}
-     */
-    const features = [];
+  async *#iterateFeatures(rects, featureProjection) {
     const usedIds = new Set();
     let fallbackCounter = 0;
     const geoJsonFormat = new GeoJSON({
@@ -181,41 +164,98 @@ class FlatGeoBuf extends Vector {
       for (const rect of rects ?? [null]) {
         if (rect && (rect.minX === -Infinity || rect.maxX === Infinity))
           continue;
-        // Without a box, the whole file is read in one request.
-        const iter = rect
-          ? deserialize(url, { rect })
-          : deserialize(await fetchBytes(url));
-        for await (const feature of iter) {
-          const olFeature = /** @type {import("ol/Feature").default} */ (
-            geoJsonFormat.readFeature(feature)
-          );
-          const id = olFeature.getId();
-
-          const actualId =
-            id !== null && id !== undefined ? id : fallbackCounter++;
-          const combinedId = `${url}_${actualId}`;
-          if (usedIds.has(combinedId)) {
-            continue;
+        // Stops the download when the reading stops early.
+        const controller = new AbortController();
+        try {
+          let iter;
+          if (rect) {
+            // Range requests: only the index and the features in the box.
+            iter = deserialize(url, { rect });
+          } else {
+            // Without a box, the whole file is decoded while it downloads.
+            const response = await fetch(url, { signal: controller.signal });
+            if (!response.ok || !response.body) {
+              throw new Error(`Failed to fetch ${url}: ${response.status}`);
+            }
+            iter = deserialize(response.body);
           }
-          usedIds.add(combinedId);
+          for await (const feature of iter) {
+            const olFeature = /** @type {import("ol/Feature").default} */ (
+              geoJsonFormat.readFeature(feature)
+            );
+            const id = olFeature.getId();
 
-          olFeature.setId(combinedId);
-          features.push(olFeature);
+            const actualId =
+              id !== null && id !== undefined ? id : fallbackCounter++;
+            const combinedId = `${url}_${actualId}`;
+            if (usedIds.has(combinedId)) {
+              continue;
+            }
+            usedIds.add(combinedId);
+
+            olFeature.setId(combinedId);
+            yield olFeature;
+          }
+        } finally {
+          controller.abort();
         }
       }
     }
-    return features;
   }
 
   /**
-   * Reads all features of all urls at once, e.g. to render them on the globe.
+   * Streams all features of all urls in batches, decoded while the files download,
+   * e.g. to render them on the globe as they arrive.
+   * Feature ids are the same as those of the features loaded in 2D.
+   * Stopping the iteration early (e.g. `break`) cancels the download.
+   *
+   * @param {import("ol/proj").ProjectionLike} featureProjection - Projection of the returned features, e.g. `"EPSG:4326"`.
+   * @param {number} [batchSize=100] - Number of features per batch; the last batch may be smaller.
+   * @yields {Array<import("ol/Feature").default>} Batches of features.
+   */
+  async *streamFeatures(featureProjection, batchSize = 100) {
+    /** @type {Array<import("ol/Feature").default>} */
+    let batch = [];
+    for await (const feature of this.#iterateFeatures(
+      null,
+      featureProjection,
+    )) {
+      batch.push(feature);
+      if (batch.length >= batchSize) {
+        yield batch;
+        batch = [];
+      }
+    }
+    if (batch.length) yield batch;
+  }
+
+  /**
+   * Reads all features of all urls at once.
    * Feature ids are the same as those of the features loaded in 2D.
    *
    * @param {import("ol/proj").ProjectionLike} featureProjection - Projection of the returned features, e.g. `"EPSG:4326"`.
    * @returns {Promise<Array<import("ol/Feature").default>>} All features of the source.
    */
   readAllFeatures(featureProjection) {
-    return this.#readFeatures(null, featureProjection);
+    return this.#collectFeatures(null, featureProjection);
+  }
+
+  /**
+   * Collects the features of `#iterateFeatures` into one array.
+   *
+   * @param {Array<{minX: number, minY: number, maxX: number, maxY: number}> | null} rects
+   * @param {import("ol/proj").ProjectionLike} featureProjection
+   * @returns {Promise<Array<import("ol/Feature").default>>}
+   */
+  async #collectFeatures(rects, featureProjection) {
+    const features = [];
+    for await (const feature of this.#iterateFeatures(
+      rects,
+      featureProjection,
+    )) {
+      features.push(feature);
+    }
+    return features;
   }
 
   /**
@@ -225,7 +265,7 @@ class FlatGeoBuf extends Vector {
   async loader(extent, _, projection, success, failure) {
     const rects = this.fgbBoundingBoxes(extent, projection);
     try {
-      const features = await this.#readFeatures(rects, projection);
+      const features = await this.#collectFeatures(rects, projection);
       super.clear();
       super.addFeatures(features);
       success(features);

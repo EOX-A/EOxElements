@@ -852,6 +852,28 @@ function addGlobeVectorLayer(EOxMap, olLayer, targetGlobe, features) {
 }
 
 /**
+ * Adds more features to a globe vector layer made by `addGlobeVectorLayer`,
+ * e.g. the next batch of a streamed file.
+ *
+ * @param {import("../../main").EOxMap} EOxMap
+ * @param {ExtendedOLLayer} olLayer - The OL vector layer.
+ * @param {Vector} vectorLayer - The og Vector layer of `olLayer`.
+ * @param {import("ol/Feature").default[]} features - The new features, in EPSG:4326.
+ */
+function appendGlobeVectorFeatures(EOxMap, olLayer, vectorLayer, features) {
+  const vectorOlLayer = /** @type {import("ol/layer/Vector").default} */ (
+    /** @type {unknown} */ (olLayer)
+  );
+  const entities = features.flatMap((feature) =>
+    createGlobeEntities(feature, vectorOlLayer.getStyleFunction()),
+  );
+  // The same array, so style rebuilds and `getGlobeLayerFeatures` see the new features.
+  layerFeatures.get(vectorLayer)?.push(...features);
+  vectorLayer.addEntities(entities);
+  highlightGlobeEntitiesById(EOxMap, olLayer, entities);
+}
+
+/**
  * Creates the OpenGlobus counterpart of an OL layer.
  *
  * @param {any} olLayer - The OL layer.
@@ -899,8 +921,17 @@ export const createGlobusLayer = (olLayer, mapPool, EOxMap) => {
     attachGlobeSelect(EOxMap, olLayer, wmsLayer);
     return wmsLayer;
   }
-  // Sources that read a whole file (e.g. FlatGeoBuf) hand over their features in EPSG:4326.
+  // Sources that stream a whole file (e.g. FlatGeoBuf) hand over batches of features in EPSG:4326.
+  const streamFeatures =
+    source instanceof Vector_ol &&
+    typeof (/** @type {any} */ (source).streamFeatures) === "function"
+      ? /** @type {(projection: string) => AsyncIterable<import("ol/Feature").default[]>} */ (
+          /** @type {any} */ (source).streamFeatures.bind(source)
+        )
+      : null;
+  // Sources that read a whole file at once hand over their features in EPSG:4326.
   const readAllFeatures =
+    !streamFeatures &&
     source instanceof Vector_ol &&
     typeof (/** @type {any} */ (source).readAllFeatures) === "function"
       ? /** @type {(projection: string) => Promise<import("ol/Feature").default[]>} */ (
@@ -908,7 +939,7 @@ export const createGlobusLayer = (olLayer, mapPool, EOxMap) => {
         )
       : null;
   const vectorUrl = source instanceof Vector_ol && source.getUrl();
-  if (readAllFeatures || typeof vectorUrl === "string") {
+  if (streamFeatures || readAllFeatures || typeof vectorUrl === "string") {
     /** @type {import("@openglobus/og").Globe | null | undefined} */
     let targetGlobe = EOxMap?.globe;
     if (!targetGlobe) {
@@ -916,43 +947,72 @@ export const createGlobusLayer = (olLayer, mapPool, EOxMap) => {
         targetGlobe = EOxMap?.globe;
       });
     }
-    const loadFeatures = readAllFeatures
-      ? readAllFeatures("EPSG:4326")
-      : fetch(/** @type {string} */ (vectorUrl))
-          .then((r) => r.json())
-          .then((data) => {
-            const format = new GeoJSON();
-            // A `crs` OL doesn't know keeps the CanvasTiles fallback.
-            if (!format.readProjection(data)) return null;
-            return format.readFeatures(data, {
-              featureProjection: "EPSG:4326",
+    // The source or the layer was replaced, or globe mode left, while loading.
+    const isOutdated = () =>
+      !targetGlobe ||
+      EOxMap?.globe !== targetGlobe ||
+      !EOxMap?.globeEnabled ||
+      olLayer.getSource() !== source ||
+      !EOxMap.map.getAllLayers().includes(olLayer);
+
+    if (streamFeatures) {
+      (async () => {
+        /** @type {Vector | null} */
+        let vectorLayer = null;
+        // Leaving the loop early cancels the download.
+        for await (const batch of streamFeatures("EPSG:4326")) {
+          if (
+            isOutdated() ||
+            (vectorLayer &&
+              targetGlobe.planet.getLayerByName(id) !== vectorLayer)
+          )
+            return;
+          const features = batch.filter((feature) => feature.getGeometry());
+          if (!vectorLayer) {
+            // The first batch replaces the placeholder, later ones are appended.
+            vectorLayer = addGlobeVectorLayer(
+              EOxMap,
+              olLayer,
+              targetGlobe,
+              features,
+            );
+          } else {
+            appendGlobeVectorFeatures(EOxMap, olLayer, vectorLayer, features);
+          }
+        }
+      })()
+        // On loading or style errors, the features streamed so far (or the empty placeholder) stay.
+        .catch((error) => console.warn(error));
+    } else {
+      const loadFeatures = readAllFeatures
+        ? readAllFeatures("EPSG:4326")
+        : fetch(/** @type {string} */ (vectorUrl))
+            .then((r) => r.json())
+            .then((data) => {
+              const format = new GeoJSON();
+              // A `crs` OL doesn't know keeps the CanvasTiles fallback.
+              if (!format.readProjection(data)) return null;
+              return format.readFeatures(data, {
+                featureProjection: "EPSG:4326",
+              });
             });
-          });
-    loadFeatures
-      .then((features) => {
-        // The source or the layer was replaced, or globe mode left, while loading.
-        if (
-          !features ||
-          !targetGlobe ||
-          EOxMap?.globe !== targetGlobe ||
-          !EOxMap?.globeEnabled ||
-          olLayer.getSource() !== source ||
-          !EOxMap.map.getAllLayers().includes(olLayer)
-        )
-          return undefined;
-        return addGlobeVectorLayer(
-          EOxMap,
-          olLayer,
-          targetGlobe,
-          features.filter((feature) => feature.getGeometry()),
-        );
-      })
-      // On loading or style errors, the CanvasTiles fallback (or the empty placeholder) stays.
-      .catch((error) => console.warn(error));
+      loadFeatures
+        .then((features) => {
+          if (!features || isOutdated()) return undefined;
+          return addGlobeVectorLayer(
+            EOxMap,
+            olLayer,
+            targetGlobe,
+            features.filter((feature) => feature.getGeometry()),
+          );
+        })
+        // On loading or style errors, the CanvasTiles fallback (or the empty placeholder) stays.
+        .catch((error) => console.warn(error));
+    }
 
     // An empty placeholder until the file is read: rendering the source through
     // CanvasTiles meanwhile would load it a second time, tile by tile.
-    if (readAllFeatures) {
+    if (streamFeatures || readAllFeatures) {
       return new Vector(id, {
         ...getLoadingOptions(olLayer),
         visibility: olLayer.getVisible(),
