@@ -1,14 +1,17 @@
 import Vector from "ol/source/Vector.js";
-import { all } from "ol/loadingstrategy";
+import { bbox } from "ol/loadingstrategy";
 import geoJsonToFeatures from "../../helpers/geojson-to-features";
+import extentToBoundingBoxes from "../../helpers/extent-to-bounding-boxes";
 import registerProjectionFromCode from "../../helpers/register-projection-from-code";
 
 /**
  * @typedef {import("../../types").GeoParquetOptions} GeoParquetOptions
  * @typedef {object} GeoParquetFile - An opened GeoParquet file.
  * @property {string} dataProjection - Projection code of the file's geometries.
- * @property {(rowStart: number, rowEnd: number) => Promise<Array<import("geojson").Feature>>} readRows - Reads rows as GeoJSON features.
+ * @property {(rowStart: number, rowEnd: number, filter?: import("hyparquet").ParquetQueryFilter) => Promise<Array<import("geojson").Feature>>} readRows - Reads rows as GeoJSON features.
  * @property {Array<[number, number]>} rowGroups - Row range of each row group.
+ * @property {BBoxColumns | null} bboxColumns - The bbox covering columns (GeoParquet 1.1), if the file has them.
+ * @typedef {{ xmin: string, ymin: string, xmax: string, ymax: string }} BBoxColumns - Dotted paths of the bbox covering columns, e.g. `"bbox.xmin"`.
  */
 
 /**
@@ -34,6 +37,43 @@ function getProjectionCode(crs) {
  */
 function toPropertyValue(value) {
   return typeof value === "bigint" ? Number(value) : value;
+}
+
+/**
+ * The bbox covering columns of a geometry column (GeoParquet 1.1), as dotted paths.
+ *
+ * @param {any} column - The `geo` metadata of the geometry column.
+ * @returns {BBoxColumns | null} The columns, or `null` without a (complete) bbox covering.
+ */
+function getBBoxColumns(column) {
+  const covering = column?.covering?.bbox;
+  const keys = /** @type {const} */ (["xmin", "ymin", "xmax", "ymax"]);
+  if (!keys.every((key) => Array.isArray(covering?.[key]))) return null;
+  return /** @type {BBoxColumns} */ (
+    Object.fromEntries(keys.map((key) => [key, covering[key].join(".")]))
+  );
+}
+
+/**
+ * A filter for the rows whose bbox intersects one of the boxes.
+ * hyparquet also skips row groups whose bbox statistics exclude all boxes,
+ * without fetching them.
+ *
+ * @param {Array<import("../../helpers/extent-to-bounding-boxes").BoundingBox>} boxes - Boxes in the data projection.
+ * @param {BBoxColumns} columns - The bbox covering columns.
+ * @returns {import("hyparquet").ParquetQueryFilter}
+ */
+function bboxFilter(boxes, columns) {
+  return {
+    $or: boxes.map(({ minX, minY, maxX, maxY }) => ({
+      $and: [
+        { [columns.xmin]: { $lte: maxX } },
+        { [columns.xmax]: { $gte: minX } },
+        { [columns.ymin]: { $lte: maxY } },
+        { [columns.ymax]: { $gte: minY } },
+      ],
+    })),
+  };
 }
 
 /**
@@ -76,6 +116,7 @@ async function openGeoParquet(url) {
       cachedAsyncBuffer,
       parquetMetadataAsync,
       parquetReadObjects,
+      rowIndex,
     },
     { compressors },
   ] = await Promise.all([import("hyparquet"), import("hyparquet-compressors")]);
@@ -97,22 +138,27 @@ async function openGeoParquet(url) {
   }
   return {
     dataProjection: getProjectionCode(geo.columns?.[geometryColumn]?.crs),
+    bboxColumns: getBBoxColumns(geo.columns?.[geometryColumn]),
     /**
      * Reads rows as GeoJSON features, with their row index as id.
      *
      * @param {number} rowStart - First row (inclusive).
      * @param {number} rowEnd - Last row (exclusive).
+     * @param {import("hyparquet").ParquetQueryFilter} [filter] - Only the rows that match.
      * @returns {Promise<Array<import("geojson").Feature>>}
      */
-    async readRows(rowStart, rowEnd) {
+    async readRows(rowStart, rowEnd, filter) {
       const rows = await parquetReadObjects({
         file,
         metadata,
         compressors,
         rowStart,
         rowEnd,
+        filter,
+        // Filtered rows keep their ids.
+        includeRowIndex: true,
       });
-      return rows.map((row, index) => {
+      return rows.map((row) => {
         /** @type {Record<string, any>} */
         const properties = {};
         for (const [key, value] of Object.entries(row)) {
@@ -120,7 +166,7 @@ async function openGeoParquet(url) {
         }
         return {
           type: "Feature",
-          id: rowStart + index,
+          id: /** @type {any} */ (row)[rowIndex],
           geometry: row[geometryColumn] ?? null,
           properties,
         };
@@ -138,11 +184,19 @@ async function openGeoParquet(url) {
 /**
  * Vector source that reads a GeoParquet file (WKB geometries) with hyparquet,
  * one row group at a time with HTTP range requests.
+ * In 2D, files with a bbox covering column (GeoParquet 1.1) are read only where
+ * the view is: row groups outside it are skipped by their bbox statistics.
  * The 2D map and the globe share the downloaded bytes.
  */
 class GeoParquet extends Vector {
   /** @type {Promise<GeoParquetFile> | null} */
   #file = null;
+
+  /**
+   * The read of the whole file in 2D, for files without a bbox covering.
+   * @type {Promise<void> | null}
+   */
+  #allRead = null;
 
   /**
    * @param {GeoParquetOptions} options
@@ -151,24 +205,56 @@ class GeoParquet extends Vector {
     super({
       attributions: options.attributions,
       wrapX: options.wrapX,
-      strategy: all,
+      strategy: bbox,
     });
     this.url = options.url;
     this.dataProjection = options.projection;
     super.setLoader(this.loader);
+    // Cleared features are read again.
+    this.on("clear", () => {
+      this.#allRead = null;
+    });
   }
 
   /**
    * Opens the file once; a failed open is retried on the next call.
+   * The file's CRS is registered when no `projection` overrides it.
    *
    * @returns {Promise<GeoParquetFile>}
    */
   #open() {
-    this.#file ??= openGeoParquet(this.url).catch((error) => {
-      this.#file = null;
-      throw error;
-    });
+    this.#file ??= openGeoParquet(this.url)
+      .then(async (file) => {
+        if (!this.dataProjection) {
+          // Unknown codes are looked up and registered.
+          await registerProjectionFromCode(file.dataProjection);
+        }
+        return file;
+      })
+      .catch((error) => {
+        this.#file = null;
+        throw error;
+      });
     return this.#file;
+  }
+
+  /**
+   * Reads features one row group at a time.
+   *
+   * @param {import("ol/proj").ProjectionLike} featureProjection - Projection of the returned features.
+   * @param {(file: GeoParquetFile) => import("hyparquet").ParquetQueryFilter | undefined} [getFilter] - Only the rows that match.
+   * @yields {Array<import("ol/Feature").default>} The features of each row group that have a geometry.
+   */
+  async *#readFeatures(featureProjection, getFilter) {
+    const file = await this.#open();
+    const filter = getFilter?.(file);
+    for (const [rowStart, rowEnd] of file.rowGroups) {
+      yield geoJsonToFeatures(await file.readRows(rowStart, rowEnd, filter), {
+        dataProjection: this.dataProjection ?? file.dataProjection,
+        featureProjection,
+        idPrefix: this.url,
+      });
+    }
   }
 
   /**
@@ -179,18 +265,7 @@ class GeoParquet extends Vector {
    * @yields {Array<import("ol/Feature").default>} The features of each row group that have a geometry.
    */
   async *streamFeatures(featureProjection) {
-    const { dataProjection, readRows, rowGroups } = await this.#open();
-    if (!this.dataProjection) {
-      // The file's CRS: unknown codes are looked up and registered.
-      await registerProjectionFromCode(dataProjection);
-    }
-    for (const [rowStart, rowEnd] of rowGroups) {
-      yield geoJsonToFeatures(await readRows(rowStart, rowEnd), {
-        dataProjection: this.dataProjection ?? dataProjection,
-        featureProjection,
-        idPrefix: this.url,
-      });
-    }
+    yield* this.#readFeatures(featureProjection);
   }
 
   /**
@@ -209,20 +284,61 @@ class GeoParquet extends Vector {
   }
 
   /**
-   * Adds the features of each row group as it is read.
+   * Adds the features of each row group as it is read, skipping those already loaded.
+   *
+   * @param {AsyncIterable<Array<import("ol/Feature").default>>} batches
+   * @returns {Promise<Array<import("ol/Feature").default>>} The added features.
+   */
+  async #addFeatures(batches) {
+    const added = [];
+    for await (const batch of batches) {
+      const features = batch.filter(
+        (feature) => !this.getFeatureById(feature.getId()),
+      );
+      this.addFeatures(features);
+      added.push(...features);
+    }
+    return added;
+  }
+
+  /**
+   * Loads the rows in the view extent, or the whole file once if it has no bbox covering.
    *
    * @type {import("ol/featureloader").FeatureLoader}
    * @this {GeoParquet}
    */
-  async loader(_extent, _resolution, projection, success, failure) {
+  async loader(extent, _resolution, projection, success, failure) {
     try {
-      super.clear();
-      const features = [];
-      for await (const batch of this.streamFeatures(projection)) {
-        super.addFeatures(batch);
-        features.push(...batch);
+      const { bboxColumns } = await this.#open();
+      if (!bboxColumns) {
+        // Without bbox columns rows can't be told apart by extent: read them all once.
+        /** @type {Array<import("ol/Feature").default>} */
+        let added = [];
+        this.#allRead ??= this.#addFeatures(this.#readFeatures(projection))
+          .then((features) => {
+            added = features;
+          })
+          .catch((error) => {
+            this.#allRead = null;
+            throw error;
+          });
+        await this.#allRead;
+        success(added);
+        return;
       }
-      success(features);
+      const added = await this.#addFeatures(
+        this.#readFeatures(projection, (file) =>
+          bboxFilter(
+            extentToBoundingBoxes(
+              extent,
+              projection,
+              this.dataProjection ?? file.dataProjection,
+            ),
+            bboxColumns,
+          ),
+        ),
+      );
+      success(added);
     } catch (error) {
       console.warn(error);
       failure();

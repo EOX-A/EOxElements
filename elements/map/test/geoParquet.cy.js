@@ -3,6 +3,7 @@ import "../src/plugins/advancedLayersAndSources/index";
 import {
   loadGeoParquetLayer,
   streamGeoParquetFeatures,
+  loadGeoParquetInView,
 } from "./cases/layer-type";
 
 /**
@@ -19,4 +20,10 @@ describe("GeoParquet Source", () => {
    */
   it("streams features per row group with range requests", () =>
     streamGeoParquetFeatures());
+
+  /**
+   * Test case to read only the rows in view of a file with a bbox covering column
+   */
+  it("reads only the rows in view with a bbox covering", () =>
+    loadGeoParquetInView());
 });
