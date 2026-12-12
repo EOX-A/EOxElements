@@ -243,7 +243,7 @@ export type FlatGeoBufOptions = {
 };
 
 export type GeoParquetOptions = {
-  /** URL of the GeoParquet file (WKB-encoded geometries). The whole file is read at once. */
+  /** URL of the GeoParquet file (WKB-encoded geometries). Read with HTTP range requests, one row group at a time; servers without range support send the whole file once. */
   url: string;
   attributions?: import("ol/source/Source").AttributionLike;
   wrapX?: boolean;

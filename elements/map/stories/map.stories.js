@@ -227,8 +227,10 @@ export const FlatGeoBufGlobe = FlatGeoBufGlobeStory;
  * Renders a `GeoParquet` layer, in 2D and natively on the 3D globe (use the globe switcher to toggle).
  *
  * The `GeoParquet` source reads a [GeoParquet](https://geoparquet.org) file with WKB-encoded geometries
- * (read with [hyparquet](https://github.com/hyparam/hyparquet)). The whole file is fetched once, and its features are
- * reused by the 2D map and the globe. The data projection is taken from the file's `geo` metadata (unknown EPSG codes are
+ * (read with [hyparquet](https://github.com/hyparam/hyparquet)). The file is read with HTTP range requests, one row
+ * group at a time, and the features of each row group are shown as soon as it is read, in 2D and on the globe. Fetched
+ * bytes are shared by the 2D map and the globe, so each row group is downloaded once. Servers without range support
+ * send the whole file once instead. The data projection is taken from the file's `geo` metadata (unknown EPSG codes are
  * looked up automatically) and can be overridden with `projection`. Feature ids are `<url>_<row index>`, so select
  * interactions match the same feature in 2D and 3D. 64-bit integer columns are converted to numbers.
  *
