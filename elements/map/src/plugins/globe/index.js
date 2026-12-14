@@ -1,3 +1,4 @@
+import { Vector } from "@openglobus/og";
 import {
   createGlobe,
   refreshGlobe,
@@ -9,6 +10,7 @@ import {
   getGlobeLayerFeatures,
   setupLayerListeners,
   createGlobusLayer,
+  loadGlobeVector,
   syncGlobeLayerOrder,
   watchGlobeLayerOrder,
 } from "./openglobus.js";
@@ -121,8 +123,16 @@ export function registerGlobeLayerSynchronization(EOxMap, globe, mapPool) {
       currentLayers.forEach((layer) => {
         let existing = globe.planet.getLayerByName(layer.get("id"));
         if (existing && isOutdated(layer)) {
-          globe.planet.removeLayer(existing);
-          existing = undefined;
+          // Native vectors stay until the new url's GeoJSON replaces them.
+          if (
+            existing instanceof Vector &&
+            loadGlobeVector(layer, mapPool, EOxMap)
+          ) {
+            builtSources.set(layer, layer.getSource());
+          } else {
+            globe.planet.removeLayer(existing);
+            existing = undefined;
+          }
         }
         if (!existing) {
           const globeLayer = createGlobusLayer(layer, mapPool, EOxMap);
