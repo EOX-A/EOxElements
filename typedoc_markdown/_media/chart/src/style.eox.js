@@ -18,6 +18,9 @@ export const styleEOX = `
     color: var(--on-primary) !important;
     border: none !important;
   }
+  .vega-embed > .vega-fullscreen-close[hidden] {
+    display: none;
+  }
   .vega-embed .vega-actions {
     background: var(--surface-container-lowest) !important;
     color: var(--on-surface) !important;
