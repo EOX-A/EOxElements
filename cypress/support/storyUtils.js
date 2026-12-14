@@ -1,7 +1,7 @@
 import stories from "../../docs/index.json";
 
 export function getFilteredStories() {
-  const pathsChanged = Cypress.env("CI_PATHS_CHANGED");
+  const pathsChanged = Cypress.expose("CI_PATHS_CHANGED");
   let uniqueElementFolders = [];
   let cypressChanged = false;
 
@@ -41,6 +41,7 @@ export function runBatch(batch) {
       const alias = "storyNetwork";
       cy.waitForNetworkIdlePrepare({ method: "*", pattern: "**", alias });
       cy.visit(`../../docs/iframe.html?id=${story.id}`);
+      cy.get("body.sb-show-main", { timeout: 30000 }).should("exist");
       cy.waitForNetworkIdle(`@${alias}`, 1000);
     });
   });
