@@ -5,6 +5,7 @@ import {
   setDataValuesTest,
   clickChartTest,
   autoResizeTest,
+  resizeStabilityTest,
   base64LargeSpecTest,
 } from "./cases";
 import { TEST_SELECTORS, TEST_VALUES } from "../src/enums";
@@ -33,6 +34,9 @@ describe("Chart", () => {
   it("triggers an click:item event", () => clickChartTest());
 
   it("auto-resizes when container size changes", () => autoResizeTest());
+
+  it("resizes without dispatching synthetic window resize events or subpixel loops", () =>
+    resizeStabilityTest());
 
   it("encodes and decodes large chart specs without call stack overflow", () =>
     base64LargeSpecTest());

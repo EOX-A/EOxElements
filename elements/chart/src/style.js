@@ -6,6 +6,10 @@ export const style = `
     width: 100%;
     height: 100%;
   }
+  .vega-embed canvas,
+  .vega-embed svg {
+    display: block;
+  }
   .vega-embed > details {
     position: static;
   }
