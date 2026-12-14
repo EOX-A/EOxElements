@@ -20,6 +20,7 @@ const resizeStabilityTest = () => {
 
   cy.get(chart).and(($el) => {
     const eoxChart = $el[0];
+    eoxChart.opt = { actions: true };
     eoxChart.spec = chartSpec;
   });
 
@@ -27,6 +28,7 @@ const resizeStabilityTest = () => {
     .shadow()
     .within(() => {
       cy.get(vegaCanvas).invoke("outerHeight").should("eq", chartHeight);
+      cy.get("summary svg").invoke("outerWidth").should("eq", 14);
     });
 
   // Subpixel resize that rounds to the same integer clientWidth/clientHeight
