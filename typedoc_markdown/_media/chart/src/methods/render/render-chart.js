@@ -56,6 +56,10 @@ const renderChartMethod = async (EOxChart, spec, opt, dataValues) => {
 
   // @ts-expect-error using private method defined on EOxChart
   EOxChart._vegaView = res.view;
+  // @ts-expect-error using private property defined on EOxChart
+  EOxChart._lastObservedWidth = EOxChart.clientWidth;
+  // @ts-expect-error using private property defined on EOxChart
+  EOxChart._lastObservedHeight = EOxChart.clientHeight;
 };
 
 export default renderChartMethod;

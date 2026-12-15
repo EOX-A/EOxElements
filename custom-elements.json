@@ -133,6 +133,24 @@
               },
               "privacy": "private",
               "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_lastObservedWidth",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "default": "-1"
+            },
+            {
+              "kind": "field",
+              "name": "_lastObservedHeight",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "default": "-1"
             }
           ],
           "events": [
