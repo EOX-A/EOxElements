@@ -14,6 +14,7 @@ import {
   onKeyDownMethod,
   removeFeatureMethod,
   removeFeatureByIndexMethod,
+  selectFeaturesMethod,
 } from "./methods/draw";
 import { DUMMY_GEO_JSON } from "./enums/index.js";
 import {
@@ -47,6 +48,7 @@ import {
  * - `discardDrawing`: Triggers discarding/stopping the drawing interaction and deleting the drawn shapes.
  * - `removeFeature`: Removes a feature from the drawn features.
  * - `removeFeatureByIndex`: Removes a feature from the drawn features by its index.
+ * - `selectFeatures`: Programmatically selects features on the configured selection layer.
  *
  * Usage: `document.querySelector("eox-drawtools").startDrawing();`
  *
@@ -231,6 +233,12 @@ export class EOxDrawTools extends LitElement {
     this.selectionEvents = null;
 
     /**
+     * @type {(() => void) | null}
+     * @ignore
+     */
+    this.cancelPendingSelection = null;
+
+    /**
      * The format in which the drawn features should be emitted
      *
      * @default "feature"
@@ -361,6 +369,15 @@ export class EOxDrawTools extends LitElement {
    */
   removeFeatureByIndex(index) {
     removeFeatureByIndexMethod(this, index);
+  }
+
+  /**
+   * Programmatically resolves and selects features from the configured selection layer.
+   * @param {unknown} values - Feature value or array of feature values to select.
+   * @param {{ featureProperty?: string }} [options] - Optional feature lookup options.
+   */
+  selectFeatures(values, options) {
+    selectFeaturesMethod(this, values, options);
   }
 
   /**
@@ -532,6 +549,7 @@ export class EOxDrawTools extends LitElement {
   /** @ignore */
   disconnectedCallback() {
     super.disconnectedCallback();
+    this.cancelPendingSelection?.();
     document.removeEventListener("keydown", this.#onKeyDownListener);
     this.resetLayer?.(this);
   }

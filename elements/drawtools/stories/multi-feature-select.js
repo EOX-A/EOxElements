@@ -1,5 +1,12 @@
 /**
- * Component demonstrating the ability to select multiple features on an eox-map with a list.
+ * Component demonstrating the ability to select multiple features on an eox-map with a list,
+ * including programmatic restoration via `selectFeatures(values, { featureProperty })`:
+ *
+ * ```js
+ * drawtools.selectFeatures(["Temperate broadleaf and mixed forests"], {
+ *   featureProperty: "BIOME_NAME",
+ * });
+ * ```
  */
 import { html } from "lit";
 import { STORIES_MAP_STYLE, STORIES_VECTOR_LAYERS } from "../src/enums";

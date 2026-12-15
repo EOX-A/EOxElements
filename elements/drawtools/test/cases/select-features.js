@@ -1,0 +1,57 @@
+import Feature from "ol/Feature";
+import Point from "ol/geom/Point.js";
+import { TEST_SELECTORS, STORIES_VECTOR_LAYERS } from "../../src/enums";
+
+const { drawTools, list } = TEST_SELECTORS;
+
+export default function selectFeaturesProgrammatically() {
+  const regionFeatures = [
+    new Feature({
+      id: "reg-1",
+      ECO_NAME: "Alpine conifer",
+      geometry: new Point([10, 47]),
+    }),
+    new Feature({
+      id: "reg-2",
+      ECO_NAME: "Pannonian mixed",
+      geometry: new Point([16, 48]),
+    }),
+  ];
+  regionFeatures[0].setId("reg-1");
+  regionFeatures[1].setId("reg-2");
+
+  cy.get("mock-map").then(([map]) => {
+    map.layers = STORIES_VECTOR_LAYERS;
+    const baseGetLayerById = map.getLayerById.bind(map);
+    map.getLayerById = (id) => ({
+      ...baseGetLayerById(id),
+      getSource: () => ({
+        getFeatures: () => regionFeatures,
+        on: () => ({}),
+      }),
+    });
+  });
+
+  cy.get(drawTools).then(([el]) => {
+    el.multipleFeatures = true;
+    el.featureNameKey = "ECO_NAME";
+    el.setAttribute("layer-id", "regions");
+    el.addEventListener("drawupdate", cy.stub().as("programmaticDrawUpdate"));
+    el.selectFeatures(["reg-2"], { featureProperty: "id" });
+  });
+
+  cy.get("@programmaticDrawUpdate")
+    .should("be.calledOnce")
+    .its("firstCall.args.0")
+    .should((evt) => {
+      expect(evt.isUser).to.equal(false);
+      expect(evt.detail).to.have.length(1);
+      expect(evt.detail[0].get("ECO_NAME")).to.equal("Pannonian mixed");
+    });
+
+  cy.get(drawTools)
+    .shadow()
+    .find(list)
+    .find("li .title")
+    .should("have.text", "Pannonian mixed");
+}
