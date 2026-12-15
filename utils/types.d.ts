@@ -49,6 +49,8 @@ export declare function dispatchElementEvent<T = unknown>(
 
 export declare function safeCloneValue<T = unknown>(val: T): T;
 
+export declare function stripUndefined<T = unknown>(val: T): T;
+
 export declare function computeStep(min: number, max: number): number;
 
 export declare function getStepDecimals(step: number): number;
