@@ -7,6 +7,7 @@ export {
   findHost,
 } from "./dispatchElementEvent";
 export { safeCloneValue } from "./safeCloneValue";
+export { stripUndefined } from "./stripUndefined";
 export {
   computeStep,
   getStepDecimals,
