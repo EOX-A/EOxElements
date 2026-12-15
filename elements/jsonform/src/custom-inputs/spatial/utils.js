@@ -128,18 +128,75 @@ export const valueToFeatureCollection = (value, schema) => {
 
   let features = [];
 
-  if (isBox(schema)) {
+  if (isGeoJSON(schema)) {
+    if (value.type === "FeatureCollection") {
+      return value;
+    } else if (value.type === "Feature") {
+      features = [value];
+    } else if (value.type === "Geometry" || value.coordinates) {
+      features = [{ type: "Feature", properties: {}, geometry: value }];
+    }
+  } else if (isBox(schema)) {
     const bboxes = isMulti(schema) ? value : [value];
     features = bboxesToFeatures(bboxes);
   } else if (isPolygon(schema)) {
-    if (!Array.isArray(value))
-      return { type: "FeatureCollection", features: [] };
-    const coords = isMulti(schema) ? value : [value];
-    features = coords.map((c) => ({
-      type: "Feature",
-      properties: {},
-      geometry: { type: "Polygon", coordinates: c },
-    }));
+    if (!Array.isArray(value)) {
+      if (value.type === "Feature" && value.geometry) {
+        features = [value];
+      } else if (
+        typeof value.getGeometry === "function" &&
+        typeof value.getGeometry()?.getCoordinates === "function"
+      ) {
+        features = [
+          {
+            type: "Feature",
+            properties: {},
+            geometry: {
+              type: "Polygon",
+              coordinates: value.getGeometry().getCoordinates(),
+            },
+          },
+        ];
+      } else if (
+        value.geometry_ &&
+        Array.isArray(value.geometry_.flatCoordinates)
+      ) {
+        return { type: "FeatureCollection", features: [] };
+      } else {
+        return { type: "FeatureCollection", features: [] };
+      }
+    } else {
+      const items = isMulti(schema) ? value : [value];
+      features = items
+        .map((c) => {
+          if (c && !Array.isArray(c) && c.type === "Feature" && c.geometry) {
+            return c;
+          }
+          if (
+            c &&
+            !Array.isArray(c) &&
+            typeof c.getGeometry === "function" &&
+            typeof c.getGeometry()?.getCoordinates === "function"
+          ) {
+            return {
+              type: "Feature",
+              properties: {},
+              geometry: {
+                type: "Polygon",
+                coordinates: c.getGeometry().getCoordinates(),
+              },
+            };
+          }
+          return Array.isArray(c)
+            ? {
+                type: "Feature",
+                properties: {},
+                geometry: { type: "Polygon", coordinates: c },
+              }
+            : null;
+        })
+        .filter(Boolean);
+    }
   } else if (isPoint(schema)) {
     if (!Array.isArray(value))
       return { type: "FeatureCollection", features: [] };
@@ -158,14 +215,6 @@ export const valueToFeatureCollection = (value, schema) => {
       properties: {},
       geometry: { type: "LineString", coordinates: c },
     }));
-  } else if (isGeoJSON(schema)) {
-    if (value.type === "FeatureCollection") {
-      return value;
-    } else if (value.type === "Feature") {
-      features = [value];
-    } else if (value.type === "Geometry" || value.coordinates) {
-      features = [{ type: "Feature", properties: {}, geometry: value }];
-    }
   }
 
   return {

@@ -4,7 +4,7 @@ import { html } from "lit";
  * Story demonstrating programmatic value updates on spatial inputs (eox-drawtools).
  *
  * Calling `editor.setValue(...)` or updating the element's `.value` property dynamically
- * parses spatial geometries (bounding-boxes, polygons, points) and synchronizes them
+ * parses spatial geometries (array, GeoJSON, WKT, and selected layer features) and synchronizes them
  * with the underlying `eox-drawtools` instance. Pan or zoom the linked map,
  * then set a value to see that the shape changes without moving the view.
  * Embedded preview maps still frame the geometry.
