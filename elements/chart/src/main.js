@@ -101,6 +101,12 @@ export class EOxChart extends LitElement {
 
     /** @type {object | null} @private */
     this._renderRequest = null;
+
+    /** @type {number} @private */
+    this._lastObservedWidth = -1;
+
+    /** @type {number} @private */
+    this._lastObservedHeight = -1;
   }
 
   /**
@@ -162,6 +168,8 @@ export class EOxChart extends LitElement {
   /** @private */
   _disposeChart() {
     this._renderRequest = null;
+    this._lastObservedWidth = -1;
+    this._lastObservedHeight = -1;
     const result = this._embedResult;
     this._embedResult = null;
     this._vegaView = null;
@@ -182,10 +190,19 @@ export class EOxChart extends LitElement {
   firstUpdated() {
     if (typeof ResizeObserver !== "undefined" && !this._resizeObserver) {
       this._resizeObserver = new ResizeObserver(() => {
-        if (this._vegaView) {
-          window.dispatchEvent(new Event("resize"));
-          this._vegaView.resize().runAsync();
+        if (!this._vegaView) return;
+        const width = this.clientWidth;
+        const height = this.clientHeight;
+        if (!width && !height) return;
+        if (
+          width === this._lastObservedWidth &&
+          height === this._lastObservedHeight
+        ) {
+          return;
         }
+        this._lastObservedWidth = width;
+        this._lastObservedHeight = height;
+        this._vegaView.resize().runAsync();
       });
       this._observeResize();
     }
