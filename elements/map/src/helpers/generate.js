@@ -23,6 +23,7 @@ import {
   setupGeoZarrDimensions,
   setupGeoZarrLayer,
 } from "./";
+import { stripUndefined } from "@eox/elements-utils";
 import { get as getProjection } from "ol/proj";
 import serialize from "serialize-javascript";
 
@@ -364,8 +365,8 @@ export function updateLayer(EOxMap, newLayerDefinition, existingLayer) {
     newLayerDefinition.type !== "MapboxStyle" &&
     "source" in newLayerDefinition &&
     "source" in existingJsonDefinition &&
-    serialize(newLayerDefinition.source) !==
-      serialize(existingJsonDefinition.source);
+    serialize(stripUndefined(newLayerDefinition.source)) !==
+      serialize(stripUndefined(existingJsonDefinition.source));
   if (sourceChanged) {
     /** @type {import("ol/layer").Vector<import("ol/source").Vector>} **/ (
       /** @type {any} **/ existingLayer
