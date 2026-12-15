@@ -16,6 +16,7 @@ import {
   stopDrawingMethodTest,
   removeFeatureTest,
   forwardFitView,
+  selectFeaturesProgrammatically,
 } from "./cases";
 
 import { TEST_SELECTORS } from "../src/enums";
@@ -76,4 +77,7 @@ describe("Drawtools", () => {
   it("removes features programmatically", () => removeFeatureTest());
 
   it("forwards the fitView option to the map", () => forwardFitView());
+
+  it("selects features programmatically from the target layer", () =>
+    selectFeaturesProgrammatically());
 });

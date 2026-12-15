@@ -15,3 +15,4 @@ export {
   removeFeatureMethod,
   removeFeatureByIndexMethod,
 } from "./remove-feature"; // Handles removing a feature
+export { default as selectFeaturesMethod } from "./select-features"; // Resolves and selects features on the selection layer
