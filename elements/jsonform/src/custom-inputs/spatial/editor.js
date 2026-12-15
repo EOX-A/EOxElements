@@ -118,16 +118,29 @@ export class SpatialEditor extends AbstractEditor {
 
         if (!firstLoad && currentVal) {
           firstLoad = true;
-          const featureCollection = valueToFeatureCollection(
-            currentVal,
-            this.schema,
-          );
-          if (featureCollection.features.length > 0) {
-            drawtoolsEl.handleFeatureChange(
-              JSON.stringify(featureCollection),
-              true,
-              false,
+          const dataProjection = drawtoolsEl.projection;
+          if (isWKT(this.schema)) {
+            if (typeof currentVal === "string" && currentVal.trim()) {
+              drawtoolsEl.handleFeatureChange(currentVal, true, false, false, {
+                ...(dataProjection ? { dataProjection } : {}),
+              });
+            }
+          } else {
+            const featureCollection = valueToFeatureCollection(
+              currentVal,
+              this.schema,
             );
+            if (featureCollection.features.length > 0) {
+              drawtoolsEl.handleFeatureChange(
+                JSON.stringify(featureCollection),
+                true,
+                false,
+                false,
+                {
+                  ...(dataProjection ? { dataProjection } : {}),
+                },
+              );
+            }
           }
         }
       });
@@ -282,7 +295,37 @@ export class SpatialEditor extends AbstractEditor {
 
   setValue(value, initial) {
     super.setValue(value, initial);
-    if (value && this.input && !isSelection(this.schema)) {
+    if (!this.input) return;
+    if (isSelection(this.schema)) {
+      if (value && typeof this.input.selectFeatures === "function") {
+        this.input.updateComplete.then(() => {
+          this.input.selectFeatures(value, {
+            featureProperty: this.schema?.options?.featureProperty,
+          });
+        });
+      }
+      return;
+    }
+    const dataProjection = this.input.projection;
+    const parseOptions = {
+      fitView: !this.schema?.options?.drawtools?.for,
+      ...(dataProjection ? { dataProjection } : {}),
+    };
+    if (isWKT(this.schema)) {
+      if (typeof value === "string" && value.trim()) {
+        this.input.updateComplete.then(() => {
+          this.input.handleFeatureChange(
+            value,
+            true,
+            false,
+            false,
+            parseOptions,
+          );
+        });
+      }
+      return;
+    }
+    if (value) {
       try {
         const featureCollection = valueToFeatureCollection(value, this.schema);
         if (featureCollection?.features?.length > 0) {
@@ -294,7 +337,7 @@ export class SpatialEditor extends AbstractEditor {
               true,
               false,
               false,
-              { fitView: !this.schema?.options?.drawtools?.for },
+              parseOptions,
             );
           });
         }
