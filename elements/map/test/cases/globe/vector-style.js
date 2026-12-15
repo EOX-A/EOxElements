@@ -476,3 +476,92 @@ export const testGlobeVectorProjection = () => {
     expect(entity.getLonLat().lat).to.be.closeTo(48, 1e-6);
   });
 };
+
+/**
+ * A GeoJSON response with one square polygon.
+ *
+ * @param {string} name
+ * @param {number} lon - Western edge.
+ */
+const polygonCollection = (name, lon) => ({
+  type: "FeatureCollection",
+  features: [
+    {
+      type: "Feature",
+      id: name,
+      properties: { name },
+      geometry: {
+        type: "Polygon",
+        coordinates: [
+          [
+            [lon, 46],
+            [lon + 5, 46],
+            [lon + 5, 49],
+            [lon, 49],
+            [lon, 46],
+          ],
+        ],
+      },
+    },
+  ],
+});
+
+/**
+ * The names of the features the globe draws as native vectors.
+ *
+ * @param {any} eoxMap
+ * @returns {string[] | null} Null while the layer is not a native vector layer.
+ */
+const globeVectorNames = (eoxMap) => {
+  const layer = eoxMap.globe.planet.getLayerByName("vectors");
+  return layer instanceof Vector
+    ? layer.getEntities().map((entity) => entity.properties.name)
+    : null;
+};
+
+/**
+ * Tests that replacing the url of a vector layer in 3D keeps showing the
+ * previous features until the new ones arrive, then shows only the new ones.
+ */
+export const testGlobeVectorSourceSwap = () => {
+  cy.intercept("**/globe-swap-a.json", { body: polygonCollection("a1", 5) });
+  cy.intercept("**/globe-swap-b.json", {
+    delay: 500,
+    body: polygonCollection("b1", 15),
+  });
+  /** @param {string} url */
+  const layer = (url) => ({
+    type: "Vector",
+    properties: { id: "vectors" },
+    source: { type: "Vector", url, format: "GeoJSON" },
+    style: { "fill-color": "blue" },
+  });
+  cy.mount(
+    html`<eox-map
+      .layers=${[layer("/globe-swap-a.json")]}
+      .projection=${"globe"}
+    ></eox-map>`,
+  );
+  cy.get("eox-map").should(($el) =>
+    expect(globeVectorNames($el[0])).to.deep.equal(["a1"]),
+  );
+
+  cy.get("eox-map").then(($el) => {
+    $el[0].layers = [layer("/globe-swap-b.json")];
+  });
+  // While the new data loads.
+  cy.get("eox-map").then(($el) =>
+    expect(globeVectorNames($el[0]), "previous features").to.deep.equal(["a1"]),
+  );
+  cy.get("eox-map").should(($el) =>
+    expect(globeVectorNames($el[0])).to.deep.equal(["b1"]),
+  );
+
+  // Frees the globe's WebGL context; unmounting only pauses it.
+  cy.get("eox-map").then(($el) => {
+    $el[0].projection = "EPSG:3857";
+  });
+  cy.get("eox-map").should(($el) =>
+    expect($el[0].globeEnabled).to.equal(false),
+  );
+};

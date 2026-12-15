@@ -857,67 +857,8 @@ export const createGlobusLayer = (olLayer, mapPool, EOxMap) => {
     attachGlobeSelect(EOxMap, olLayer, wmsLayer);
     return wmsLayer;
   }
-  const vectorUrl = source instanceof Vector_ol && source.getUrl();
-  if (typeof vectorUrl === "string") {
-    /** @type {import("@openglobus/og").Globe | null | undefined} */
-    let targetGlobe = EOxMap?.globe;
-    if (!targetGlobe) {
-      queueMicrotask(() => {
-        targetGlobe = EOxMap?.globe;
-      });
-    }
-    fetch(vectorUrl)
-      .then((r) => {
-        return r.json();
-      })
-      .then((data) => {
-        // The source or the layer was replaced, or globe mode left, while fetching.
-        if (
-          !targetGlobe ||
-          EOxMap?.globe !== targetGlobe ||
-          !EOxMap?.globeEnabled ||
-          olLayer.getSource() !== source ||
-          !EOxMap.map.getAllLayers().includes(olLayer)
-        )
-          return undefined;
-        const format = new GeoJSON();
-        // A `crs` OL doesn't know keeps the CanvasTiles fallback.
-        if (format.readProjection(data)) {
-          const features = format
-            .readFeatures(data, { featureProjection: "EPSG:4326" })
-            .filter((feature) => feature.getGeometry());
-          // Built before the swap, so a style error keeps the CanvasTiles fallback.
-          const entities = features.flatMap((feature) =>
-            createGlobeEntities(feature, olLayer.getStyleFunction()),
-          );
-
-          // remove existing layer with same id if any
-          const existingLayer = targetGlobe.planet.getLayerByName(id);
-          if (existingLayer) {
-            targetGlobe.planet.removeLayer(existingLayer);
-          }
-          const vectorLayer = new Vector(id, {
-            ...getLoadingOptions(olLayer),
-            visibility: olLayer.getVisible(),
-            opacity: olLayer.getOpacity(),
-            isBaseLayer: olLayer.get("base"),
-          });
-          layerFeatures.set(vectorLayer, features);
-
-          vectorLayer.addTo(targetGlobe.planet);
-          // the vector layer is added asynchronously, so re-apply the OL order
-          syncGlobeLayerOrder(EOxMap, targetGlobe);
-          attachGlobeSelect(EOxMap, olLayer, vectorLayer);
-          vectorLayer.addEntities(entities);
-          highlightGlobeEntitiesById(EOxMap, olLayer);
-          return vectorLayer;
-        } else {
-          return undefined;
-        }
-      })
-      // The CanvasTiles fallback stays on fetch or style errors.
-      .catch((error) => console.warn(error));
-  }
+  // The CanvasTiles fallback shows url vectors until their GeoJSON replaces it.
+  loadGlobeVector(olLayer, mapPool, EOxMap);
 
   // Check if GeoTIFF layer can be natively rendered in OpenGlobus
   const isGeoTIFF =
@@ -942,17 +883,104 @@ export const createGlobusLayer = (olLayer, mapPool, EOxMap) => {
   }
 
   // Fallback to CanvasTiles for other layer types
-  return new CanvasTiles(id, {
+  return createCanvasTilesLayer(olLayer, mapPool);
+};
+
+/**
+ * Fetches the GeoJSON of a vector layer with a url and draws it as native
+ * globe vectors, replacing the globe layer of the same id.
+ *
+ * @param {any} olLayer - The OL layer.
+ * @param {Array<any>} mapPool - The pool of offscreen maps used for CanvasTiles rendering.
+ * @param {import("../../main").EOxMap} [EOxMap] - Instance of EOxMap class, used to attach select interactions.
+ * @returns {boolean} Whether the layer has a url to fetch.
+ */
+export const loadGlobeVector = (olLayer, mapPool, EOxMap) => {
+  const source = olLayer.getSource?.();
+  const url = source instanceof Vector_ol && source.getUrl();
+  if (typeof url !== "string") return false;
+  const id = olLayer.get("id");
+  /** @type {import("@openglobus/og").Globe | null | undefined} */
+  let targetGlobe = EOxMap?.globe;
+  if (!targetGlobe) {
+    queueMicrotask(() => {
+      targetGlobe = EOxMap?.globe;
+    });
+  }
+  // Null when the source or the layer was replaced, or globe mode left, while fetching.
+  const currentGlobe = () =>
+    targetGlobe &&
+    EOxMap?.globe === targetGlobe &&
+    EOxMap.globeEnabled &&
+    olLayer.getSource() === source &&
+    EOxMap.map.getAllLayers().includes(olLayer)
+      ? targetGlobe
+      : null;
+  /**
+   * @param {import("@openglobus/og").Globe} globe
+   * @param {Vector | CanvasTiles} layer - Replaces the globe layer of the same id.
+   */
+  const replace = (globe, layer) => {
+    const existing = globe.planet.getLayerByName(id);
+    if (existing) globe.planet.removeLayer(existing);
+    layer.addTo(globe.planet);
+    // The layer is added asynchronously, so re-apply the OL order.
+    syncGlobeLayerOrder(EOxMap, globe);
+  };
+
+  fetch(url)
+    .then((response) => response.json())
+    .then((data) => {
+      const globe = currentGlobe();
+      if (!globe) return;
+      const format = new GeoJSON();
+      if (!format.readProjection(data)) throw new Error("Unknown GeoJSON crs");
+      const features = format
+        .readFeatures(data, { featureProjection: "EPSG:4326" })
+        .filter((feature) => feature.getGeometry());
+      // Built before the swap, so a style error keeps the current globe layer.
+      const entities = features.flatMap((feature) =>
+        createGlobeEntities(feature, olLayer.getStyleFunction()),
+      );
+      const vectorLayer = new Vector(id, {
+        ...getLoadingOptions(olLayer),
+        visibility: olLayer.getVisible(),
+        opacity: olLayer.getOpacity(),
+        isBaseLayer: olLayer.get("base"),
+      });
+      layerFeatures.set(vectorLayer, features);
+      replace(globe, vectorLayer);
+      attachGlobeSelect(EOxMap, olLayer, vectorLayer);
+      vectorLayer.addEntities(entities);
+      highlightGlobeEntitiesById(EOxMap, olLayer);
+    })
+    .catch((error) => {
+      console.warn(error);
+      const globe = currentGlobe();
+      // Vectors kept from the previous url must not outlive a failed load.
+      if (globe?.planet.getLayerByName(id) instanceof Vector) {
+        replace(globe, createCanvasTilesLayer(olLayer, mapPool));
+      }
+    });
+  return true;
+};
+
+/**
+ * Draws an OL layer on the globe tile by tile, rendered by the offscreen map pool.
+ *
+ * @param {any} olLayer - The OL layer.
+ * @param {Array<any>} mapPool - The pool of offscreen maps used for CanvasTiles rendering.
+ * @returns {CanvasTiles}
+ */
+const createCanvasTilesLayer = (olLayer, mapPool) => {
+  return new CanvasTiles(olLayer.get("id"), {
     ...getLoadingOptions(olLayer),
     opacity: olLayer.getOpacity(),
     visibility: olLayer.getVisible(),
     async drawTile(material, applyCanvas) {
-      const canvasTilesLayer = /** @type {CanvasTiles} */ (material?.layer);
-      if (!material.segment) {
-        canvasTilesLayer?.abortMaterialLoading?.(material);
-        material?.textureNotExists?.();
-        return;
-      }
+      // og cleared the tile while it was queued, which already aborted its loading.
+      if (!material.segment) return;
+      const canvasTilesLayer = /** @type {CanvasTiles} */ (material.layer);
 
       const projCode = material.segment._projection?.code || "EPSG:3857";
       /** @type {number[] | undefined} */
@@ -996,7 +1024,8 @@ export const createGlobusLayer = (olLayer, mapPool, EOxMap) => {
           },
           fail: () => {
             canvasTilesLayer?.abortMaterialLoading?.(material);
-            material.textureNotExists?.();
+            // og may have cleared the tile meanwhile; this needs its segment.
+            if (material.segment) material.textureNotExists?.();
           },
         },
       );
