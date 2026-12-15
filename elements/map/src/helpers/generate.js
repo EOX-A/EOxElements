@@ -335,6 +335,30 @@ function addInteraction(EOxMap, olLayer, interactionDefinition) {
 }
 
 /**
+ * Recursively strips `undefined` keys from plain objects so serialized
+ * comparison matches definitions cloned via `JSON.parse(JSON.stringify(...))`.
+ *
+ * @param {unknown} val
+ * @returns {unknown}
+ */
+function stripUndefined(val) {
+  if (Array.isArray(val)) return val.map(stripUndefined);
+  if (
+    val &&
+    typeof val === "object" &&
+    Object.getPrototypeOf(val) === Object.prototype
+  ) {
+    /** @type {Record<string, unknown>} */
+    const out = {};
+    for (const [k, v] of Object.entries(val)) {
+      if (v !== undefined) out[k] = stripUndefined(v);
+    }
+    return out;
+  }
+  return val;
+}
+
+/**
  * Updates an existing layer with a new definition.
  *
  * @param {import("../main").EOxMap} EOxMap - The map instance.
@@ -364,8 +388,8 @@ export function updateLayer(EOxMap, newLayerDefinition, existingLayer) {
     newLayerDefinition.type !== "MapboxStyle" &&
     "source" in newLayerDefinition &&
     "source" in existingJsonDefinition &&
-    serialize(newLayerDefinition.source) !==
-      serialize(existingJsonDefinition.source);
+    serialize(stripUndefined(newLayerDefinition.source)) !==
+      serialize(stripUndefined(existingJsonDefinition.source));
   if (sourceChanged) {
     /** @type {import("ol/layer").Vector<import("ol/source").Vector>} **/ (
       /** @type {any} **/ existingLayer

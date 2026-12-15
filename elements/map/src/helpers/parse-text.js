@@ -1,22 +1,39 @@
 import TopoJSON from "ol/format/TopoJSON";
 import GeoJSON from "ol/format/GeoJSON";
 import KML from "ol/format/KML";
+import WKT from "ol/format/WKT";
 import { addNewFeature } from "./";
 import { READ_FEATURES_OPTIONS } from "../enums";
 
 /**
  * This function determines the projection of the features based on the provided text.
  *
- * @param {GeoJSON | KML | TopoJSON | null} formatReader
+ * @param {GeoJSON | KML | TopoJSON | WKT | null} formatReader
  * @param {string} text
  * @returns {string | undefined} - Returns the projection string if determined, otherwise undefined.
  */
 export function getProj(formatReader, text) {
   const features = formatReader.readFeatures(text);
   const feature = features[0];
-  const geometry = feature.getGeometry();
+  const geometry = feature?.getGeometry?.();
+  if (!geometry) {
+    return undefined;
+  }
+  const extent = geometry.getExtent?.();
+  if (
+    Array.isArray(extent) &&
+    extent.length === 4 &&
+    extent.every(Number.isFinite)
+  ) {
+    return extent[0] >= -180 &&
+      extent[2] <= 180 &&
+      extent[1] >= -90 &&
+      extent[3] <= 90
+      ? "EPSG:4326"
+      : "EPSG:3857";
+  }
   // @ts-expect-error - Property 'getCoordinates' does not exist on type 'Geometry' but it does not showing
-  const coordinates = geometry.getCoordinates();
+  const coordinates = geometry.getCoordinates?.();
   if (coordinates && coordinates.length > 0) {
     const coord = findFirstCoordinateValue(coordinates);
     if (typeof coord === "number") {
@@ -105,7 +122,7 @@ export default function parseTextToFeature(
  * Determines the appropriate format reader for the given text based on its content.
  *
  * @param {string} text - The string containing the geographic data.
- * @returns {GeoJSON | KML | TopoJSON | null} A format reader (GeoJSON, KML, or TopoJSON) if a matching format is detected, otherwise null.
+ * @returns {GeoJSON | KML | TopoJSON | WKT | null} A format reader if a matching format is detected, otherwise null.
  */
 function getFormatReader(text) {
   // Check if the text is in GeoJSON format
@@ -114,8 +131,22 @@ function getFormatReader(text) {
   else if (isKML(text)) return new KML({ extractStyles: false });
   // Check if the text is in TopoJSON format
   else if (isTopoJSON(text)) return new TopoJSON();
+  // Check if the text is in WKT format
+  else if (isWKT(text)) return new WKT();
   // Return `null` if no known format is detected
   else return null;
+}
+
+/**
+ * Function to check if a string is valid WKT
+ *
+ * @param {string} text - The string to be checked.
+ * @returns {boolean} - `true` if the string starts with a known WKT geometry type.
+ */
+export function isWKT(text) {
+  return /^(?:POINT|LINESTRING|POLYGON|MULTIPOINT|MULTILINESTRING|MULTIPOLYGON|GEOMETRYCOLLECTION)\b/i.test(
+    text?.trim?.() ?? "",
+  );
 }
 
 /**

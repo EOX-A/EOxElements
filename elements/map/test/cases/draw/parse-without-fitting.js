@@ -28,5 +28,17 @@ export default function parseWithoutFitting() {
 
     map.parseTextToFeature(geometry, layer, map, true, false);
     expect(fit).to.have.been.calledOnce;
+
+    map.parseTextToFeature(
+      "POLYGON((10 10, 20 10, 20 20, 10 20, 10 10))",
+      layer,
+      map,
+      true,
+      false,
+      false,
+      { fitView: false },
+    );
+    expect(source.getFeatures()).to.have.length(1);
+    expect(fit).to.have.been.calledOnce;
   });
 }
