@@ -149,12 +149,13 @@ export class EOxLayerControlLayerConfig extends LitElement {
         this.layerConfig?.autofill === true ||
         this.layerConfig?.schema?.autofill === true;
 
+      this.#startVals = { ...this.#data, ...freshStartVals };
       if (
         this.layerConfig?.min !== undefined &&
         this.layerConfig?.max !== undefined
       ) {
         syncMinMaxFormValues(
-          this.#data,
+          this.#startVals,
           schemaProps,
           this.layerConfig.min,
           this.layerConfig.max,
@@ -174,12 +175,11 @@ export class EOxLayerControlLayerConfig extends LitElement {
           schemaProps?.band !== undefined)
       ) {
         if (schemaProps?.band !== undefined) {
-          this.#data.band = activeVar;
+          this.#startVals.band = activeVar;
         } else {
-          this.#data.variable = activeVar;
+          this.#startVals.variable = activeVar;
         }
       }
-      this.#startVals = { ...this.#data, ...freshStartVals };
       if (schemaProps && !isAutofill) {
         const allowedKeys = new Set(Object.keys(schemaProps));
         for (const k of Object.keys(this.#startVals)) {
@@ -187,8 +187,25 @@ export class EOxLayerControlLayerConfig extends LitElement {
             delete this.#startVals[k];
           }
         }
+      } else if (
+        schemaProps?.minmax !== undefined &&
+        schemaProps?.min === undefined &&
+        schemaProps?.max === undefined
+      ) {
+        delete this.#startVals.min;
+        delete this.#startVals.max;
       }
       this.#data = { ...this.#startVals };
+      const jsonform = /** @type {any} */ (
+        this.renderRoot?.querySelector("eox-jsonform")
+      );
+      if (
+        jsonform?.editor &&
+        !jsonform.editor.destroyed &&
+        jsonform.editor.ready
+      ) {
+        jsonform.editor.setValue(this.#data);
+      }
       this.requestUpdate();
     }
   };
