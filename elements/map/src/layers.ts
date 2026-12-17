@@ -80,6 +80,7 @@ export type OLAdvancedSources = {
   Zoomify: typeof import("ol/source/Zoomify").default;
   WMTSCapabilities: typeof import("./custom/sources/WMTSCapabilities").default;
   FlatGeoBuf: typeof import("./custom/sources/FlatGeoBuf").default;
+  GeoParquet: typeof import("./custom/sources/GeoParquet").default;
   Cluster: typeof import("./custom/sources/Cluster").default;
 };
 
@@ -172,6 +173,7 @@ export type EOxLayerTypeMapboxStyle = Omit<
 export type EoxLayer =
   | EOxLayerType<"Vector", "Vector">
   | EOxLayerType<"Vector", "FlatGeoBuf">
+  | EOxLayerType<"Vector", "GeoParquet">
   | EOxLayerType<"Vector", "Cluster">
   | EOxLayerType<"VectorImage", "Vector">
   | EOxLayerType<"Heatmap", "Vector">
