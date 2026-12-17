@@ -86,7 +86,19 @@ const INTERNAL_MAP_EVENTS = [
  */
 export const getPoolLayerDefs = (EOxMap) =>
   getFlatLayersArray(EOxMap.map.getLayers().getArray())
-    .filter((l) => l.get("type") !== "Group")
+    .filter((l) => {
+      if (l.get("type") === "Group") return false;
+      const src = /** @type {any} */ (l).getSource?.();
+      // Native globe vector layers never render through CanvasTiles pool maps.
+      if (
+        typeof src?.streamFeaturesInExtent === "function" ||
+        typeof src?.streamFeatures === "function" ||
+        typeof src?.readAllFeatures === "function"
+      ) {
+        return false;
+      }
+      return true;
+    })
     .map((olLayer) => {
       const def = olLayer.get("_jsonDefinition");
       if (!def) return null;

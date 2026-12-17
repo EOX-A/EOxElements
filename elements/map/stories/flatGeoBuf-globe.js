@@ -1,5 +1,6 @@
 /**
- * Renders a FlatGeoBuf layer natively on the 3D globe.
+ * Renders a FlatGeoBuf layer natively on the 3D globe, loading features in
+ * patches for the visible 3D bounding box via HTTP range requests.
  *
  * @returns {object} The story configuration with arguments for the component.
  */

@@ -54,6 +54,7 @@ import { getLayerById } from "../../helpers/layer.js";
 import { translateOLColorExpression } from "./colorScale.js";
 import { disposeGlobeSynchronization } from "./lifecycle.js";
 import { createStarsSkyBox } from "./stars.js";
+import { getGlobeLonLatExtent } from "./view-extent.js";
 import {
   attachGlobeSelect,
   mountGlobeTooltip,
@@ -921,7 +922,22 @@ export const createGlobusLayer = (olLayer, mapPool, EOxMap) => {
     attachGlobeSelect(EOxMap, olLayer, wmsLayer);
     return wmsLayer;
   }
-  // Sources that stream a whole file (e.g. FlatGeoBuf) hand over batches of features in EPSG:4326.
+  // Spatially indexed vector sources (e.g. FlatGeoBuf) load patches by the visible 3D bbox.
+  if (
+    source instanceof Vector_ol &&
+    typeof (/** @type {any} */ (source).streamFeaturesInExtent) === "function"
+  ) {
+    const vectorLayer = new Vector(id, {
+      ...getLoadingOptions(olLayer),
+      visibility: olLayer.getVisible(),
+      opacity: olLayer.getOpacity(),
+      isBaseLayer: olLayer.get("base"),
+    });
+    layerFeatures.set(vectorLayer, []);
+    attachGlobeSelect(EOxMap, olLayer, vectorLayer);
+    return vectorLayer;
+  }
+  // Sources that stream a whole file hand over batches of features in EPSG:4326.
   const streamFeatures =
     source instanceof Vector_ol &&
     typeof (/** @type {any} */ (source).streamFeatures) === "function"
@@ -1662,10 +1678,17 @@ export const setupLayerListeners = (olLayer, globe, mapPool, EOxMap) => {
     }
   });
 
+  const extentVectorLoader = setupGlobeExtentVectorLoader(
+    EOxMap,
+    olLayer,
+    globe,
+  );
+
   const propertyKey = olLayer.on("propertychange", ({ key }) => {
     if (disposed) return;
     if (key === "source") {
       syncLayerState();
+      extentVectorLoader.scheduleAfterSync();
       return;
     }
     const globusLayer = globe.planet.getLayerByName(olLayer.get("id"));
@@ -1673,6 +1696,7 @@ export const setupLayerListeners = (olLayer, globe, mapPool, EOxMap) => {
     switch (key) {
       case "visible":
         globusLayer.setVisibility(olLayer.getVisible());
+        extentVectorLoader.schedule();
         break;
       case "opacity":
         globusLayer.opacity = olLayer.getOpacity();
@@ -1684,6 +1708,7 @@ export const setupLayerListeners = (olLayer, globe, mapPool, EOxMap) => {
         Object.assign(globusLayer, options);
         // og keeps loaded and "no texture" tiles until their materials are cleared.
         if (minZoomChanged) globusLayer.redraw();
+        extentVectorLoader.schedule();
         break;
       }
     }
@@ -1691,11 +1716,13 @@ export const setupLayerListeners = (olLayer, globe, mapPool, EOxMap) => {
 
   // Reconcile any in-place edits made while the map element was disconnected.
   syncLayerState();
+  extentVectorLoader.schedule();
 
   return () => {
     if (disposed) return;
     disposed = true;
     unByKey([changeKey, styleKey, propertyKey]);
+    extentVectorLoader.dispose();
     debouncedRefresh.cancel();
     animationTimers.forEach((timeout, layer) => {
       clearTimeout(timeout);
@@ -1704,6 +1731,301 @@ export const setupLayerListeners = (olLayer, globe, mapPool, EOxMap) => {
     animationTimers.clear();
   };
 };
+
+/**
+ * Splits a lon/lat extent whose longitudes go beyond ±180 (antimeridian)
+ * into one or two normalized [-180, 180] extents.
+ *
+ * @param {Array<number>} extent - [minLon, minLat, maxLon, maxLat].
+ * @returns {Array<[number, number, number, number]>}
+ */
+function normalizeLonLatBoxes([minLon, minLat, maxLon, maxLat]) {
+  if (maxLon - minLon >= 360) return [[-180, minLat, 180, maxLat]];
+  if (minLon < -180) {
+    return [
+      [minLon + 360, minLat, 180, maxLat],
+      [-180, minLat, maxLon, maxLat],
+    ];
+  }
+  if (maxLon > 180) {
+    return [
+      [minLon, minLat, 180, maxLat],
+      [-180, minLat, maxLon - 360, maxLat],
+    ];
+  }
+  return [[minLon, minLat, maxLon, maxLat]];
+}
+
+/**
+ * Checks whether every box in `boxes` is fully contained in at least one box of `referenceBoxes`.
+ *
+ * @param {Array<[number, number, number, number]>} boxes
+ * @param {Array<[number, number, number, number]>} referenceBoxes
+ * @returns {boolean}
+ */
+function areBoxesCovered(boxes, referenceBoxes) {
+  return boxes.every(([minX, minY, maxX, maxY]) =>
+    referenceBoxes.some(
+      ([cMinX, cMinY, cMaxX, cMaxY]) =>
+        minX >= cMinX && minY >= cMinY && maxX <= cMaxX && maxY <= cMaxY,
+    ),
+  );
+}
+
+/**
+ * Checks whether the current 3D globe view zoom falls within the OL layer's zoom limits.
+ *
+ * @param {import("../../main").EOxMap} EOxMap
+ * @param {import("@openglobus/og").Globe} globe
+ * @param {ExtendedOLLayer} olLayer
+ * @returns {boolean}
+ */
+function isGlobeLayerInZoomRange(EOxMap, globe, olLayer) {
+  const { minZoom, maxZoom } = getZoomOptions(olLayer);
+  if (minZoom === 0 && maxZoom === 50) return true;
+  const { planet } = globe;
+  const centerCartesian = planet.getCartesianFromPixelEllipsoid(
+    planet.renderer.handler.getCenter(),
+  );
+  const distance = centerCartesian
+    ? planet.camera.eye.distance(centerCartesian)
+    : planet.camera.getHeight();
+  const zoomFactor = EOxMap.globeConfig?.useHighLOD ? 1 : 2;
+  const olZoom = Math.log2(21050000 / Math.max(distance, 1)) + zoomFactor;
+  const cameraTileZoom = toTileZoom(olZoom);
+  const frameMatchesEye =
+    /** @type {any} */ (planet.camera)._peye?.equal(planet.camera.eye) &&
+    /** @type {any} */ (planet.quadTreeStrategy)._renderedNodes?.length > 0;
+  const tileZoom = frameMatchesEye
+    ? Math.max(cameraTileZoom, planet.quadTreeStrategy.maxCurrZoom)
+    : cameraTileZoom;
+  return tileZoom >= minZoom && tileZoom <= maxZoom;
+}
+
+/**
+ * Streams visible 3D viewport bbox patches for spatially indexed vector sources
+ * (e.g. FlatGeoBuf), cancelling superseded downloads and skipping already-loaded features.
+ *
+ * @param {import("../../main").EOxMap} EOxMap
+ * @param {ExtendedOLLayer} olLayer
+ * @param {import("@openglobus/og").Globe} globe
+ * @returns {{ schedule: () => void, scheduleAfterSync: () => void, dispose: () => void }}
+ */
+function setupGlobeExtentVectorLoader(EOxMap, olLayer, globe) {
+  let disposed = false;
+  /** @type {any} */
+  let boundSource = null;
+  /** @type {import("ol/events").EventsKey | null} */
+  let sourceClearKey = null;
+  /** @type {Set<string | number>} */
+  const loadedIds = new Set();
+  /** @type {Array<[number, number, number, number]>} */
+  const completedBoxes = [];
+  /** @type {AbortController | null} */
+  let activeController = null;
+  /** @type {Array<[number, number, number, number]> | null} */
+  let inFlightBoxes = null;
+  let microtaskQueued = false;
+
+  const cancelInFlight = () => {
+    activeController?.abort();
+    activeController = null;
+    inFlightBoxes = null;
+  };
+
+  const resetSourceState = () => {
+    cancelInFlight();
+    loadedIds.clear();
+    completedBoxes.length = 0;
+  };
+
+  const syncBoundSource = () => {
+    const current = /** @type {any} */ (olLayer).getSource?.();
+    const hasExtentStreaming =
+      current instanceof Vector_ol &&
+      typeof (/** @type {any} */ (current).streamFeaturesInExtent) ===
+        "function";
+    const nextSource = hasExtentStreaming ? current : null;
+    if (nextSource === boundSource) return;
+
+    resetSourceState();
+    if (sourceClearKey) {
+      unByKey(sourceClearKey);
+      sourceClearKey = null;
+    }
+    boundSource = nextSource;
+    if (boundSource) {
+      sourceClearKey = boundSource.on("clear", () => {
+        if (disposed || !EOxMap.globeEnabled || boundSource.isReloading) return;
+        resetSourceState();
+        const globusLayer = globe.planet.getLayerByName(olLayer.get("id"));
+        if (globusLayer instanceof Vector) {
+          layerFeatures.set(globusLayer, []);
+          globusLayer.setEntities([]);
+        }
+        schedule();
+      });
+    }
+  };
+
+  const loadVisiblePatch = () => {
+    if (disposed || !EOxMap?.globeEnabled || EOxMap.globe !== globe) return;
+    syncBoundSource();
+    if (!boundSource) return;
+
+    const globusLayer = globe.planet.getLayerByName(olLayer.get("id"));
+    if (!(globusLayer instanceof Vector)) return;
+
+    const { width, height } = globe.planet?.camera ?? {};
+    if (!width || !height) return;
+
+    if (
+      !olLayer.getVisible() ||
+      !isGlobeLayerInZoomRange(EOxMap, globe, olLayer)
+    ) {
+      cancelInFlight();
+      return;
+    }
+
+    const lonLatExtent = getGlobeLonLatExtent(globe);
+    const boxes = normalizeLonLatBoxes(lonLatExtent);
+    if (areBoxesCovered(boxes, completedBoxes)) return;
+    if (
+      activeController &&
+      inFlightBoxes &&
+      areBoxesCovered(boxes, inFlightBoxes)
+    ) {
+      return;
+    }
+
+    cancelInFlight();
+    const controller = new AbortController();
+    activeController = controller;
+    inFlightBoxes = boxes;
+    const sourceAtStart = boundSource;
+
+    (async () => {
+      for await (const batch of sourceAtStart.streamFeaturesInExtent(
+        lonLatExtent,
+        "EPSG:4326",
+        "EPSG:4326",
+        { skipIds: loadedIds, signal: controller.signal },
+      )) {
+        if (
+          controller.signal.aborted ||
+          disposed ||
+          !EOxMap.globeEnabled ||
+          EOxMap.globe !== globe ||
+          /** @type {any} */ (olLayer).getSource?.() !== sourceAtStart ||
+          globe.planet.getLayerByName(olLayer.get("id")) !== globusLayer
+        ) {
+          controller.abort();
+          return;
+        }
+        const newFeatures = batch.filter(
+          (/** @type {import("ol/Feature").default} */ feature) => {
+            const fid = feature.getId();
+            if (
+              !feature.getGeometry() ||
+              (fid !== undefined && loadedIds.has(fid))
+            ) {
+              return false;
+            }
+            if (fid !== undefined) loadedIds.add(fid);
+            return true;
+          },
+        );
+        if (newFeatures.length > 0) {
+          appendGlobeVectorFeatures(EOxMap, olLayer, globusLayer, newFeatures);
+        }
+      }
+      if (!controller.signal.aborted && !disposed) {
+        completedBoxes.push(...boxes);
+      }
+    })()
+      .catch((error) => {
+        if (error?.name !== "AbortError" && !controller.signal.aborted) {
+          console.warn(error);
+        }
+      })
+      .finally(() => {
+        if (activeController === controller) {
+          activeController = null;
+          inFlightBoxes = null;
+        }
+      });
+  };
+
+  const debouncedLoad = debounce(loadVisiblePatch, 100);
+
+  const schedule = () => {
+    debouncedLoad.cancel();
+    if (microtaskQueued || disposed) return;
+    microtaskQueued = true;
+    queueMicrotask(() => {
+      microtaskQueued = false;
+      loadVisiblePatch();
+    });
+  };
+
+  const scheduleAfterSync = () => {
+    queueMicrotask(() => {
+      if (!disposed) schedule();
+    });
+  };
+
+  const onViewChange = () => {
+    if (disposed || !boundSource) return;
+    if (activeController && inFlightBoxes) {
+      const stillInFlight =
+        olLayer.getVisible() &&
+        isGlobeLayerInZoomRange(EOxMap, globe, olLayer) &&
+        areBoxesCovered(
+          normalizeLonLatBoxes(getGlobeLonLatExtent(globe)),
+          inFlightBoxes,
+        );
+      if (!stillInFlight) cancelInFlight();
+    }
+    debouncedLoad();
+  };
+
+  const onMoveEnd = () => {
+    if (disposed || !boundSource) return;
+    schedule();
+  };
+
+  globe.planet?.camera?.events?.on("viewchange", onViewChange);
+  globe.planet?.camera?.events?.on("moveend", onMoveEnd);
+
+  let currentView = EOxMap?.map?.getView?.();
+  currentView?.on("propertychange", onViewChange);
+  const onMapViewSwap = () => {
+    currentView?.un("propertychange", onViewChange);
+    currentView = EOxMap?.map?.getView?.();
+    currentView?.on("propertychange", onViewChange);
+    onViewChange();
+  };
+  EOxMap?.map?.on?.("change:view", onMapViewSwap);
+
+  return {
+    schedule,
+    scheduleAfterSync,
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      debouncedLoad.cancel();
+      cancelInFlight();
+      if (sourceClearKey) {
+        unByKey(sourceClearKey);
+        sourceClearKey = null;
+      }
+      currentView?.un("propertychange", onViewChange);
+      EOxMap?.map?.un?.("change:view", onMapViewSwap);
+      globe.planet?.camera?.events?.off("viewchange", onViewChange);
+      globe.planet?.camera?.events?.off("moveend", onMoveEnd);
+    },
+  };
+}
 
 /**
  * Mirrors the OpenLayers rendering order onto the OpenGlobus layers by

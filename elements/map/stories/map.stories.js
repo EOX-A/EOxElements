@@ -186,8 +186,9 @@ export const FlatGeoBufTwoUrls = FlatGeoBufStoryMultipleUrls;
 /**
  * Renders a `FlatGeoBuf` layer natively on the 3D globe (`projection: "globe"`).
  *
- * On the globe, the whole file is read once (in `EPSG:4326`) and each feature is drawn as an OpenGlobus vector entity,
- * styled from the layer `style`, instead of being rasterized into tiles. Select interactions work in 3D as in 2D.
+ * On the globe, features intersecting the visible 3D bounding box are fetched on demand via HTTP range requests
+ * (respecting `minZoom` and `maxZoom`) and drawn as OpenGlobus vector entities styled from the layer `style`,
+ * instead of downloading the entire file at once or rasterizing into tiles. Select interactions work in 3D as in 2D.
  * FlatGeoBuf features carry no id of their own, so the select interaction uses `idProperty` to match features between 2D and 3D.
  * Use the globe switcher to toggle between 2D and 3D.
  *
