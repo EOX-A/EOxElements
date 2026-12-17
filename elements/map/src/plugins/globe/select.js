@@ -110,11 +110,12 @@ export function reapplyGlobeHighlight(entity) {
  *
  * @param {EOxMap} EOxMap - Instance of EOxMap class.
  * @param {import("ol/layer/Base").default} olLayer - The OL layer of the globe entities.
+ * @param {import("@openglobus/og").Entity[]} [entities] - Only these entities of the layer, e.g. newly added ones; all by default.
  */
-export function highlightGlobeEntitiesById(EOxMap, olLayer) {
+export function highlightGlobeEntitiesById(EOxMap, olLayer, entities) {
   const ogLayer = EOxMap.globe?.planet.getLayerByName(olLayer.get("id"));
   if (!(ogLayer instanceof Vector)) return;
-  ogLayer.getEntities().forEach((entity) => {
+  (entities ?? ogLayer.getEntities()).forEach((entity) => {
     // Later interactions draw on top, as their select layers do in 2D.
     resetGlobeEntity(entity);
     getSelectionStyles(EOxMap, olLayer, entity).forEach((style) =>

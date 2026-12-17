@@ -31,3 +31,7 @@ export {
 } from "./vector-style.js";
 export { testGlobeScaleLine, testGlobeMousePosition } from "./controls.js";
 export { testGlobeStars, testGlobeAtmosphere } from "./appearance.js";
+export {
+  testGlobeFlatGeoBufLayer,
+  testGlobeFlatGeoBufPatches,
+} from "./flatgeobuf-native.js";
