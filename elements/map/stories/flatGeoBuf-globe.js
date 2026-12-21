@@ -8,7 +8,7 @@ const FlatGeoBufGlobeStory = {
   args: {
     center: [15, 48],
     zoom: 3,
-    projection: "globe",
+    projection:"EPSG:4326",
     controls: { GlobeSwitcher: {} },
     globeConfig: {
       terrain: true,
