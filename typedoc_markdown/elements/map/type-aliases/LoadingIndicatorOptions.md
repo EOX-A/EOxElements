@@ -8,7 +8,7 @@
 
 > **LoadingIndicatorOptions** = `Options` & `object`
 
-Defined in: [elements/map/src/types.ts:148](https://github.com/EOX-A/EOxElements/blob/70f9ea8176b1bbb6e486ba10313ff2f924db68d5/elements/map/src/types.ts#L148)
+Defined in: [elements/map/src/types.ts:148](https://github.com/EOX-A/EOxElements/blob/ef361f6122c2e2d7f6c7a236a17d72ab271f8af1/elements/map/src/types.ts#L148)
 
 ## Type Declaration
 
