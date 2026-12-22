@@ -7,6 +7,7 @@ import {
   autoResizeTest,
   resizeStabilityTest,
   base64LargeSpecTest,
+  cspAstModeTest,
 } from "./cases";
 import { TEST_SELECTORS, TEST_VALUES } from "../src/enums";
 
@@ -40,4 +41,7 @@ describe("Chart", () => {
 
   it("encodes and decodes large chart specs without call stack overflow", () =>
     base64LargeSpecTest());
+
+  it("renders expressions in CSP-safe AST mode by default and allows opt.ast override", () =>
+    cspAstModeTest());
 });

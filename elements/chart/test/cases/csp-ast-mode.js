@@ -1,0 +1,79 @@
+import { TEST_SELECTORS, TEST_VALUES } from "../../src/enums";
+
+const { chart, vegaContainer, vegaCanvas } = TEST_SELECTORS;
+const { chartHeight } = TEST_VALUES;
+
+/**
+ * Vega-Lite spec using calculate, filter, and condition expressions.
+ */
+const expressionSpec = {
+  $schema: "https://vega.github.io/schema/vega-lite/v5.json",
+  description: "Bar chart with expressions for CSP AST mode verification.",
+  data: {
+    values: [
+      { a: "A", b: 20 },
+      { a: "B", b: 55 },
+      { a: "C", b: 80 },
+    ],
+  },
+  transform: [
+    { calculate: "datum.b * 2", as: "b2" },
+    { filter: "datum.b > 30" },
+  ],
+  mark: "bar",
+  encoding: {
+    x: { field: "a", type: "ordinal" },
+    y: { field: "b2", type: "quantitative" },
+    color: {
+      condition: { test: "datum.b > 60", value: "red" },
+      value: "steelblue",
+    },
+  },
+};
+
+/**
+ * Test to verify that eox-chart renders specs with expressions using vega-interpreter
+ * (`ast: true` by default) without calling `Function`, and that `opt.ast = false`
+ * can still override the default.
+ */
+const cspAstModeTest = () => {
+  cy.window().then((win) => {
+    const functionSpy = cy.spy(win, "Function");
+
+    cy.get(chart).and(($el) => {
+      const eoxChart = $el[0];
+      eoxChart.spec = expressionSpec;
+    });
+
+    cy.get(chart)
+      .shadow()
+      .within(() => {
+        cy.get(vegaContainer);
+        cy.get(vegaCanvas).invoke("outerHeight").should("eq", chartHeight);
+      });
+
+    cy.then(() => {
+      expect(functionSpy).to.not.be.called;
+    });
+
+    cy.get(chart).and(($el) => {
+      functionSpy.resetHistory();
+      const eoxChart = $el[0];
+      eoxChart.opt = { ast: false };
+      eoxChart.spec = { ...expressionSpec };
+    });
+
+    cy.get(chart)
+      .shadow()
+      .within(() => {
+        cy.get(vegaContainer);
+        cy.get(vegaCanvas).invoke("outerHeight").should("eq", chartHeight);
+      });
+
+    cy.then(() => {
+      expect(functionSpy).to.be.called;
+    });
+  });
+};
+
+export default cspAstModeTest;
