@@ -54,3 +54,50 @@ export default function selectFeaturesProgrammatically() {
     .find("li .title")
     .should("have.text", "Pannonian mixed");
 }
+
+export function selectFeaturesClearAndGeometryEdgeCases() {
+  const geomCollectionFeature = new Feature({
+    id: "gc-1",
+    ECO_NAME: "No coordinates method",
+  });
+  geomCollectionFeature.setId("gc-1");
+  const vectorSource = new VectorSource({ features: [geomCollectionFeature] });
+
+  cy.get("mock-map").then(([map]) => {
+    map.layers = STORIES_VECTOR_LAYERS;
+    const baseGetLayerById = map.getLayerById.bind(map);
+    map.getLayerById = (id) => ({
+      ...baseGetLayerById(id),
+      getSource: () => vectorSource,
+    });
+  });
+
+  cy.get(drawTools).then(([el]) => {
+    el.multipleFeatures = true;
+    el.featureNameKey = "ECO_NAME";
+    el.setAttribute("layer-id", "regions");
+    el.addEventListener("drawupdate", cy.stub().as("edgeDrawUpdate"));
+    el.selectFeatures(["gc-1"], { featureProperty: "id" });
+  });
+
+  cy.get("@edgeDrawUpdate")
+    .should("be.calledOnce")
+    .its("firstCall.args.0")
+    .should((evt) => {
+      expect(evt.isUser).to.equal(false);
+      expect(evt.detail).to.have.length(1);
+      expect(evt.detail[0].getId()).to.equal("gc-1");
+    });
+
+  cy.get(drawTools).then(([el]) => {
+    el.selectFeatures([]);
+  });
+
+  cy.get("@edgeDrawUpdate")
+    .should("be.calledTwice")
+    .its("secondCall.args.0")
+    .should((evt) => {
+      expect(evt.isUser).to.equal(false);
+      expect(evt.detail).to.have.length(0);
+    });
+}
