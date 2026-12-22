@@ -28,5 +28,16 @@ export default function parseWithoutFitting() {
 
     map.parseTextToFeature(geometry, layer, map, true, false);
     expect(fit).to.have.been.calledOnce;
+
+    // WKT and explicit dataProjection override (e.g. small Web Mercator coordinates near [0, 0])
+    map.parseTextToFeature("POINT(100 100)", layer, map, true, false, false, {
+      fitView: false,
+      dataProjection: "EPSG:3857",
+    });
+    expect(source.getFeatures()).to.have.length(1);
+    expect(
+      source.getFeatures()[0].getGeometry().getCoordinates(),
+    ).to.deep.equal([100, 100]);
+    expect(fit).to.have.been.calledOnce;
   });
 }

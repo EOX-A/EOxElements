@@ -4,583 +4,6 @@
   "modules": [
     {
       "kind": "javascript-module",
-      "path": "elements/drawtools/src/main.js",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "The `eox-drawtools` element provides a comprehensive set of drawing, editing, selection, and import tools for vector features on an `eox-map`. It supports drawing multiple feature types (Polygon, Box, Point, Circle, LineString), continuous drawing, feature modification, selection from existing layers, and import/export in various formats (GeoJSON, WKT, native OL feature).\n\nKey features:\n- Draw polygons, boxes, points, circles, and lines on the map\n- Draw multiple features at once (set `multiple-features`)\n- Continuous drawing mode (set `continuous`)\n- Modify drawn features (set `allow-modify`)\n- Select features from a specified layer (`layer-id`)\n- Display a list of drawn/selected features (`show-list`)\n- Edit features as GeoJSON in a text editor (`show-editor`)\n- Import features via drag-and-drop or file upload (`import-features`)\n- Emit drawn features in different formats (`format`: `feature`, `geojson`, `wkt`)\n- Emit features in a specified projection (`projection`)\n- Customizable feature styles (`featureStyles`)\n- Unstyled and no-shadow variants for easy integration\n\nUsage examples and visual demos are available in Storybook stories, including scenarios for multi-feature drawing, feature modification, selection, import/export, continuous drawing, format and projection control, and style customization.\n\n## Methods\n\n- `startDrawing`: Triggers starting the drawing interaction on the map.\n- `stopDrawing`: Triggers stopping the drawing interaction on the map (same as pressing the Escape key).\n- `discardDrawing`: Triggers discarding/stopping the drawing interaction and deleting the drawn shapes.\n- `removeFeature`: Removes a feature from the drawn features.\n- `removeFeatureByIndex`: Removes a feature from the drawn features by its index.\n\nUsage: `document.querySelector(\"eox-drawtools\").startDrawing();`",
-          "name": "EOxDrawTools",
-          "members": [
-            {
-              "kind": "field",
-              "name": "#eoxMap",
-              "privacy": "private",
-              "type": {
-                "text": "EOxMap"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "#olMap",
-              "privacy": "private",
-              "type": {
-                "text": "Map"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "#geoJSON",
-              "privacy": "private",
-              "type": {
-                "text": "string"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "#layerId",
-              "privacy": "private",
-              "type": {
-                "text": "string"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "#internalUpdate",
-              "privacy": "private",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "#continuous",
-              "privacy": "private",
-              "type": {
-                "text": "boolean"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "#drawnFeatures",
-              "privacy": "private",
-              "type": {
-                "text": "Array<Feature>"
-              },
-              "default": "[]"
-            },
-            {
-              "kind": "field",
-              "name": "#onKeyDownListener",
-              "privacy": "private",
-              "type": {
-                "text": "(e: KeyboardEvent) => void"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "continuous",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Enables the user to draw continuously one feature after another\nwithout having to discard previous ones manually",
-              "attribute": "continuous"
-            },
-            {
-              "kind": "field",
-              "name": "drawnFeatures",
-              "privacy": "public",
-              "type": {
-                "text": "Array<Feature>"
-              },
-              "description": "The array of drawn native OpenLayers features. Normally includes only one feature, until multiple feature drawing is enabled.\nPass features to be drawn on the map by setting this property. The features should be in the same projection as the map, or a projection should be specified via the `projection` property for proper transformation."
-            },
-            {
-              "kind": "field",
-              "name": "layerId",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "description": "The ID of the Vector/Vector Tile Layer that contains features to be selected",
-              "default": "\"\"",
-              "attribute": "layer-id"
-            },
-            {
-              "kind": "method",
-              "name": "startDrawing",
-              "description": "Triggers starting the drawing interaction on the map."
-            },
-            {
-              "kind": "method",
-              "name": "stopDrawing",
-              "description": "Triggers stopping the drawing interaction on the map (same as pressing the Escape key)."
-            },
-            {
-              "kind": "method",
-              "name": "discardDrawing",
-              "parameters": [
-                {
-                  "name": "isUser",
-                  "default": "false",
-                  "optional": true,
-                  "type": {
-                    "text": "boolean"
-                  }
-                }
-              ],
-              "description": "Triggers discarding/stopping the drawing interaction and deleting the drawn shapes."
-            },
-            {
-              "kind": "method",
-              "name": "removeFeature",
-              "parameters": [
-                {
-                  "name": "feature",
-                  "description": "The feature to remove.",
-                  "type": {
-                    "text": "Feature"
-                  }
-                }
-              ],
-              "description": "Removes a feature from the drawn features."
-            },
-            {
-              "kind": "method",
-              "name": "removeFeatureByIndex",
-              "parameters": [
-                {
-                  "name": "index",
-                  "description": "The index of the feature to remove.",
-                  "type": {
-                    "text": "number"
-                  }
-                }
-              ],
-              "description": "Removes a feature from the drawn features by its index."
-            },
-            {
-              "kind": "field",
-              "name": "eoxMap",
-              "description": "The eox-map instance associated with the draw tools",
-              "type": {
-                "text": "EOxMap"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "allowModify",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Allow modifying the drawn feature(s)",
-              "default": "false",
-              "attribute": "allow-modify"
-            },
-            {
-              "kind": "field",
-              "name": "for",
-              "privacy": "public",
-              "type": {
-                "text": "string | HTMLElement"
-              },
-              "description": "Query selector of an `eox-map` (`String`, passed as an attribute or property)\nor an `eox-map` DOM element (`HTMLElement`, passed as property)",
-              "default": "\"eox-map\"",
-              "attribute": "for"
-            },
-            {
-              "kind": "field",
-              "name": "currentlyDrawing",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Whether the user is currently in the process of drawing or not",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "draw",
-              "privacy": "public",
-              "type": {
-                "text": "Draw | EOxMap[\"selectInteractions\"][string]"
-              },
-              "description": "The current native OpenLayers `draw` interaction",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "drawLayer",
-              "privacy": "public",
-              "type": {
-                "text": "default"
-              },
-              "description": "The current native OpenLayers draw `layer` (initialized with a `zIndex` of 100)",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "featureName",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "description": "The display name of drawn features, shown e.g. in the feature list.",
-              "default": "\"Feature\"",
-              "attribute": "feature-name"
-            },
-            {
-              "kind": "field",
-              "name": "featureNameKey",
-              "privacy": "public",
-              "type": {
-                "text": "null"
-              },
-              "description": "The key of the property to display in the feature list.",
-              "default": "null",
-              "attribute": "feature-name-key"
-            },
-            {
-              "kind": "field",
-              "name": "featureStyles",
-              "privacy": "public",
-              "type": {
-                "text": "{\n     * layer?: FlatStyleLike\n     * hover?: FlatStyleLike\n     * click?: FlatStyleLike\n     * } | null"
-              },
-              "description": "Flat styles for the drawn/selected features",
-              "default": "null",
-              "attribute": "featureStyles"
-            },
-            {
-              "kind": "field",
-              "name": "modify",
-              "privacy": "public",
-              "type": {
-                "text": "Modify"
-              },
-              "description": "The current native OpenLayers `modify` interaction",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "multipleFeatures",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Allow adding more than one feature at a time",
-              "default": "false",
-              "attribute": "multiple-features"
-            },
-            {
-              "kind": "field",
-              "name": "measure",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Display area/line measurement for the drawn features.\nWhen enabled, a \"measure\" property is added to each drawn feature's properties,\ncontaining the calculated area (for Polygons and Circles) or length (for LineStrings).\nThis measurement is also displayed as a text label on the map using OpenLayers flat styles.",
-              "default": "false",
-              "attribute": "measure"
-            },
-            {
-              "kind": "field",
-              "name": "importFeatures",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Allow import features using drag-drop and upload button",
-              "default": "false",
-              "attribute": "import-features"
-            },
-            {
-              "kind": "field",
-              "name": "showEditor",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Show geo-json editor for draw tool",
-              "default": "false",
-              "attribute": "show-editor"
-            },
-            {
-              "kind": "field",
-              "name": "showList",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Show list of features",
-              "default": "false",
-              "attribute": "show-list"
-            },
-            {
-              "kind": "field",
-              "name": "projection",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "description": "Projection of the emitted drawn features",
-              "default": "\"EPSG:4326\"",
-              "attribute": "projection"
-            },
-            {
-              "kind": "field",
-              "name": "type",
-              "privacy": "public",
-              "type": {
-                "text": "\"Polygon\" | \"Point\" | \"LineString\" | \"Circle\" | \"Box\""
-              },
-              "description": "Type of the drawn feature",
-              "default": "\"Polygon\"",
-              "attribute": "type"
-            },
-            {
-              "kind": "field",
-              "name": "selectionEvents",
-              "type": {
-                "text": "ReturnType<typeof default>"
-              },
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "format",
-              "privacy": "public",
-              "type": {
-                "text": "\"feature\"| \"geojson\" | \"wkt\""
-              },
-              "description": "The format in which the drawn features should be emitted",
-              "default": "\"feature\"",
-              "attribute": "format"
-            },
-            {
-              "kind": "field",
-              "name": "unstyled",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Render the element without additional styles",
-              "default": "false",
-              "attribute": "unstyled"
-            },
-            {
-              "kind": "field",
-              "name": "noShadow",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Renders the element without a shadow root",
-              "default": "false",
-              "attribute": "no-shadow"
-            }
-          ],
-          "events": [
-            {
-              "type": {
-                "text": "CustomEvent"
-              },
-              "description": "Fires whenever features are added, modified or discarded",
-              "name": "drawupdate"
-            },
-            {
-              "type": {
-                "text": "CustomEvent<EOxActivityDetail>"
-              },
-              "description": "Fires on genuine user interactions, wrapping the original event for analytics tracking.",
-              "name": "eox:activity"
-            }
-          ],
-          "attributes": [
-            {
-              "name": "allow-modify",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Allow modifying the drawn feature(s)",
-              "default": "false",
-              "fieldName": "allowModify"
-            },
-            {
-              "name": "for",
-              "type": {
-                "text": "string | HTMLElement"
-              },
-              "description": "Query selector of an `eox-map` (`String`, passed as an attribute or property)\nor an `eox-map` DOM element (`HTMLElement`, passed as property)",
-              "default": "\"eox-map\"",
-              "fieldName": "for"
-            },
-            {
-              "name": "continuous",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Enables the user to draw continuously one feature after another\nwithout having to discard previous ones manually",
-              "fieldName": "continuous"
-            },
-            {
-              "name": "feature-name",
-              "type": {
-                "text": "string"
-              },
-              "description": "The display name of drawn features, shown e.g. in the feature list.",
-              "default": "\"Feature\"",
-              "fieldName": "featureName"
-            },
-            {
-              "name": "feature-name-key",
-              "type": {
-                "text": "null"
-              },
-              "description": "The key of the property to display in the feature list.",
-              "default": "null",
-              "fieldName": "featureNameKey"
-            },
-            {
-              "name": "layer-id",
-              "type": {
-                "text": "string"
-              },
-              "description": "The ID of the Vector/Vector Tile Layer that contains features to be selected",
-              "default": "\"\"",
-              "fieldName": "layerId"
-            },
-            {
-              "name": "featureStyles",
-              "type": {
-                "text": "{\n     * layer?: FlatStyleLike\n     * hover?: FlatStyleLike\n     * click?: FlatStyleLike\n     * } | null"
-              },
-              "description": "Flat styles for the drawn/selected features",
-              "default": "null",
-              "fieldName": "featureStyles"
-            },
-            {
-              "name": "multiple-features",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Allow adding more than one feature at a time",
-              "default": "false",
-              "fieldName": "multipleFeatures"
-            },
-            {
-              "name": "measure",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Display area/line measurement for the drawn features.\nWhen enabled, a \"measure\" property is added to each drawn feature's properties,\ncontaining the calculated area (for Polygons and Circles) or length (for LineStrings).\nThis measurement is also displayed as a text label on the map using OpenLayers flat styles.",
-              "default": "false",
-              "fieldName": "measure"
-            },
-            {
-              "name": "import-features",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Allow import features using drag-drop and upload button",
-              "default": "false",
-              "fieldName": "importFeatures"
-            },
-            {
-              "name": "show-editor",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Show geo-json editor for draw tool",
-              "default": "false",
-              "fieldName": "showEditor"
-            },
-            {
-              "name": "show-list",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Show list of features",
-              "default": "false",
-              "fieldName": "showList"
-            },
-            {
-              "name": "projection",
-              "type": {
-                "text": "string"
-              },
-              "description": "Projection of the emitted drawn features",
-              "default": "\"EPSG:4326\"",
-              "fieldName": "projection"
-            },
-            {
-              "name": "no-shadow",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Renders the element without a shadow root",
-              "default": "false",
-              "fieldName": "noShadow"
-            },
-            {
-              "name": "format",
-              "type": {
-                "text": "\"feature\"| \"geojson\" | \"wkt\""
-              },
-              "description": "The format in which the drawn features should be emitted",
-              "default": "\"feature\"",
-              "fieldName": "format"
-            },
-            {
-              "name": "type",
-              "type": {
-                "text": "\"Polygon\" | \"Point\" | \"LineString\" | \"Circle\" | \"Box\""
-              },
-              "description": "Type of the drawn feature",
-              "default": "\"Polygon\"",
-              "fieldName": "type"
-            },
-            {
-              "name": "unstyled",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Render the element without additional styles",
-              "default": "false",
-              "fieldName": "unstyled"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "eox-drawtools",
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "EOxDrawTools",
-          "declaration": {
-            "name": "EOxDrawTools",
-            "module": "elements/drawtools/src/main.js"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "eox-drawtools",
-          "declaration": {
-            "name": "EOxDrawTools",
-            "module": "elements/drawtools/src/main.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "elements/chart/src/main.js",
       "declarations": [
         {
@@ -1080,6 +503,605 @@
           "declaration": {
             "name": "EOxFeedback",
             "module": "elements/feedback/src/main.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "elements/drawtools/src/main.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "The `eox-drawtools` element provides a comprehensive set of drawing, editing, selection, and import tools for vector features on an `eox-map`. It supports drawing multiple feature types (Polygon, Box, Point, Circle, LineString), continuous drawing, feature modification, selection from existing layers, and import/export in various formats (GeoJSON, WKT, native OL feature).\n\nKey features:\n- Draw polygons, boxes, points, circles, and lines on the map\n- Draw multiple features at once (set `multiple-features`)\n- Continuous drawing mode (set `continuous`)\n- Modify drawn features (set `allow-modify`)\n- Select features from a specified layer (`layer-id`)\n- Display a list of drawn/selected features (`show-list`)\n- Edit features as GeoJSON in a text editor (`show-editor`)\n- Import features via drag-and-drop or file upload (`import-features`)\n- Emit drawn features in different formats (`format`: `feature`, `geojson`, `wkt`)\n- Emit features in a specified projection (`projection`)\n- Customizable feature styles (`featureStyles`)\n- Unstyled and no-shadow variants for easy integration\n\nUsage examples and visual demos are available in Storybook stories, including scenarios for multi-feature drawing, feature modification, selection, import/export, continuous drawing, format and projection control, and style customization.\n\n## Methods\n\n- `startDrawing`: Triggers starting the drawing interaction on the map.\n- `stopDrawing`: Triggers stopping the drawing interaction on the map (same as pressing the Escape key).\n- `discardDrawing`: Triggers discarding/stopping the drawing interaction and deleting the drawn shapes.\n- `removeFeature`: Removes a feature from the drawn features.\n- `removeFeatureByIndex`: Removes a feature from the drawn features by its index.\n- `selectFeatures`: Programmatically selects features on the configured selection layer.\n\nUsage: `document.querySelector(\"eox-drawtools\").startDrawing();`",
+          "name": "EOxDrawTools",
+          "members": [
+            {
+              "kind": "field",
+              "name": "#eoxMap",
+              "privacy": "private",
+              "type": {
+                "text": "EOxMap"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#olMap",
+              "privacy": "private",
+              "type": {
+                "text": "Map"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#geoJSON",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#layerId",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#internalUpdate",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#continuous",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#drawnFeatures",
+              "privacy": "private",
+              "type": {
+                "text": "Array<Feature>"
+              },
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "#onKeyDownListener",
+              "privacy": "private",
+              "type": {
+                "text": "(e: KeyboardEvent) => void"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "continuous",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enables the user to draw continuously one feature after another\nwithout having to discard previous ones manually",
+              "attribute": "continuous"
+            },
+            {
+              "kind": "field",
+              "name": "drawnFeatures",
+              "privacy": "public",
+              "type": {
+                "text": "Array<Feature>"
+              },
+              "description": "The array of drawn native OpenLayers features. Normally includes only one feature, until multiple feature drawing is enabled.\nPass features to be drawn on the map by setting this property. The features should be in the same projection as the map, or a projection should be specified via the `projection` property for proper transformation."
+            },
+            {
+              "kind": "field",
+              "name": "layerId",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "The ID of the Vector/Vector Tile Layer that contains features to be selected",
+              "default": "\"\"",
+              "attribute": "layer-id"
+            },
+            {
+              "kind": "method",
+              "name": "startDrawing",
+              "description": "Triggers starting the drawing interaction on the map."
+            },
+            {
+              "kind": "method",
+              "name": "stopDrawing",
+              "description": "Triggers stopping the drawing interaction on the map (same as pressing the Escape key)."
+            },
+            {
+              "kind": "method",
+              "name": "discardDrawing",
+              "parameters": [
+                {
+                  "name": "isUser",
+                  "default": "false",
+                  "optional": true,
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "description": "Triggers discarding/stopping the drawing interaction and deleting the drawn shapes."
+            },
+            {
+              "kind": "method",
+              "name": "removeFeature",
+              "parameters": [
+                {
+                  "name": "feature",
+                  "description": "The feature to remove.",
+                  "type": {
+                    "text": "Feature"
+                  }
+                }
+              ],
+              "description": "Removes a feature from the drawn features."
+            },
+            {
+              "kind": "method",
+              "name": "removeFeatureByIndex",
+              "parameters": [
+                {
+                  "name": "index",
+                  "description": "The index of the feature to remove.",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Removes a feature from the drawn features by its index."
+            },
+            {
+              "kind": "method",
+              "name": "selectFeatures",
+              "parameters": [
+                {
+                  "name": "values",
+                  "description": "Feature value or array of feature values to select.",
+                  "type": {
+                    "text": "unknown"
+                  }
+                },
+                {
+                  "name": "options",
+                  "description": "Optional feature lookup options.",
+                  "optional": true,
+                  "type": {
+                    "text": "{ featureProperty?: string }"
+                  }
+                }
+              ],
+              "description": "Programmatically resolves and selects features from the configured selection layer."
+            },
+            {
+              "kind": "field",
+              "name": "eoxMap",
+              "description": "The eox-map instance associated with the draw tools",
+              "type": {
+                "text": "EOxMap"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "allowModify",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Allow modifying the drawn feature(s)",
+              "default": "false",
+              "attribute": "allow-modify"
+            },
+            {
+              "kind": "field",
+              "name": "for",
+              "privacy": "public",
+              "type": {
+                "text": "string | HTMLElement"
+              },
+              "description": "Query selector of an `eox-map` (`String`, passed as an attribute or property)\nor an `eox-map` DOM element (`HTMLElement`, passed as property)",
+              "default": "\"eox-map\"",
+              "attribute": "for"
+            },
+            {
+              "kind": "field",
+              "name": "currentlyDrawing",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the user is currently in the process of drawing or not",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "draw",
+              "privacy": "public",
+              "type": {
+                "text": "Draw | EOxMap[\"selectInteractions\"][string]"
+              },
+              "description": "The current native OpenLayers `draw` interaction",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "drawLayer",
+              "privacy": "public",
+              "type": {
+                "text": "default"
+              },
+              "description": "The current native OpenLayers draw `layer` (initialized with a `zIndex` of 100)",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "featureName",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "The display name of drawn features, shown e.g. in the feature list.",
+              "default": "\"Feature\"",
+              "attribute": "feature-name"
+            },
+            {
+              "kind": "field",
+              "name": "featureNameKey",
+              "privacy": "public",
+              "type": {
+                "text": "null"
+              },
+              "description": "The key of the property to display in the feature list.",
+              "default": "null",
+              "attribute": "feature-name-key"
+            },
+            {
+              "kind": "field",
+              "name": "featureStyles",
+              "privacy": "public",
+              "type": {
+                "text": "{\n     * layer?: FlatStyleLike\n     * hover?: FlatStyleLike\n     * click?: FlatStyleLike\n     * } | null"
+              },
+              "description": "Flat styles for the drawn/selected features",
+              "default": "null",
+              "attribute": "featureStyles"
+            },
+            {
+              "kind": "field",
+              "name": "modify",
+              "privacy": "public",
+              "type": {
+                "text": "Modify"
+              },
+              "description": "The current native OpenLayers `modify` interaction",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "multipleFeatures",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Allow adding more than one feature at a time",
+              "default": "false",
+              "attribute": "multiple-features"
+            },
+            {
+              "kind": "field",
+              "name": "measure",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Display area/line measurement for the drawn features.\nWhen enabled, a \"measure\" property is added to each drawn feature's properties,\ncontaining the calculated area (for Polygons and Circles) or length (for LineStrings).\nThis measurement is also displayed as a text label on the map using OpenLayers flat styles.",
+              "default": "false",
+              "attribute": "measure"
+            },
+            {
+              "kind": "field",
+              "name": "importFeatures",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Allow import features using drag-drop and upload button",
+              "default": "false",
+              "attribute": "import-features"
+            },
+            {
+              "kind": "field",
+              "name": "showEditor",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Show geo-json editor for draw tool",
+              "default": "false",
+              "attribute": "show-editor"
+            },
+            {
+              "kind": "field",
+              "name": "showList",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Show list of features",
+              "default": "false",
+              "attribute": "show-list"
+            },
+            {
+              "kind": "field",
+              "name": "projection",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Projection of the emitted drawn features",
+              "default": "\"EPSG:4326\"",
+              "attribute": "projection"
+            },
+            {
+              "kind": "field",
+              "name": "type",
+              "privacy": "public",
+              "type": {
+                "text": "\"Polygon\" | \"Point\" | \"LineString\" | \"Circle\" | \"Box\""
+              },
+              "description": "Type of the drawn feature",
+              "default": "\"Polygon\"",
+              "attribute": "type"
+            },
+            {
+              "kind": "field",
+              "name": "selectionEvents",
+              "type": {
+                "text": "ReturnType<typeof default>"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "format",
+              "privacy": "public",
+              "type": {
+                "text": "\"feature\"| \"geojson\" | \"wkt\""
+              },
+              "description": "The format in which the drawn features should be emitted",
+              "default": "\"feature\"",
+              "attribute": "format"
+            },
+            {
+              "kind": "field",
+              "name": "unstyled",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Render the element without additional styles",
+              "default": "false",
+              "attribute": "unstyled"
+            },
+            {
+              "kind": "field",
+              "name": "noShadow",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Renders the element without a shadow root",
+              "default": "false",
+              "attribute": "no-shadow"
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fires whenever features are added, modified or discarded",
+              "name": "drawupdate"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<EOxActivityDetail>"
+              },
+              "description": "Fires on genuine user interactions, wrapping the original event for analytics tracking.",
+              "name": "eox:activity"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "allow-modify",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Allow modifying the drawn feature(s)",
+              "default": "false",
+              "fieldName": "allowModify"
+            },
+            {
+              "name": "for",
+              "type": {
+                "text": "string | HTMLElement"
+              },
+              "description": "Query selector of an `eox-map` (`String`, passed as an attribute or property)\nor an `eox-map` DOM element (`HTMLElement`, passed as property)",
+              "default": "\"eox-map\"",
+              "fieldName": "for"
+            },
+            {
+              "name": "continuous",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enables the user to draw continuously one feature after another\nwithout having to discard previous ones manually",
+              "fieldName": "continuous"
+            },
+            {
+              "name": "feature-name",
+              "type": {
+                "text": "string"
+              },
+              "description": "The display name of drawn features, shown e.g. in the feature list.",
+              "default": "\"Feature\"",
+              "fieldName": "featureName"
+            },
+            {
+              "name": "feature-name-key",
+              "type": {
+                "text": "null"
+              },
+              "description": "The key of the property to display in the feature list.",
+              "default": "null",
+              "fieldName": "featureNameKey"
+            },
+            {
+              "name": "layer-id",
+              "type": {
+                "text": "string"
+              },
+              "description": "The ID of the Vector/Vector Tile Layer that contains features to be selected",
+              "default": "\"\"",
+              "fieldName": "layerId"
+            },
+            {
+              "name": "featureStyles",
+              "type": {
+                "text": "{\n     * layer?: FlatStyleLike\n     * hover?: FlatStyleLike\n     * click?: FlatStyleLike\n     * } | null"
+              },
+              "description": "Flat styles for the drawn/selected features",
+              "default": "null",
+              "fieldName": "featureStyles"
+            },
+            {
+              "name": "multiple-features",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Allow adding more than one feature at a time",
+              "default": "false",
+              "fieldName": "multipleFeatures"
+            },
+            {
+              "name": "measure",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Display area/line measurement for the drawn features.\nWhen enabled, a \"measure\" property is added to each drawn feature's properties,\ncontaining the calculated area (for Polygons and Circles) or length (for LineStrings).\nThis measurement is also displayed as a text label on the map using OpenLayers flat styles.",
+              "default": "false",
+              "fieldName": "measure"
+            },
+            {
+              "name": "import-features",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Allow import features using drag-drop and upload button",
+              "default": "false",
+              "fieldName": "importFeatures"
+            },
+            {
+              "name": "show-editor",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Show geo-json editor for draw tool",
+              "default": "false",
+              "fieldName": "showEditor"
+            },
+            {
+              "name": "show-list",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Show list of features",
+              "default": "false",
+              "fieldName": "showList"
+            },
+            {
+              "name": "projection",
+              "type": {
+                "text": "string"
+              },
+              "description": "Projection of the emitted drawn features",
+              "default": "\"EPSG:4326\"",
+              "fieldName": "projection"
+            },
+            {
+              "name": "no-shadow",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Renders the element without a shadow root",
+              "default": "false",
+              "fieldName": "noShadow"
+            },
+            {
+              "name": "format",
+              "type": {
+                "text": "\"feature\"| \"geojson\" | \"wkt\""
+              },
+              "description": "The format in which the drawn features should be emitted",
+              "default": "\"feature\"",
+              "fieldName": "format"
+            },
+            {
+              "name": "type",
+              "type": {
+                "text": "\"Polygon\" | \"Point\" | \"LineString\" | \"Circle\" | \"Box\""
+              },
+              "description": "Type of the drawn feature",
+              "default": "\"Polygon\"",
+              "fieldName": "type"
+            },
+            {
+              "name": "unstyled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Render the element without additional styles",
+              "default": "false",
+              "fieldName": "unstyled"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "eox-drawtools",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "EOxDrawTools",
+          "declaration": {
+            "name": "EOxDrawTools",
+            "module": "elements/drawtools/src/main.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "eox-drawtools",
+          "declaration": {
+            "name": "EOxDrawTools",
+            "module": "elements/drawtools/src/main.js"
           }
         }
       ]
@@ -3848,15 +3870,15 @@
                   }
                 },
                 {
-                  "name": "{ fitView = true }",
+                  "name": "{ fitView = true, dataProjection }",
                   "default": "{}"
                 },
                 {
-                  "description": "Pass `{ fitView: false }` to add features without moving the view. Defaults to fitting the added features.",
+                  "description": "Pass `{ fitView: false }` to add features without moving the view, or `dataProjection` to specify the input CRS explicitly.",
                   "name": "options",
                   "optional": true,
                   "type": {
-                    "text": "{fitView?: boolean}"
+                    "text": "{fitView?: boolean, dataProjection?: string}"
                   }
                 }
               ],

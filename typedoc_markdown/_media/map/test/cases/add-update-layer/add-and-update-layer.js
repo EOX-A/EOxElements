@@ -63,6 +63,30 @@ const addAndUpdateLayer = () => {
       layer.get("_jsonDefinition").properties.value,
       "update json definition object",
     ).to.be.equal(2);
+
+    const vtLayer = eoxMap.addOrUpdateLayer({
+      type: "VectorTile",
+      properties: { id: "vt-undef" },
+      source: {
+        type: "VectorTile",
+        url: "https://example.test/{z}/{x}/{y}.pbf",
+        format: {
+          type: "MVT",
+          idProperty: undefined,
+          layers: undefined,
+        },
+      },
+    });
+    const initialSource = vtLayer.getSource();
+    const clonedDef = JSON.parse(
+      JSON.stringify(vtLayer.get("_jsonDefinition")),
+    );
+    clonedDef.opacity = 0.8;
+    eoxMap.addOrUpdateLayer(clonedDef);
+    expect(
+      vtLayer.getSource(),
+      "keep existing source when undefined keys are stripped by JSON clone",
+    ).to.equal(initialSource);
   });
 };
 

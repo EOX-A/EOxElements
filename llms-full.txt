@@ -1475,6 +1475,7 @@ Usage examples and visual demos are available in Storybook stories, including sc
 - `discardDrawing`: Triggers discarding/stopping the drawing interaction and deleting the drawn shapes.
 - `removeFeature`: Removes a feature from the drawn features.
 - `removeFeatureByIndex`: Removes a feature from the drawn features by its index.
+- `selectFeatures`: Programmatically selects features on the configured selection layer.
 
 Usage: `document.querySelector("eox-drawtools").startDrawing();`
 
@@ -2049,6 +2050,7 @@ CSSVariableOverrideStory,
 ImportFeaturesWithEditorStory,
 SelectFeatureStory,
 MultiFeaturesSelectStory,
+ProgrammaticFeatureSelectStory,
 FeaturesProjectionStory,
 FormatStory,
 ContinuousDrawingStory,
@@ -2103,6 +2105,75 @@ Primary story showcasing basic usage.
 
   // Listen for events
   eoxDrawtools.addEventListener("drawupdate", (e) => console.log(e));
+</script>
+
+```
+
+#### ProgrammaticFeatureSelect
+
+Use `selectFeatures(values, { featureProperty })` to programmatically select or restore features from the configured `layer-id` layer (waiting automatically if the Vector or VectorTile layer is still loading) without attributing the change as user activity. Pass an empty array or `null` to clear the selection.
+```js
+const drawtools = document.querySelector('eox-drawtools[for="eox-map#programmatic-select"]');
+await drawtools.updateComplete;
+drawtools.selectFeatures(["East Siberian taiga"], {
+featureProperty: "ECO_NAME",
+});
+```
+
+```html
+<eox-drawtools for="eox-map#programmatic-select" type="Polygon"></eox-drawtools>
+<eox-map id="programmatic-select" style="width: 400px; height: 300px"></eox-map>
+
+<script type="module">
+  import "@eox/drawtools/dist/eox-drawtools.js";
+  import "@eox/map/dist/eox-map.js";
+
+  const eoxDrawtools = document.querySelector("eox-drawtools");
+  const eoxMap = document.querySelector("eox-map");
+
+  // Assign properties
+  Object.assign(eoxDrawtools, {
+    multipleFeatures: true,
+    layerId: "regions",
+    showList: true,
+    featureName: "Region",
+    featureNameKey: "ECO_NAME",
+    featureStyles: {
+      layer: {
+        "fill-color": "#16A105A0",
+        "stroke-color": "#16A105",
+        "stroke-width": 2.5,
+      },
+    },
+  });
+
+  Object.assign(eoxMap, {
+    layers: [
+      {
+        type: "Vector",
+        background: "lightgrey",
+        properties: {
+          id: "regions",
+        },
+        source: {
+          type: "Vector",
+          url: "https://openlayers.org/data/vector/ecoregions.json",
+          format: "GeoJSON",
+          attributions: "Regions: @ openlayers.org",
+        },
+        style: {
+          "stroke-color": "black",
+          "stroke-width": 1,
+          "fill-color": "darkgrey",
+        },
+      },
+    ],
+  });
+
+  // Listen for events
+  eoxDrawtools.addEventListener("drawupdate", (e) => {
+    console.log("drawUpdate:", e.detail);
+  });
 </script>
 
 ```
@@ -14441,7 +14512,7 @@ Shows how to handle form validation and submit events.
             },
             timestamp: {
               type: "string",
-              default: "2026-12-22T11:47:16.010Z",
+              default: "2026-12-22T11:49:12.916Z",
               options: {
                 hidden: true,
               },
