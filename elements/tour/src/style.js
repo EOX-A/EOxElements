@@ -70,13 +70,15 @@ export const style = `
   line-height: 1.5rem;
   letter-spacing: .0313rem;
 }
-.driver-popover footer {
+.driver-popover .driver-popover-footer {
+  display: flex;
+  align-items: center;
   background: unset;
   min-block-size: unset;
   padding: unset;
   flex-direction: row;
 }
-.driver-popover footer > .driver-popover-progress-text {
+.driver-popover .driver-popover-footer > .driver-popover-progress-text {
   white-space: nowrap;
   align-items: center;
   margin-top: 0px !important;
@@ -86,11 +88,11 @@ export const style = `
 .driver-popover nav {
   margin-block-start: 0px !important;
 }
-.driver-popover footer {
+.driver-popover .driver-popover-footer {
   margin-top: 16px;
   gap: 4px;
 }
-.driver-popover footer > nav {
+.driver-popover .driver-popover-footer > nav {
   gap: 4px;
 }
 `;
