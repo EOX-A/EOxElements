@@ -11,7 +11,7 @@ export const animationOptionsAsString = () => {
       .layers=${[]}
       .zoom=${0}
       .center=${[0, 0]}
-      .animationOptions=${"{ duration: 0, easing: 'linear', }"}
+      .animationOptions=${"{ duration: 0, label: 'fast', }"}
     ></eox-map>`,
   ).as("eox-map");
 
