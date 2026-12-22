@@ -10,3 +10,4 @@ export { default as openCurrentStepOnEarlyUpdate } from "./open-current-step-on-
 export { default as openNewCurrentStepOnUpdate } from "./open-new-current-step-on-update";
 export { default as skipSetupOnUnrelatedUpdate } from "./skip-setup-on-unrelated-update";
 export { default as autofillMinmaxBeforeLayerconfig } from "./autofill-minmax-before-layerconfig";
+export { default as preserveConfiguredMinmaxRange } from "./preserve-configured-minmax-range";

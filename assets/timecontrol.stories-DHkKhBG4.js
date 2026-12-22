@@ -1,4 +1,4 @@
-import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./lit-Dt0tyVZI.js";import{ot as ee,t as te}from"./helpers-BSNk6-pT.js";import{a as r,n as i}from"./enums-2cOls5RJ.js";import{t as a}from"./taggedTemplateLiteral-8F0WHLkG.js";var ne;function re(){return(re=e((()=>{n(),r(),ne={args:{for:`eox-map#only-date`,storyAdditionalComponents:{"eox-map":{id:`only-date`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,format:i.format}}},render:e=>t`
+import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./lit-Dt0tyVZI.js";import{ot as ee,t as te}from"./helpers-BnXD7XEG.js";import{a as r,n as i}from"./enums-2cOls5RJ.js";import{t as a}from"./taggedTemplateLiteral-8F0WHLkG.js";var ne;function re(){return(re=e((()=>{n(),r(),ne={args:{for:`eox-map#only-date`,storyAdditionalComponents:{"eox-map":{id:`only-date`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,format:i.format}}},render:e=>t`
     <eox-map
       style="width: 100%; height: 500px;"
       id=${e.storyAdditionalComponents[`eox-map`].id}
