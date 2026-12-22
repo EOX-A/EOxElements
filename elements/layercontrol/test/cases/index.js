@@ -19,3 +19,4 @@ export {
   directLayerLegendMultiplierTest,
   directLayerLegendArrayMultiplierTest,
 } from "./direct-layer-legend-multiplier.js";
+export { preserveGeoZarrLayerConfigRangeTest } from "./preserve-geozarr-layerconfig-range.js";
