@@ -60,7 +60,7 @@ const cspAstModeTest = () => {
 
     cy.then(() => {
       expect(functionSpy).to.not.be.called;
-      const data = firstView.data("source_0");
+      const data = firstView.data("data_0");
       expect(data).to.have.length(2);
       expect(data.map((d) => ({ a: d.a, b2: d.b2 }))).to.deep.equal([
         { a: "B", b2: 110 },
