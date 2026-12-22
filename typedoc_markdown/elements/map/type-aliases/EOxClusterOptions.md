@@ -8,4 +8,4 @@
 
 > **EOxClusterOptions** = `Omit`\<`Options`, `"geometryFunction"` \| `"createCluster"`\>
 
-Defined in: [elements/map/src/types.ts:141](https://github.com/EOX-A/EOxElements/blob/3baa66bc69a8f735956161ff7c964014e8fd74f9/elements/map/src/types.ts#L141)
+Defined in: [elements/map/src/types.ts:141](https://github.com/EOX-A/EOxElements/blob/e8af6860bb23043de1709deea2a94722b56be3b4/elements/map/src/types.ts#L141)
