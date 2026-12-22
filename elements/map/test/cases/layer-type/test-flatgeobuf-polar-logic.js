@@ -76,6 +76,25 @@ const testFlatGeoBufPolarLogic = () => {
     180,
     "Normal extent does not expand maxX to 180",
   );
+
+  // 5. Unwrapped EPSG:4326 Antimeridian Extents (from 3D globe getGlobeLonLatExtent)
+  const globeEastWrap = source.fgbBoundingBoxes(
+    [170, -10, 190, 10],
+    "EPSG:4326",
+  );
+  expect(globeEastWrap).to.deep.equal([
+    { minX: 170, minY: -10, maxX: 180, maxY: 10 },
+    { minX: -180, minY: -10, maxX: -170, maxY: 10 },
+  ]);
+
+  const globeWestWrap = source.fgbBoundingBoxes(
+    [-190, -10, -170, 10],
+    "EPSG:4326",
+  );
+  expect(globeWestWrap).to.deep.equal([
+    { minX: 170, minY: -10, maxX: 180, maxY: 10 },
+    { minX: -180, minY: -10, maxX: -170, maxY: 10 },
+  ]);
 };
 
 export default testFlatGeoBufPolarLogic;
