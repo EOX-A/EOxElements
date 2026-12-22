@@ -8,7 +8,7 @@
 
 > **HTMLElementEvent**\<`T`\> = `Event` & `object`
 
-Defined in: [elements/map/src/types.ts:263](https://github.com/EOX-A/EOxElements/blob/1d632a87d6cb8afaeefbf41b9518ab24ca061731/elements/map/src/types.ts#L263)
+Defined in: [elements/map/src/types.ts:263](https://github.com/EOX-A/EOxElements/blob/60f5bf3d5895568ea2e51775be9eab19693c58c3/elements/map/src/types.ts#L263)
 
 ## Type Parameters
 
