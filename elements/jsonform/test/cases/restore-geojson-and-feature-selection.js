@@ -175,3 +175,100 @@ export default function restoreGeojsonAndFeatureSelection() {
     .find("eox-drawtools-list li .title")
     .should("have.text", "Vienna");
 }
+
+export function clearSelectionAndAutoDetectProjection() {
+  const layers = [
+    {
+      type: "Vector",
+      properties: { id: "admin-areas" },
+      source: {
+        type: "Vector",
+        features: [
+          {
+            type: "Feature",
+            id: "AT13",
+            properties: { id: "AT13", name: "Vienna" },
+            geometry: {
+              type: "Polygon",
+              coordinates: [
+                [
+                  [16.2, 48.1],
+                  [16.5, 48.1],
+                  [16.5, 48.3],
+                  [16.2, 48.3],
+                  [16.2, 48.1],
+                ],
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ];
+
+  const schema = {
+    type: "object",
+    properties: {
+      ewktPoint: {
+        type: "wkt",
+        format: "point",
+        default: "SRID=3857;POINT(50 80)",
+        options: {
+          autoStartSelection: false,
+          drawtools: {
+            for: "eox-map#clear-auto-map",
+          },
+        },
+      },
+      feature: {
+        type: "array",
+        format: "features",
+        default: ["AT13"],
+        options: {
+          featureProperty: "id",
+          drawtools: {
+            for: "eox-map#clear-auto-map",
+            layerId: "admin-areas",
+            featureNameKey: "name",
+          },
+        },
+      },
+    },
+  };
+
+  cy.mount(html`
+    <eox-map
+      id="clear-auto-map"
+      .center=${[15, 48]}
+      .zoom=${6}
+      .layers=${layers}
+      style="height: 300px;"
+    ></eox-map>
+    <eox-jsonform .schema=${schema}></eox-jsonform>
+  `);
+
+  cy.get("eox-jsonform")
+    .shadow()
+    .find("eox-drawtools")
+    .should("have.length", 2)
+    .and(([wktDraw, selectDraw]) => {
+      const layerFeatures = wktDraw.drawLayer.getSource().getFeatures();
+      expect(layerFeatures).to.have.length(1);
+      expect(layerFeatures[0].getGeometry().getCoordinates()).to.deep.equal([
+        50, 80,
+      ]);
+      expect(selectDraw.drawnFeatures).to.have.length(1);
+    });
+
+  cy.get("eox-jsonform").then(([form]) => {
+    form.value = { ...form.value, feature: null };
+  });
+
+  cy.get("eox-jsonform")
+    .shadow()
+    .find("eox-drawtools")
+    .eq(1)
+    .should(([selectDraw]) => {
+      expect(selectDraw.drawnFeatures).to.have.length(0);
+    });
+}

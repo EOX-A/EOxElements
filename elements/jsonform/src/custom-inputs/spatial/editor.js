@@ -118,7 +118,7 @@ export class SpatialEditor extends AbstractEditor {
 
         if (!firstLoad && currentVal) {
           firstLoad = true;
-          const dataProjection = drawtoolsEl.projection;
+          const dataProjection = this.schema?.options?.drawtools?.projection;
           if (isWKT(this.schema)) {
             if (typeof currentVal === "string" && currentVal.trim()) {
               drawtoolsEl.handleFeatureChange(currentVal, true, false, false, {
@@ -297,7 +297,7 @@ export class SpatialEditor extends AbstractEditor {
     super.setValue(value, initial);
     if (!this.input) return;
     if (isSelection(this.schema)) {
-      if (value && typeof this.input.selectFeatures === "function") {
+      if (typeof this.input.selectFeatures === "function") {
         this.input.updateComplete.then(() => {
           this.input.selectFeatures(value, {
             featureProperty: this.schema?.options?.featureProperty,
@@ -306,7 +306,7 @@ export class SpatialEditor extends AbstractEditor {
       }
       return;
     }
-    const dataProjection = this.input.projection;
+    const dataProjection = this.schema?.options?.drawtools?.projection;
     const parseOptions = {
       fitView: !this.schema?.options?.drawtools?.for,
       ...(dataProjection ? { dataProjection } : {}),
