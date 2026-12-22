@@ -112,8 +112,8 @@ export const testGlobeWMSOptions = () => {
 /**
  * Verifies that `CanvasTiles` waits for async `DataTile` sources in `"loading"`
  * state before capturing the rendered WebGL canvas, renders polar `EPSG:4326`
- * segments via `EOX:GLOBE_POLE` with non-empty pixels, and aborts queued jobs
- * cleanly without leaking request counters.
+ * segments via `EOX:GLOBE_POLE` with non-empty pixels, aborts queued jobs
+ * cleanly without leaking request counters, and skips tiles og cleared.
  */
 export const testGlobePolarAndAsyncCanvasTiles = () => {
   cy.mount(html`<eox-map .layers=${[]} .controls=${{}}></eox-map>`);
@@ -186,6 +186,14 @@ export const testGlobePolarAndAsyncCanvasTiles = () => {
       createGlobusLayer(mainLayer, pool, mapEl)
     );
     expect(canvasTilesLayer).to.be.instanceOf(CanvasTiles);
+
+    // og clears a queued tile it no longer shows; drawing it is skipped.
+    const applyCleared = cy.spy();
+    await canvasTilesLayer.drawTile(
+      /** @type {any} */ ({ layer: null, segment: null }),
+      applyCleared,
+    );
+    expect(applyCleared, "cleared tile drawn").not.to.have.been.called;
 
     let capturedCanvas = /** @type {HTMLCanvasElement | null} */ (null);
     const polarMaterial = /** @type {any} */ ({
