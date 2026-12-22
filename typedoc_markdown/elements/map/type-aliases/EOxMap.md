@@ -8,4 +8,4 @@
 
 > **EOxMap** = `eoxMap`
 
-Defined in: [elements/map/src/typings.d.ts:3](https://github.com/EOX-A/EOxElements/blob/164f419f9507d1785e87ffa5380115b2c84ab001/elements/map/src/typings.d.ts#L3)
+Defined in: [elements/map/src/typings.d.ts:3](https://github.com/EOX-A/EOxElements/blob/3baa66bc69a8f735956161ff7c964014e8fd74f9/elements/map/src/typings.d.ts#L3)
