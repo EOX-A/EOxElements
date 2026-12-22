@@ -13,6 +13,7 @@ import {
   ImportFeaturesWithEditorStory,
   SelectFeatureStory,
   MultiFeaturesSelectStory,
+  ProgrammaticFeatureSelectStory,
   FeaturesProjectionStory,
   FormatStory,
   ContinuousDrawingStory,
@@ -107,6 +108,19 @@ export const SelectFeature = SelectFeatureStory;
  * Showcasing the combination of `multiple-features`, `show-list` and `layer-id` attributes or properties, allowing the selection of multiple features.
  */
 export const MultiFeaturesSelect = MultiFeaturesSelectStory;
+
+/**
+ * Use `selectFeatures(values, { featureProperty })` to programmatically select or restore features from the configured `layer-id` layer (waiting automatically if the Vector or VectorTile layer is still loading) without attributing the change as user activity. Pass an empty array or `null` to clear the selection.
+ *
+ * ```js
+ * const drawtools = document.querySelector('eox-drawtools[for="eox-map#programmatic-select"]');
+ * await drawtools.updateComplete;
+ * drawtools.selectFeatures(["East Siberian taiga"], {
+ *   featureProperty: "ECO_NAME",
+ * });
+ * ```
+ */
+export const ProgrammaticFeatureSelect = ProgrammaticFeatureSelectStory;
 
 /**
  * The `projection` attribute/property controls in which projection the drawn features are emitted
