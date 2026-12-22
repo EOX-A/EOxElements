@@ -8,6 +8,9 @@ import StacFields from "@radiantearth/stac-fields";
  * @returns {Array<any>|undefined} A promise that resolves to the formatted STAC object.
  */
 function parseSTAC(stac) {
+  if (!stac || typeof stac !== "object") {
+    return undefined;
+  }
   // Check the type of the STAC object and format accordingly.
   if (stac.type === "Catalog") {
     // Format and return the STAC catalog.
