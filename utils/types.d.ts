@@ -3,7 +3,18 @@ declare module "*.css?inline" {
   export default content;
 }
 
-export declare function addCommonStylesheet(): void;
+export interface AddCommonStylesheetOptions {
+  /**
+   * Whether to inject external font CDN requests (`@import` and `@font-face`).
+   * Defaults to `true` unless disabled via `globalThis.__EOX_DISABLE_EXTERNAL_FONTS__ = true`
+   * or `<meta name="eox-external-fonts" content="false">`.
+   */
+  externalFonts?: boolean;
+}
+
+export declare function addCommonStylesheet(
+  options?: AddCommonStylesheetOptions,
+): void;
 
 export declare function getElement(
   stringOrElement: string | HTMLElement | undefined,
