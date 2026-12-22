@@ -81,6 +81,7 @@ export type OLAdvancedSources = {
   WMTSCapabilities: typeof import("./custom/sources/WMTSCapabilities").default;
   FlatGeoBuf: typeof import("./custom/sources/FlatGeoBuf").default;
   GeoParquet: typeof import("./custom/sources/GeoParquet").default;
+  Shapefile: typeof import("./custom/sources/Shapefile").default;
   Cluster: typeof import("./custom/sources/Cluster").default;
 };
 
@@ -174,6 +175,7 @@ export type EoxLayer =
   | EOxLayerType<"Vector", "Vector">
   | EOxLayerType<"Vector", "FlatGeoBuf">
   | EOxLayerType<"Vector", "GeoParquet">
+  | EOxLayerType<"Vector", "Shapefile">
   | EOxLayerType<"Vector", "Cluster">
   | EOxLayerType<"VectorImage", "Vector">
   | EOxLayerType<"Heatmap", "Vector">
