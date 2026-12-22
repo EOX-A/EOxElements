@@ -1,8 +1,8 @@
 /**
- * Passes an already-fetched STAC record object directly to `eox-stacinfo` via
- * the `data` property, avoiding any client-side `fetch()` call. This is ideal
- * for sandboxed environments (such as MCP Apps) or when STAC metadata is
- * already available in memory.
+ * Passes an already-fetched STAC record directly to `eox-stacinfo` via the
+ * `data` property (or as a stringified JSON `data` attribute), avoiding any
+ * client-side `fetch()` call. This is ideal for sandboxed environments (such as
+ * MCP Apps) or when STAC metadata is already available in memory.
  *
  * ```html
  * <eox-stacinfo></eox-stacinfo>

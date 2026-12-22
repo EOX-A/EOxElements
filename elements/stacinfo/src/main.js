@@ -39,7 +39,7 @@ import "./components/shadow";
  * Under the hood, this element uses [stac-fields](https://github.com/stac-utils/stac-fields) for parsing and pre-formatting properties.
  *
  * #### Usage
- * Place `<eox-stacinfo></eox-stacinfo>` in your application and set the `for` property to a valid STAC resource URL, or pass an already-fetched STAC JSON record directly via the `data` property (or as an object to `for`) to avoid client-side `fetch()`. The element will parse the STAC resource and display its properties in configurable sections.
+ * Place `<eox-stacinfo></eox-stacinfo>` in your application and set the `for` property to a valid STAC resource URL, or pass an already-fetched STAC JSON record directly via the `data` property/stringified JSON attribute (or as an object to `for`) to avoid client-side `fetch()`. The element will parse the STAC resource and display its properties in configurable sections.
  *
  * Each section (`header`, `tags`, `body`, `featured`, `footer`) accepts an array of strings (property keys) or `Filter` objects. These can be passed as properties or stringified JSON attributes.
  *
@@ -76,7 +76,7 @@ export class EOxStacInfo extends LitElement {
       allowHtml: { attribute: "allow-html", type: Boolean },
       unstyled: { attribute: "unstyled", type: Boolean },
       for: { attribute: "for", type: String },
-      data: { attribute: false, type: Object },
+      data: { type: Object },
       header: { type: Array },
       tags: { type: Array },
       body: { type: Array },
@@ -109,8 +109,8 @@ export class EOxStacInfo extends LitElement {
     this.for = "";
 
     /**
-     * An already-fetched STAC JSON object/record to parse and display directly without fetching
-     * @type {Record<string, any> | null}
+     * An already-fetched STAC JSON object/record (or stringified JSON attribute) to parse and display directly without fetching
+     * @type {Record<string, any> | string | null}
      */
     this.data = null;
 
@@ -183,27 +183,17 @@ export class EOxStacInfo extends LitElement {
     if (
       _changedProperties.has("data") &&
       this.data &&
-      typeof this.data === "object"
+      (typeof this.data === "object" || typeof this.data === "string")
     ) {
-      loadSTAC(
-        this,
-        /** @type {Record<string, any> & {type: string}} */ (this.data),
-      );
+      loadSTAC(this, this.data);
     } else if (_changedProperties.has("for") && this.for) {
       if (typeof this.for === "object") {
-        loadSTAC(
-          this,
-          /** @type {Record<string, any> & {type: string}} */ (this.for),
-        );
+        loadSTAC(this, this.for);
       } else {
         fetchSTAC(this);
       }
     } else if (_changedProperties.has("allowHtml") && this._rawStac) {
-      loadSTAC(
-        this,
-        /** @type {Record<string, any> & {type: string}} */ (this._rawStac),
-        { dispatchLoaded: false },
-      );
+      loadSTAC(this, this._rawStac, { dispatchLoaded: false });
     }
 
     if (_changedProperties.has("stacInfo")) {

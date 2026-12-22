@@ -73,6 +73,30 @@ const DirectDataTest = () => {
     .within(() => {
       cy.get("header").should("contain.text", "Object via For");
     });
+
+  // Also test passing a stringified JSON record via the `data` HTML attribute
+  cy.get("eox-stacinfo").then(($el) => {
+    $el[0].setAttribute(
+      "data",
+      JSON.stringify({
+        type: "Collection",
+        id: "attr-collection",
+        title: "Stringified Attribute Collection",
+      }),
+    );
+  });
+
+  cy.wrap(loadedSpy).should("have.been.calledThrice");
+  cy.wrap(fetchSpy).should("not.have.been.called");
+
+  cy.get("eox-stacinfo")
+    .shadow()
+    .within(() => {
+      cy.get("header").should(
+        "contain.text",
+        "Stringified Attribute Collection",
+      );
+    });
 };
 
 export default DirectDataTest;
