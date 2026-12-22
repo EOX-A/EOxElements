@@ -1,4 +1,4 @@
-import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./lit-Dt0tyVZI.js";import{a as r,n as i}from"./enums-2cOls5RJ.js";import{t as a}from"./taggedTemplateLiteral-8F0WHLkG.js";var o;function ee(){return(ee=e((()=>{n(),r(),o={args:{for:`eox-map#only-date`,storyAdditionalComponents:{"eox-map":{id:`only-date`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,format:i.format}}},render:e=>t`
+import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./lit-Dt0tyVZI.js";import{t as ee,ut as te}from"./helpers-C6UXVrlw.js";import{a as r,n as i}from"./enums-2cOls5RJ.js";import{t as a}from"./taggedTemplateLiteral-8F0WHLkG.js";var ne;function re(){return(re=e((()=>{n(),r(),ne={args:{for:`eox-map#only-date`,storyAdditionalComponents:{"eox-map":{id:`only-date`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,format:i.format}}},render:e=>t`
     <eox-map
       style="width: 100%; height: 500px;"
       id=${e.storyAdditionalComponents[`eox-map`].id}
@@ -17,7 +17,7 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
         .format=${e.storyAdditionalComponents[`eox-timecontrol-date`].format}
       ></eox-timecontrol-date>
     </eox-timecontrol>
-  `}})))()}var s;function te(){return(te=e((()=>{n(),r(),s={args:{showUTC:!0,initDate:`first`,for:`eox-map#editable-date`,layerIdKey:i.layerIdKey,titleKey:i.titleKey,select:e=>console.log(`Selected date range:`,e.detail.date),storyAdditionalComponents:{"eox-map":{id:`editable-date`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,format:`YYYY-MM-DD`,navigation:!0,editable:!0},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,popup:!0,position:[`bottom`,`left`],showDots:!0}}},render:e=>t`
+  `}})))()}var ie;function ae(){return(ae=e((()=>{n(),r(),ie={args:{showUTC:!0,initDate:`first`,for:`eox-map#editable-date`,layerIdKey:i.layerIdKey,titleKey:i.titleKey,select:e=>console.log(`Selected date range:`,e.detail.date),storyAdditionalComponents:{"eox-map":{id:`editable-date`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,format:`YYYY-MM-DD`,navigation:!0,editable:!0},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,popup:!0,position:[`bottom`,`left`],showDots:!0}}},render:e=>t`
     <eox-map
       style="width: 100%; height: 500px;"
       id=${e.storyAdditionalComponents[`eox-map`].id}
@@ -44,7 +44,7 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
         .position=${e.storyAdditionalComponents[`eox-timecontrol-picker`].position}
       ></eox-timecontrol-picker>
     </eox-timecontrol>
-  `}})))()}var ne;function re(){return(re=e((()=>{n(),r(),ne={args:{layerIdKey:i.layerIdKey,for:`eox-map#date-with-navigation`,storyAdditionalComponents:{"eox-map":{id:`date-with-navigation`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,format:i.format,navigation:!0}}},render:e=>t`
+  `}})))()}var oe;function se(){return(se=e((()=>{n(),r(),oe={args:{layerIdKey:i.layerIdKey,for:`eox-map#date-with-navigation`,storyAdditionalComponents:{"eox-map":{id:`date-with-navigation`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,format:i.format,navigation:!0}}},render:e=>t`
     <eox-map
       style="width: 100%; height: 500px;"
       id=${e.storyAdditionalComponents[`eox-map`].id}
@@ -64,7 +64,7 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
         .navigation=${e.storyAdditionalComponents[`eox-timecontrol-date`].navigation}
       ></eox-timecontrol-date>
     </eox-timecontrol>
-  `}})))()}var ie;function ae(){return(ae=e((()=>{n(),r(),ie={args:{layerIdKey:i.layerIdKey,for:`eox-map#date-picker-popup`,select:e=>{console.log(e.detail)},storyAdditionalComponents:{"eox-map":{id:`date-picker-popup`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,format:i.format,navigation:!0},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,format:i.format,showDots:!0,popup:!0}}},render:e=>t`
+  `}})))()}var ce;function le(){return(le=e((()=>{n(),r(),ce={args:{layerIdKey:i.layerIdKey,for:`eox-map#date-picker-popup`,select:e=>{console.log(e.detail)},storyAdditionalComponents:{"eox-map":{id:`date-picker-popup`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,format:i.format,navigation:!0},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,format:i.format,showDots:!0,popup:!0}}},render:e=>t`
     <style>
       eox-map {
         width: 100%;
@@ -95,7 +95,7 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
         .popup=${e.storyAdditionalComponents[`eox-timecontrol-picker`].popup}
       ></eox-timecontrol-picker>
     </eox-timecontrol>
-  `}})))()}var oe;function se(){return(se=e((()=>{n(),r(),oe={args:{layerIdKey:i.layerIdKey,for:`eox-map#date-picker-standalone`,select:e=>{console.log(e.detail)},storyAdditionalComponents:{"eox-map":{id:`date-picker-standalone`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,format:i.format,showDots:!0}}},render:e=>t`
+  `}})))()}var ue;function de(){return(de=e((()=>{n(),r(),ue={args:{layerIdKey:i.layerIdKey,for:`eox-map#date-picker-standalone`,select:e=>{console.log(e.detail)},storyAdditionalComponents:{"eox-map":{id:`date-picker-standalone`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,format:i.format,showDots:!0}}},render:e=>t`
     <eox-map
       style="width: 100%; height: 500px;"
       id=${e.storyAdditionalComponents[`eox-map`].id}
@@ -117,7 +117,7 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
         .showDots=${e.storyAdditionalComponents[`eox-timecontrol-picker`].showDots}
       ></eox-timecontrol-picker>
     </eox-timecontrol>
-  `}})))()}var ce;function le(){return(le=e((()=>{n(),r(),ce={args:{layerIdKey:i.layerIdKey,for:`eox-map#timeline`,select:e=>{console.log(e.detail)},storyAdditionalComponents:{"eox-map":{id:`timeline`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-timeline":{storyImport:!1,storySlot:!0},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,navigation:!0},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,showDots:!0,popup:!0,showItems:!0}}},render:e=>t`
+  `}})))()}var fe;function pe(){return(pe=e((()=>{n(),r(),fe={args:{layerIdKey:i.layerIdKey,for:`eox-map#timeline`,select:e=>{console.log(e.detail)},storyAdditionalComponents:{"eox-map":{id:`timeline`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-timeline":{storyImport:!1,storySlot:!0},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,navigation:!0},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,showDots:!0,popup:!0,showItems:!0}}},render:e=>t`
     <eox-map
       style="width: 100%; height: 500px;"
       id=${e.storyAdditionalComponents[`eox-map`].id}
@@ -143,7 +143,7 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
         .showItems=${e.storyAdditionalComponents[`eox-timecontrol-picker`].showItems}
       ></eox-timecontrol-picker>
     </eox-timecontrol>
-  `}})))()}var ue,de;function fe(){return(fe=e((()=>{n(),r(),de={args:{layerIdKey:i.layerIdKey,titleKey:i.titleKey,externalMapRendering:!0,animate:!0,for:`eox-map#external-map-rendering-mosaic`,select:e=>{console.log(e.detail)},storyAdditionalComponents:{"eox-map":{id:`external-map-rendering-mosaic`,zoom:10,center:[12,42]},"eox-timecontrol-timeline":{storyImport:!1,storySlot:!0},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,navigation:!0,format:`YYYY-MM-DD HH:mm:ss`},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,range:!0,showDots:!0,showItems:!0,popup:!0}}},render:e=>t(ue||=a([`
+  `}})))()}var me,he;function ge(){return(ge=e((()=>{n(),r(),he={args:{layerIdKey:i.layerIdKey,titleKey:i.titleKey,externalMapRendering:!0,animate:!0,for:`eox-map#external-map-rendering-mosaic`,select:e=>{console.log(e.detail)},storyAdditionalComponents:{"eox-map":{id:`external-map-rendering-mosaic`,zoom:10,center:[12,42]},"eox-timecontrol-timeline":{storyImport:!1,storySlot:!0},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,navigation:!0,format:`YYYY-MM-DD HH:mm:ss`},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,range:!0,showDots:!0,showItems:!0,popup:!0}}},render:e=>t(me||=a([`
     <eox-map
       style="width: 100%; height: 500px;"
       id=`,`
@@ -310,7 +310,29 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
       };
       externalStorySetup();
     <\/script>
-  `]),e.storyAdditionalComponents[`eox-map`].id,e.storyAdditionalComponents[`eox-map`].zoom,e.storyAdditionalComponents[`eox-map`].center,e.for,e.layerIdKey,e.titleKey,e.filters,e.externalMapRendering,e.select,e.storyAdditionalComponents[`eox-timecontrol-date`].format,e.storyAdditionalComponents[`eox-timecontrol-date`].navigation,e.storyAdditionalComponents[`eox-timecontrol-picker`].range,e.storyAdditionalComponents[`eox-timecontrol-picker`].showDots,e.storyAdditionalComponents[`eox-timecontrol-picker`].showItems,e.storyAdditionalComponents[`eox-timecontrol-picker`].popup)}})))()}var pe,me;function he(){return(he=e((()=>{n(),r(),me={args:{layerIdKey:i.layerIdKey,titleKey:i.titleKey,filters:i.filters,externalMapRendering:!0,animate:!0,for:`eox-map#external-map-rendering-mosaic`,select:e=>{console.log(e.detail)},storyAdditionalComponents:{"eox-map":{id:`external-map-rendering-mosaic`,zoom:10,center:[12,42]},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,navigation:!0},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,range:!0,showDots:!0,popup:!0},"eox-timecontrol-timeline":{storyImport:!1,storySlot:!0},"eox-itemfilter":{storySlot:!0}}},render:e=>t(pe||=a([`
+  `]),e.storyAdditionalComponents[`eox-map`].id,e.storyAdditionalComponents[`eox-map`].zoom,e.storyAdditionalComponents[`eox-map`].center,e.for,e.layerIdKey,e.titleKey,e.filters,e.externalMapRendering,e.select,e.storyAdditionalComponents[`eox-timecontrol-date`].format,e.storyAdditionalComponents[`eox-timecontrol-date`].navigation,e.storyAdditionalComponents[`eox-timecontrol-picker`].range,e.storyAdditionalComponents[`eox-timecontrol-picker`].showDots,e.storyAdditionalComponents[`eox-timecontrol-picker`].showItems,e.storyAdditionalComponents[`eox-timecontrol-picker`].popup)}})))()}var o,_e,s,c,ve;function ye(){return(ye=e((()=>{n(),ee(),r(),te(`EPSG:3035`,`+proj=laea +lat_0=52 +lon_0=10 +x_0=4321000 +y_0=3210000 +ellps=GRS80 +units=m +no_defs`),o=[`2022-12-05`,`2023-04-10`],[_e,s]=i.layers,c=e=>[_e,{...s,properties:{...s.properties,timeControlValues:o.map(e=>({date:e}))},opacity:.65,source:{...s.source,projection:`EPSG:3857`,params:{...s.source.params,TIME:e}}}],ve={render:()=>t`
+    <p>
+      The map shows wind at 10 m over Germany on 5 December 2022. Click
+      <strong>Timelapse</strong> to compare it with 10 April 2023 in EPSG:3035.
+    </p>
+    <eox-map
+      id="timelapse-germany"
+      style="width: 100%; height: 400px;"
+      projection="EPSG:3035"
+      .center=${[4321e3,321e4]}
+      .zoom=${6}
+      .layers=${c(o[0])}
+    ></eox-map>
+    <eox-timecontrol
+      for="eox-map#timelapse-germany"
+      external-map-rendering
+      .initDate=${o}
+    >
+      <eox-timecontrol-timelapse
+        @export=${({detail:e})=>e.generate({mapLayers:o.map(e=>({date:e,layers:c(e)}))})}
+      ></eox-timecontrol-timelapse>
+    </eox-timecontrol>
+  `}})))()}var be,l;function xe(){return(xe=e((()=>{n(),r(),l={args:{layerIdKey:i.layerIdKey,titleKey:i.titleKey,filters:i.filters,externalMapRendering:!0,animate:!0,for:`eox-map#external-map-rendering-mosaic`,select:e=>{console.log(e.detail)},storyAdditionalComponents:{"eox-map":{id:`external-map-rendering-mosaic`,zoom:10,center:[12,42]},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,navigation:!0},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,range:!0,showDots:!0,popup:!0},"eox-timecontrol-timeline":{storyImport:!1,storySlot:!0},"eox-itemfilter":{storySlot:!0}}},render:e=>t(be||=a([`
     <eox-map
       style="width: 100%; height: 500px;"
       id=`,`
@@ -487,7 +509,7 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
       };
       dateFilterStorySetup();
     <\/script>
-  `]),e.storyAdditionalComponents[`eox-map`].id,e.storyAdditionalComponents[`eox-map`].zoom,e.storyAdditionalComponents[`eox-map`].center,e.for,e.layerIdKey,e.titleKey,e.externalMapRendering,e.select,e.storyAdditionalComponents[`eox-timecontrol-date`].navigation,e.storyAdditionalComponents[`eox-timecontrol-picker`].range,e.storyAdditionalComponents[`eox-timecontrol-picker`].showDots,e.storyAdditionalComponents[`eox-timecontrol-picker`].popup,!0,`id`,!1,e.filters)}})))()}var ge,_e;function ve(){return(ve=e((()=>{n(),r(),_e={args:{layerIdKey:i.layerIdKey,titleKey:i.titleKey,filters:i.filters,externalMapRendering:!0,animate:!0,for:`eox-map#external-map-rendering-mosaic`,select:e=>{console.log(e.detail)},storyAdditionalComponents:{"eox-map":{id:`external-map-rendering-mosaic`,zoom:10,center:[12,42]},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,navigation:!0},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,range:!0,showDots:!0,popup:!0},"eox-timecontrol-timeline":{storyImport:!1,storySlot:!0},"eox-timecontrol-timelapse":{storyImport:!1,storySlot:!0},"eox-itemfilter":{storySlot:!0}}},render:e=>t(ge||=a([`
+  `]),e.storyAdditionalComponents[`eox-map`].id,e.storyAdditionalComponents[`eox-map`].zoom,e.storyAdditionalComponents[`eox-map`].center,e.for,e.layerIdKey,e.titleKey,e.externalMapRendering,e.select,e.storyAdditionalComponents[`eox-timecontrol-date`].navigation,e.storyAdditionalComponents[`eox-timecontrol-picker`].range,e.storyAdditionalComponents[`eox-timecontrol-picker`].showDots,e.storyAdditionalComponents[`eox-timecontrol-picker`].popup,!0,`id`,!1,e.filters)}})))()}var Se,u;function d(){return(d=e((()=>{n(),r(),u={args:{layerIdKey:i.layerIdKey,titleKey:i.titleKey,filters:i.filters,externalMapRendering:!0,animate:!0,for:`eox-map#external-map-rendering-mosaic`,select:e=>{console.log(e.detail)},storyAdditionalComponents:{"eox-map":{id:`external-map-rendering-mosaic`,zoom:10,center:[12,42]},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,navigation:!0},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,range:!0,showDots:!0,popup:!0},"eox-timecontrol-timeline":{storyImport:!1,storySlot:!0},"eox-timecontrol-timelapse":{storyImport:!1,storySlot:!0},"eox-itemfilter":{storySlot:!0}}},render:e=>t(Se||=a([`
     <eox-map
       style="width: 100%; height: 500px;"
       id=`,`
@@ -680,7 +702,7 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
       };
       expertStorySetup();
     <\/script>
-  `]),e.storyAdditionalComponents[`eox-map`].id,e.storyAdditionalComponents[`eox-map`].zoom,e.storyAdditionalComponents[`eox-map`].center,e.for,e.layerIdKey,e.titleKey,e.externalMapRendering,e.select,e.storyAdditionalComponents[`eox-timecontrol-date`].navigation,e.storyAdditionalComponents[`eox-timecontrol-picker`].range,e.storyAdditionalComponents[`eox-timecontrol-picker`].showDots,e.storyAdditionalComponents[`eox-timecontrol-picker`].popup,!0,`id`,!1,e.filters)}})))()}function ye(e,t){return[{id:`monthly-observations`,timeControlValues:Array.from({length:t},(t,n)=>({date:new Date(Date.UTC(e,9+n,4)).toISOString()}))}]}var be;function c(){return(c=e((()=>{n(),be={args:{narrowControlValues:ye(2018,90),manyYearsControlValues:ye(1900,1506)},render:e=>t`
+  `]),e.storyAdditionalComponents[`eox-map`].id,e.storyAdditionalComponents[`eox-map`].zoom,e.storyAdditionalComponents[`eox-map`].center,e.for,e.layerIdKey,e.titleKey,e.externalMapRendering,e.select,e.storyAdditionalComponents[`eox-timecontrol-date`].navigation,e.storyAdditionalComponents[`eox-timecontrol-picker`].range,e.storyAdditionalComponents[`eox-timecontrol-picker`].showDots,e.storyAdditionalComponents[`eox-timecontrol-picker`].popup,!0,`id`,!1,e.filters)}})))()}function f(e,t){return[{id:`monthly-observations`,timeControlValues:Array.from({length:t},(t,n)=>({date:new Date(Date.UTC(e,9+n,4)).toISOString()}))}]}var p;function m(){return(m=e((()=>{n(),p={args:{narrowControlValues:f(2018,90),manyYearsControlValues:f(1900,1506)},render:e=>t`
     <p>Drag either panel's bottom-right corner to resize its slider.</p>
     <h3>Partial first and last years (2018–2026)</h3>
     <div
@@ -702,7 +724,7 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
         <eox-timecontrol-slider></eox-timecontrol-slider>
       </eox-timecontrol>
     </div>
-  `}})))()}var l;function u(){return(u=e((()=>{n(),r(),l={args:{layerIdKey:i.layerIdKey,for:`eox-map#slider`,storyAdditionalComponents:{"eox-map":{id:`slider`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,format:i.format,navigation:!0},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,showDots:!0,popup:!0},"eox-timecontrol-slider":{storyImport:!1,storySlot:!0,animateOnClickInterval:`0.3s`}}},render:e=>t`
+  `}})))()}var h;function g(){return(g=e((()=>{n(),r(),h={args:{layerIdKey:i.layerIdKey,for:`eox-map#slider`,storyAdditionalComponents:{"eox-map":{id:`slider`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,format:i.format,navigation:!0},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,showDots:!0,popup:!0},"eox-timecontrol-slider":{storyImport:!1,storySlot:!0,animateOnClickInterval:`0.3s`}}},render:e=>t`
     <eox-map
       style="width: 100%; height: 500px;"
       id=${e.storyAdditionalComponents[`eox-map`].id}
@@ -732,7 +754,7 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
         .animateOnClickInterval=${e.storyAdditionalComponents[`eox-timecontrol-slider`].animateOnClickInterval}
       ></eox-timecontrol-slider>
     </eox-timecontrol>
-  `}})))()}var d;function f(){return(f=e((()=>{n(),r(),d={args:{layerIdKey:i.layerIdKey,titleKey:i.titleKey,filters:i.filters,externalMapRendering:i.externalMapRendering,for:`eox-map#timeline`,updateView:e=>{console.log(e.detail)},storyAdditionalComponents:{"eox-map":{id:`timeline`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-timeline":{storyImport:!1,storySlot:!0},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,navigation:!0},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,showDots:!0,popup:!0}}},render:e=>t`
+  `}})))()}var _;function v(){return(v=e((()=>{n(),r(),_={args:{layerIdKey:i.layerIdKey,titleKey:i.titleKey,filters:i.filters,externalMapRendering:i.externalMapRendering,for:`eox-map#timeline`,updateView:e=>{console.log(e.detail)},storyAdditionalComponents:{"eox-map":{id:`timeline`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-timeline":{storyImport:!1,storySlot:!0},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,navigation:!0},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,showDots:!0,popup:!0}}},render:e=>t`
     <eox-map
       style="width: 100%; height: 500px;"
       id=${e.storyAdditionalComponents[`eox-map`].id}
@@ -757,7 +779,7 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
         .popup=${e.storyAdditionalComponents[`eox-timecontrol-picker`].popup}
       ></eox-timecontrol-picker>
     </eox-timecontrol>
-  `}})))()}var p;function m(){return(m=e((()=>{n(),r(),p={argTypes:{showItems:{control:{type:`boolean`},description:`Whether to show the items popup card when hovering over available dates.`},itemTitleKey:{control:{type:`select`},options:[void 0,`cloudCoverage`,`layerName`,`itemId`,`id`],description:"Property key on the timeline item used as the primary title in the card (e.g. `cloudCoverage`, `layerName`, `itemId`, `id`)."},showTime:{control:{type:`boolean`},description:`Whether to show time in the popup items card (automatically omitted for date-only items).`},timeFormat:{control:{type:`text`},description:`Format string for time display in the popup items card.`}},args:{layerIdKey:i.layerIdKey,navigation:!0,popup:!0,showItems:!0,itemTitleKey:void 0,showTime:!0,timeFormat:`HH:mm`,for:`eox-map#date-picker-popup`,select:e=>{console.log(e.detail)},storyAdditionalComponents:{"eox-map":{id:`date-picker-popup`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,format:i.format,navigation:!0},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,format:i.format,showDots:!0,popup:!0,showItems:!0,itemTitleKey:void 0,showTime:!0,timeFormat:`HH:mm`}}},render:e=>t`
+  `}})))()}var y;function b(){return(b=e((()=>{n(),r(),y={argTypes:{showItems:{control:{type:`boolean`},description:`Whether to show the items popup card when hovering over available dates.`},itemTitleKey:{control:{type:`select`},options:[void 0,`cloudCoverage`,`layerName`,`itemId`,`id`],description:"Property key on the timeline item used as the primary title in the card (e.g. `cloudCoverage`, `layerName`, `itemId`, `id`)."},showTime:{control:{type:`boolean`},description:`Whether to show time in the popup items card (automatically omitted for date-only items).`},timeFormat:{control:{type:`text`},description:`Format string for time display in the popup items card.`}},args:{layerIdKey:i.layerIdKey,navigation:!0,popup:!0,showItems:!0,itemTitleKey:void 0,showTime:!0,timeFormat:`HH:mm`,for:`eox-map#date-picker-popup`,select:e=>{console.log(e.detail)},storyAdditionalComponents:{"eox-map":{id:`date-picker-popup`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,format:i.format,navigation:!0},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,format:i.format,showDots:!0,popup:!0,showItems:!0,itemTitleKey:void 0,showTime:!0,timeFormat:`HH:mm`}}},render:e=>t`
     <eox-map
       style="width: 100%; height: 500px;"
       id=${e.storyAdditionalComponents[`eox-map`].id}
@@ -788,7 +810,7 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
         .propertyTransform=${e.propertyTransform??e.storyAdditionalComponents[`eox-timecontrol-picker`].propertyTransform}
       ></eox-timecontrol-picker>
     </eox-timecontrol>
-  `}})))()}var h;function g(){return(g=e((()=>{n(),r(),h={args:{layerIdKey:i.layerIdKey,titleKey:i.titleKey,filters:i.filters,navigation:!0,popup:!0,position:[`bottom`,`left`],select:e=>{console.log(e.detail)},storyAdditionalComponents:{"eox-timecontrol-date":{storyImport:!1,storySlot:!0,format:i.format,navigation:!0},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,format:i.format,showDots:!0,popup:!0,position:[`bottom`,`left`]},"eox-timecontrol-timeline":{storyImport:!1,storySlot:!0},"eox-timecontrol-slider":{storyImport:!1,storySlot:!0},"eox-itemfilter":{storyImport:!1,storySlot:!0}}},render:e=>t`
+  `}})))()}var x;function S(){return(S=e((()=>{n(),r(),x={args:{layerIdKey:i.layerIdKey,titleKey:i.titleKey,filters:i.filters,navigation:!0,popup:!0,position:[`bottom`,`left`],select:e=>{console.log(e.detail)},storyAdditionalComponents:{"eox-timecontrol-date":{storyImport:!1,storySlot:!0,format:i.format,navigation:!0},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,format:i.format,showDots:!0,popup:!0,position:[`bottom`,`left`]},"eox-timecontrol-timeline":{storyImport:!1,storySlot:!0},"eox-timecontrol-slider":{storyImport:!1,storySlot:!0},"eox-itemfilter":{storyImport:!1,storySlot:!0}}},render:e=>t`
     <eox-timecontrol
       .layerIdKey=${e.layerIdKey}
       .titleKey=${e.titleKey}
@@ -826,7 +848,7 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
         style="width: 600px; margin-top: 10px;"
       ></eox-timecontrol-slider>
     </eox-timecontrol>
-  `}})))()}var _;function v(){return(v=e((()=>{n(),r(),_={args:{for:`eox-map#date-with-init-date`,initDate:[`2021-02-28`],storyAdditionalComponents:{"eox-map":{id:`date-with-init-date`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,format:`D. MMMM YYYY`}},select:e=>{console.log(e.detail)}},render:e=>t`
+  `}})))()}var C;function w(){return(w=e((()=>{n(),r(),C={args:{for:`eox-map#date-with-init-date`,initDate:[`2021-02-28`],storyAdditionalComponents:{"eox-map":{id:`date-with-init-date`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,format:`D. MMMM YYYY`}},select:e=>{console.log(e.detail)}},render:e=>t`
     <eox-map
       style="width: 100%; height: 500px;"
       id=${e.storyAdditionalComponents[`eox-map`].id}
@@ -847,7 +869,7 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
         .format=${e.storyAdditionalComponents[`eox-timecontrol-date`].format}
       ></eox-timecontrol-date>
     </eox-timecontrol>
-  `}})))()}var y;function b(){return(b=e((()=>{n(),r(),y={args:{layerIdKey:i.layerIdKey,for:`eox-map#date-in-utc`,showUTC:!0,select:e=>{console.log(e.detail)},storyAdditionalComponents:{"eox-map":{id:`date-in-utc`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,format:`YYYY-MM-DDTHH:mm:ss`,navigation:!0},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,format:i.format,showDots:!0,popup:!0}}},render:e=>t`
+  `}})))()}var T;function E(){return(E=e((()=>{n(),r(),T={args:{layerIdKey:i.layerIdKey,for:`eox-map#date-in-utc`,showUTC:!0,select:e=>{console.log(e.detail)},storyAdditionalComponents:{"eox-map":{id:`date-in-utc`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-date":{storyImport:!1,storySlot:!0,format:`YYYY-MM-DDTHH:mm:ss`,navigation:!0},"eox-timecontrol-picker":{storyImport:!1,storySlot:!0,format:i.format,showDots:!0,popup:!0}}},render:e=>t`
     <style>
       eox-map {
         width: 100%;
@@ -879,7 +901,7 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
         .popup=${e.storyAdditionalComponents[`eox-timecontrol-picker`].popup}
       ></eox-timecontrol-picker>
     </eox-timecontrol>
-  `}})))()}var x;function S(){return(S=e((()=>{n(),r(),x={args:{layerIdKey:i.layerIdKey,for:`eox-map#timeline-selection-duration`,storyAdditionalComponents:{"eox-map":{id:`timeline-selection-duration`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-timeline":{storyImport:!1,storySlot:!0,selectionDuration:{months:1}}}},render:e=>t`
+  `}})))()}var D;function O(){return(O=e((()=>{n(),r(),D={args:{layerIdKey:i.layerIdKey,for:`eox-map#timeline-selection-duration`,storyAdditionalComponents:{"eox-map":{id:`timeline-selection-duration`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-timeline":{storyImport:!1,storySlot:!0,selectionDuration:{months:1}}}},render:e=>t`
     <eox-map
       style="width: 100%; height: 500px;"
       id=${e.storyAdditionalComponents[`eox-map`].id}
@@ -898,7 +920,7 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
         .selectionDuration=${e.storyAdditionalComponents[`eox-timecontrol-timeline`].selectionDuration}
       ></eox-timecontrol-timeline>
     </eox-timecontrol>
-  `}})))()}var C;function w(){return(w=e((()=>{n(),r(),C={args:{layerIdKey:i.layerIdKey,for:`eox-map#timeline-selection-resizable`,storyAdditionalComponents:{"eox-map":{id:`timeline-selection-resizable`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-timeline":{storyImport:!1,storySlot:!0,selectionDuration:{months:1},selectionResizable:!1}}},render:e=>t`
+  `}})))()}var k;function A(){return(A=e((()=>{n(),r(),k={args:{layerIdKey:i.layerIdKey,for:`eox-map#timeline-selection-resizable`,storyAdditionalComponents:{"eox-map":{id:`timeline-selection-resizable`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-timeline":{storyImport:!1,storySlot:!0,selectionDuration:{months:1},selectionResizable:!1}}},render:e=>t`
     <eox-map
       style="width: 100%; height: 500px;"
       id=${e.storyAdditionalComponents[`eox-map`].id}
@@ -918,7 +940,7 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
         .selectionResizable=${e.storyAdditionalComponents[`eox-timecontrol-timeline`].selectionResizable}
       ></eox-timecontrol-timeline>
     </eox-timecontrol>
-  `}})))()}var T;function E(){return(E=e((()=>{n(),r(),T={args:{layerIdKey:i.layerIdKey,for:`eox-map#timeline-with-clustering`,storyAdditionalComponents:{"eox-map":{id:`timeline-with-clustering`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-timeline":{storyImport:!1,storySlot:!0,clustering:!0}}},render:e=>t`
+  `}})))()}var j;function Ce(){return(Ce=e((()=>{n(),r(),j={args:{layerIdKey:i.layerIdKey,for:`eox-map#timeline-with-clustering`,storyAdditionalComponents:{"eox-map":{id:`timeline-with-clustering`,zoom:i.zoom,center:i.center,layers:i.layers},"eox-timecontrol-timeline":{storyImport:!1,storySlot:!0,clustering:!0}}},render:e=>t`
     <eox-map
       style="width: 100%; height: 500px;"
       id=${e.storyAdditionalComponents[`eox-map`].id}
@@ -937,7 +959,7 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
         .clustering=${e.storyAdditionalComponents[`eox-timecontrol-timeline`].clustering}
       ></eox-timecontrol-timeline>
     </eox-timecontrol>
-  `}})))()}var D;function O(){return(O=e((()=>{n(),r(),D={name:`Timecontrol with Compare maps`,args:{for:`eox-map-compare#timecontrol-compare`},render:e=>t`
+  `}})))()}var we;function Te(){return(Te=e((()=>{n(),r(),we={name:`Timecontrol with Compare maps`,args:{for:`eox-map-compare#timecontrol-compare`},render:e=>t`
     <eox-map-compare id="timecontrol-compare" style="height: 500px;">
       <eox-map
         id="compare-wind"
@@ -963,7 +985,7 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
         show-items
       ></eox-timecontrol-picker>
     </eox-timecontrol>
-  `}})))()}var k;function A(){return(A=e((()=>{n(),k={args:{showUTC:!0,initDate:`first`,controlValues:[{id:`observations`,timeControlValues:[{date:`2024-01-01`},{date:`2024-01-02`},{date:`2024-01-03`},{date:`2024-01-04`},{date:`2024-01-05`},{date:`2024-01-06`},{date:`2024-01-07`},{date:`2024-01-08`},{date:`2024-01-09`},{date:`2024-01-10`}]}],storyAdditionalComponents:{"eox-timecontrol-date":{storyImport:!1,storySlot:!0,navigation:!0,dateWrap:!1}}},render:e=>t`
+  `}})))()}var Ee;function De(){return(De=e((()=>{n(),Ee={args:{showUTC:!0,initDate:`first`,controlValues:[{id:`observations`,timeControlValues:[{date:`2024-01-01`},{date:`2024-01-02`},{date:`2024-01-03`},{date:`2024-01-04`},{date:`2024-01-05`},{date:`2024-01-06`},{date:`2024-01-07`},{date:`2024-01-08`},{date:`2024-01-09`},{date:`2024-01-10`}]}],storyAdditionalComponents:{"eox-timecontrol-date":{storyImport:!1,storySlot:!0,navigation:!0,dateWrap:!1}}},render:e=>t`
     <eox-timecontrol
       .showUTC=${e.showUTC}
       .initDate=${e.initDate}
@@ -974,34 +996,34 @@ import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{d as t,t as n}from"./l
         .dateWrap=${e.storyAdditionalComponents[`eox-timecontrol-date`].dateWrap}
       ></eox-timecontrol-date>
     </eox-timecontrol>
-  `}})))()}function j(){return(j=e((()=>{ee(),te(),re(),ae(),se(),le(),fe(),he(),ve(),c(),u(),f(),m(),g(),v(),b(),S(),w(),E(),O(),A()})))()}var M,N,P,F,I,L,R,z,B,V,H,U,W,G,K,q,J,Y,X,Z,Q,$,xe;function Se(){return(Se=e((()=>{n(),j(),M={title:`Elements/eox-timecontrol`,tags:[`autodocs`],component:`eox-timecontrol`,render:e=>t`
+  `}})))()}function Oe(){return(Oe=e((()=>{re(),ae(),se(),le(),de(),pe(),ge(),ye(),xe(),d(),m(),g(),v(),b(),S(),w(),E(),O(),A(),Ce(),Te(),De()})))()}var ke,M,N,P,F,I,L,R,z,B,V,H,U,W,G,K,q,J,Y,X,Z,Q,$,Ae;function je(){return(je=e((()=>{n(),Oe(),ke={title:`Elements/eox-timecontrol`,tags:[`autodocs`],component:`eox-timecontrol`,render:e=>t`
     <eox-timecontrol
       .for=${e.for}
       .layerIdKey=${e.layerIdKey}
       .titleKey=${e.titleKey}
       .externalMapRendering=${e.externalMapRendering}
     ></eox-timecontrol>
-  `},N=o,P=s,F=_,I=ne,L=k,R=ie,z=p,B=y,V=oe,H=be,U=l,W=D,G=ce,K=T,q=x,J=C,Y=de,X=me,Z=d,Q=h,$=_e,xe=[`OnlyDate`,`EditableDate`,`DateWithInitDate`,`DateWithNavigation`,`DateWithoutWrap`,`DatePickerPopup`,`DatePickerPopupItems`,`DateInUTC`,`DatePickerStandalone`,`Slider`,`SliderWithMap`,`TimecontrolWithCompareMaps`,`Timeline`,`TimelineWithClustering`,`TimelineSelectionDuration`,`TimelineSelectionResizable`,`ExternalMapRendering`,`DateFilter`,`UpdateView`,`NoMap`,`Expert`],N.parameters={...N.parameters,docs:{...N.parameters?.docs,source:{originalSource:`OnlyDateStory`,...N.parameters?.docs?.source},description:{story:'Basic timecontrol rendered using only the date display component\n\nThis renders a timecontrol element with just the `<eox-timecontrol-date>` component, which displays\nthe currently selected date(s) from the associated map layers. The date is automatically extracted\nfrom layers that have `timeControlValues` and `timeControlProperty` properties.\n\nThe component links to an `<eox-map>` instance using the `for` attribute, which can be either a\nselector string (e.g., `"eox-map#primary"`) or a direct reference to the map element.',...N.parameters?.docs?.description}}},P.parameters={...P.parameters,docs:{...P.parameters?.docs,source:{originalSource:`EditableDateStory`,...P.parameters?.docs?.source},description:{story:"Editable date field with map navigation and a popup picker\n\nSet `editable` to enter dates using the assigned `format`. Press Enter or leave the field\nto apply valid edits; invalid input restores the previous date without firing a change.\nThe picker enables editing automatically, and time is shown only when included in `format`.",...P.parameters?.docs?.description}}},F.parameters={...F.parameters,docs:{...F.parameters?.docs,source:{originalSource:`DateWithInitDateStory`,...F.parameters?.docs?.source},description:{story:"Date display component with init date\n\nThis example shows the `<eox-timecontrol-date>` component with the `initDate` property added,\nwhich sets the initial date range. Also, it uses the date `format` of `D. MMMM YYYY`.",...F.parameters?.docs?.description}}},I.parameters={...I.parameters,docs:{...I.parameters?.docs,source:{originalSource:`DateWithNavigationStory`,...I.parameters?.docs?.source},description:{story:`Date display component with navigation buttons for stepping through available dates
+  `},M=ne,N=ie,P=C,F=oe,I=Ee,L=ce,R=y,z=T,B=ue,V=p,H=h,U=we,W=fe,G=j,K=D,q=k,J=he,Y=ve,X=l,Z=_,Q=x,$=u,Ae=[`OnlyDate`,`EditableDate`,`DateWithInitDate`,`DateWithNavigation`,`DateWithoutWrap`,`DatePickerPopup`,`DatePickerPopupItems`,`DateInUTC`,`DatePickerStandalone`,`Slider`,`SliderWithMap`,`TimecontrolWithCompareMaps`,`Timeline`,`TimelineWithClustering`,`TimelineSelectionDuration`,`TimelineSelectionResizable`,`ExternalMapRendering`,`TimelapseProjection`,`DateFilter`,`UpdateView`,`NoMap`,`Expert`],M.parameters={...M.parameters,docs:{...M.parameters?.docs,source:{originalSource:`OnlyDateStory`,...M.parameters?.docs?.source},description:{story:'Basic timecontrol rendered using only the date display component\n\nThis renders a timecontrol element with just the `<eox-timecontrol-date>` component, which displays\nthe currently selected date(s) from the associated map layers. The date is automatically extracted\nfrom layers that have `timeControlValues` and `timeControlProperty` properties.\n\nThe component links to an `<eox-map>` instance using the `for` attribute, which can be either a\nselector string (e.g., `"eox-map#primary"`) or a direct reference to the map element.',...M.parameters?.docs?.description}}},N.parameters={...N.parameters,docs:{...N.parameters?.docs,source:{originalSource:`EditableDateStory`,...N.parameters?.docs?.source},description:{story:"Editable date field with map navigation and a popup picker\n\nSet `editable` to enter dates using the assigned `format`. Press Enter or leave the field\nto apply valid edits; invalid input restores the previous date without firing a change.\nThe picker enables editing automatically, and time is shown only when included in `format`.",...N.parameters?.docs?.description}}},P.parameters={...P.parameters,docs:{...P.parameters?.docs,source:{originalSource:`DateWithInitDateStory`,...P.parameters?.docs?.source},description:{story:"Date display component with init date\n\nThis example shows the `<eox-timecontrol-date>` component with the `initDate` property added,\nwhich sets the initial date range. Also, it uses the date `format` of `D. MMMM YYYY`.",...P.parameters?.docs?.description}}},F.parameters={...F.parameters,docs:{...F.parameters?.docs,source:{originalSource:`DateWithNavigationStory`,...F.parameters?.docs?.source},description:{story:`Date display component with navigation buttons for stepping through available dates
 
 This example shows the \`<eox-timecontrol-date>\` component with the \`navigation\` property enabled,
 which adds previous/next buttons to step through available dates. Clicking these buttons will
-automatically update the selected date range and apply it to the map layers.`,...I.parameters?.docs?.description}}},L.parameters={...L.parameters,docs:{...L.parameters?.docs,source:{originalSource:`DateWithoutWrapStory`,...L.parameters?.docs?.source},description:{story:'Date navigation that stops at the first and last available dates\n\nThis example sets `dateWrap` to `false` on `<eox-timecontrol-date>` to disable\nprevious/next buttons at the date boundaries. The `initDate` value `"first"`\nselects the first available date on initialization.',...L.parameters?.docs?.description}}},R.parameters={...R.parameters,docs:{...R.parameters?.docs,source:{originalSource:`DatePickerPopupStory`,...R.parameters?.docs?.source},description:{story:"Calendar date picker displayed in popup mode, triggered by clicking the date input field\n\nThis example demonstrates the `<eox-timecontrol-picker>` component with `popup` enabled.\nThe calendar appears as a popup overlay when clicking on the date input field (provided by\n`<eox-timecontrol-date>`). The picker supports both single date and range selection modes.",...R.parameters?.docs?.description}}},z.parameters={...z.parameters,docs:{...z.parameters?.docs,source:{originalSource:`DatePickerPopupItemsStory`,...z.parameters?.docs?.source},description:{story:'Calendar date picker displayed in popup mode with configurable items popup card\n\nThis example demonstrates the `<eox-timecontrol-picker>` component with `showItems` enabled.\nThe calendar appears as a popup overlay when clicking on the date input field (provided by\n`<eox-timecontrol-date>`). Hovering over a date with available data displays a popup card.\n\nCard content is configurable using:\n- `itemTitleKey` / `item-title-key`: Selects which property on the timeline item to display on the primary line.\n  - Available item properties include:\n    - `layerName`: The layer title/name (from `layer.properties[titleKey]`).\n    - `group`: The layer ID (from `layer.properties[layerIdKey]`).\n    - `itemId`: The item identifier (from `timeControlValues[i].id` or generated UUID).\n    - `originalDate`: The raw date string from `timeControlValues[i].date`.\n    - Any custom properties defined on `timeControlValues` objects (e.g., `cloudCoverage`).\n  - Defaults to `undefined` (which falls back to the layer title `layerName`).\n- `showTime` / `show-time`: Controls whether time is shown in the card metadata (defaults to `true`; time is automatically omitted for date-only items).\n- `timeFormat` / `time-format`: Dayjs format string for displaying item time (defaults to `"HH:mm"`).\n- `propertyTransform`: Optional function to customize or transform item rendering (receives `{ title, subtitle, time, dotColor, layerName, group, itemId, originalDate, ...customItemProps }` and returns transformed object or custom HTML string).\n\n```html\n<eox-timecontrol for="eox-map#my-map">\n  <eox-timecontrol-date navigation></eox-timecontrol-date>\n  <eox-timecontrol-picker\n    popup\n    show-dots\n    show-items\n    item-title-key="layerName"\n    show-time\n  ></eox-timecontrol-picker>\n</eox-timecontrol>\n```',...z.parameters?.docs?.description}}},B.parameters={...B.parameters,docs:{...B.parameters?.docs,source:{originalSource:`DateInUTCStory`,...B.parameters?.docs?.source},description:{story:"Date is displayed in UTC format when the showUTC property / show-utc attribute is true\n\nThis example demonstrates the `<eox-timecontrol-date>` component with `showUTC` enabled.\nThe date is displayed in the UTC format and not the local timezone format.",...B.parameters?.docs?.description}}},V.parameters={...V.parameters,docs:{...V.parameters?.docs,source:{originalSource:`DatePickerStandaloneStory`,...V.parameters?.docs?.source},description:{story:`Calendar date picker displayed inline (not in popup mode)
+automatically update the selected date range and apply it to the map layers.`,...F.parameters?.docs?.description}}},I.parameters={...I.parameters,docs:{...I.parameters?.docs,source:{originalSource:`DateWithoutWrapStory`,...I.parameters?.docs?.source},description:{story:'Date navigation that stops at the first and last available dates\n\nThis example sets `dateWrap` to `false` on `<eox-timecontrol-date>` to disable\nprevious/next buttons at the date boundaries. The `initDate` value `"first"`\nselects the first available date on initialization.',...I.parameters?.docs?.description}}},L.parameters={...L.parameters,docs:{...L.parameters?.docs,source:{originalSource:`DatePickerPopupStory`,...L.parameters?.docs?.source},description:{story:"Calendar date picker displayed in popup mode, triggered by clicking the date input field\n\nThis example demonstrates the `<eox-timecontrol-picker>` component with `popup` enabled.\nThe calendar appears as a popup overlay when clicking on the date input field (provided by\n`<eox-timecontrol-date>`). The picker supports both single date and range selection modes.",...L.parameters?.docs?.description}}},R.parameters={...R.parameters,docs:{...R.parameters?.docs,source:{originalSource:`DatePickerPopupItemsStory`,...R.parameters?.docs?.source},description:{story:'Calendar date picker displayed in popup mode with configurable items popup card\n\nThis example demonstrates the `<eox-timecontrol-picker>` component with `showItems` enabled.\nThe calendar appears as a popup overlay when clicking on the date input field (provided by\n`<eox-timecontrol-date>`). Hovering over a date with available data displays a popup card.\n\nCard content is configurable using:\n- `itemTitleKey` / `item-title-key`: Selects which property on the timeline item to display on the primary line.\n  - Available item properties include:\n    - `layerName`: The layer title/name (from `layer.properties[titleKey]`).\n    - `group`: The layer ID (from `layer.properties[layerIdKey]`).\n    - `itemId`: The item identifier (from `timeControlValues[i].id` or generated UUID).\n    - `originalDate`: The raw date string from `timeControlValues[i].date`.\n    - Any custom properties defined on `timeControlValues` objects (e.g., `cloudCoverage`).\n  - Defaults to `undefined` (which falls back to the layer title `layerName`).\n- `showTime` / `show-time`: Controls whether time is shown in the card metadata (defaults to `true`; time is automatically omitted for date-only items).\n- `timeFormat` / `time-format`: Dayjs format string for displaying item time (defaults to `"HH:mm"`).\n- `propertyTransform`: Optional function to customize or transform item rendering (receives `{ title, subtitle, time, dotColor, layerName, group, itemId, originalDate, ...customItemProps }` and returns transformed object or custom HTML string).\n\n```html\n<eox-timecontrol for="eox-map#my-map">\n  <eox-timecontrol-date navigation></eox-timecontrol-date>\n  <eox-timecontrol-picker\n    popup\n    show-dots\n    show-items\n    item-title-key="layerName"\n    show-time\n  ></eox-timecontrol-picker>\n</eox-timecontrol>\n```',...R.parameters?.docs?.description}}},z.parameters={...z.parameters,docs:{...z.parameters?.docs,source:{originalSource:`DateInUTCStory`,...z.parameters?.docs?.source},description:{story:"Date is displayed in UTC format when the showUTC property / show-utc attribute is true\n\nThis example demonstrates the `<eox-timecontrol-date>` component with `showUTC` enabled.\nThe date is displayed in the UTC format and not the local timezone format.",...z.parameters?.docs?.description}}},B.parameters={...B.parameters,docs:{...B.parameters?.docs,source:{originalSource:`DatePickerStandaloneStory`,...B.parameters?.docs?.source},description:{story:`Calendar date picker displayed inline (not in popup mode)
 
 This example shows the \`<eox-timecontrol-picker>\` component without the \`popup\` attribute,
 displaying the calendar inline within the component. Useful for always-visible date selection
-interfaces.`,...V.parameters?.docs?.description}}},H.parameters={...H.parameters,docs:{...H.parameters?.docs,source:{originalSource:`SliderStory`,...H.parameters?.docs?.source},description:{story:`Two independently resizable, map-free sliders covering 2018–2026 and 1900–2026.
+interfaces.`,...B.parameters?.docs?.description}}},V.parameters={...V.parameters,docs:{...V.parameters?.docs,source:{originalSource:`SliderStory`,...V.parameters?.docs?.source},description:{story:`Two independently resizable, map-free sliders covering 2018–2026 and 1900–2026.
 Use these examples for partial endpoint years and long time series in narrow
 dashboards. First and last years remain visible, with intermediate labels
 shown when they fit. Minor ticks stay at least 12 pixels apart.
 Every date remains selectable. Resize either
-parent panel to reveal more years.`,...H.parameters?.docs?.description}}},U.parameters={...U.parameters,docs:{...U.parameters?.docs,source:{originalSource:`SliderWithMapStory`,...U.parameters?.docs?.source},description:{story:`Range slider for selecting date ranges with visual indicators for years and months
+parent panel to reveal more years.`,...V.parameters?.docs?.description}}},H.parameters={...H.parameters,docs:{...H.parameters?.docs,source:{originalSource:`SliderWithMapStory`,...H.parameters?.docs?.source},description:{story:`Range slider for selecting date ranges with visual indicators for years and months
 
 This example demonstrates the \`<eox-timecontrol-slider>\` component, which provides a visual
 range slider for selecting start and end dates. The slider displays tick marks for years and
 months, and tooltips show the formatted dates when hovering over or dragging the handles.
 The slider automatically extracts available dates from timeline items and allows users to
 select a date range by dragging the handles. The selected range is immediately applied to
-the map layers.`,...U.parameters?.docs?.description}}},W.parameters={...W.parameters,docs:{...W.parameters?.docs,source:{originalSource:`TimecontrolWithCompareMapsStory`,...W.parameters?.docs?.source},description:{story:'Wind and NO₂ on separate comparison maps, controlled by date navigation and a calendar.\nUse `for="eox-map-compare#timecontrol-compare"` to collect both maps\' layers.\nFor separate maps linked with `sync`, set `.for` to an array of map selectors\nor element references. Layer identifiers may be reused across maps; each source\nis updated independently.',...W.parameters?.docs?.description}}},G.parameters={...G.parameters,docs:{...G.parameters?.docs,source:{originalSource:`TimelineStory`,...G.parameters?.docs?.source},description:{story:`Timeline visualization using vis-timeline with date picker and calendar integration
+the map layers.`,...H.parameters?.docs?.description}}},U.parameters={...U.parameters,docs:{...U.parameters?.docs,source:{originalSource:`TimecontrolWithCompareMapsStory`,...U.parameters?.docs?.source},description:{story:'Wind and NO₂ on separate comparison maps, controlled by date navigation and a calendar.\nUse `for="eox-map-compare#timecontrol-compare"` to collect both maps\' layers.\nFor separate maps linked with `sync`, set `.for` to an array of map selectors\nor element references. Layer identifiers may be reused across maps; each source\nis updated independently.',...U.parameters?.docs?.description}}},W.parameters={...W.parameters,docs:{...W.parameters?.docs,source:{originalSource:`TimelineStory`,...W.parameters?.docs?.source},description:{story:`Timeline visualization using vis-timeline with date picker and calendar integration
 
 This example shows the full power of the timecontrol component with the \`<eox-timecontrol-timeline>\`
 component. The timeline displays timeline items as milestones grouped by layer, allowing users
@@ -1015,18 +1037,18 @@ Features demonstrated:
 - Click events on timeline items to select specific dates
 
 The timeline automatically syncs with the date picker and other components, providing a
-comprehensive time navigation interface.`,...G.parameters?.docs?.description}}},K.parameters={...K.parameters,docs:{...K.parameters?.docs,source:{originalSource:`TimelineWithClusteringStory`,...K.parameters?.docs?.source},description:{story:`Timeline visualization using vis-timeline with clustering configuration
+comprehensive time navigation interface.`,...W.parameters?.docs?.description}}},G.parameters={...G.parameters,docs:{...G.parameters?.docs,source:{originalSource:`TimelineWithClusteringStory`,...G.parameters?.docs?.source},description:{story:`Timeline visualization using vis-timeline with clustering configuration
 
 This example shows the \`<eox-timecontrol-timeline>\` component with \`clustering\` enabled,
 which groups timeline items into clusters for better visualization of large datasets.
 
 Features demonstrated:
 - Timeline visualization with clustering enabled
-- Items are automatically grouped into clusters when there are many items`,...K.parameters?.docs?.description}}},q.parameters={...q.parameters,docs:{...q.parameters?.docs,source:{originalSource:`TimelineSelectionDurationStory`,...q.parameters?.docs?.source},description:{story:'Timeline visualization with custom selection duration\n\nThis example demonstrates the `selectionDuration` property, which allows defining the\ndefault selection duration (if no item is clicked).\nIt strictly supports native dayjs duration formats (e.g., `{ months: 1 }`, `"P1M"`, or `100` for milliseconds).',...q.parameters?.docs?.description}}},J.parameters={...J.parameters,docs:{...J.parameters?.docs,source:{originalSource:`TimelineSelectionResizableStory`,...J.parameters?.docs?.source},description:{story:`Timeline visualization with non-resizable selection
+- Items are automatically grouped into clusters when there are many items`,...G.parameters?.docs?.description}}},K.parameters={...K.parameters,docs:{...K.parameters?.docs,source:{originalSource:`TimelineSelectionDurationStory`,...K.parameters?.docs?.source},description:{story:'Timeline visualization with custom selection duration\n\nThis example demonstrates the `selectionDuration` property, which allows defining the\ndefault selection duration (if no item is clicked).\nIt strictly supports native dayjs duration formats (e.g., `{ months: 1 }`, `"P1M"`, or `100` for milliseconds).',...K.parameters?.docs?.description}}},q.parameters={...q.parameters,docs:{...q.parameters?.docs,source:{originalSource:`TimelineSelectionResizableStory`,...q.parameters?.docs?.source},description:{story:`Timeline visualization with non-resizable selection
 
 This example demonstrates the \`selectionResizable\` property. If enabled, the selected
 range can be modified by the user. If false (as shown here), then the user can **not**
-modify the range.`,...J.parameters?.docs?.description}}},Y.parameters={...Y.parameters,docs:{...Y.parameters?.docs,source:{originalSource:`ExternalMapRenderingStory`,...Y.parameters?.docs?.source},description:{story:`External map rendering mode for timelapse export with custom map rendering logic
+modify the range.`,...q.parameters?.docs?.description}}},J.parameters={...J.parameters,docs:{...J.parameters?.docs,source:{originalSource:`ExternalMapRenderingStory`,...J.parameters?.docs?.source},description:{story:`External map rendering mode for timelapse export with custom map rendering logic
 
 This example demonstrates the \`externalMapRendering\` feature, which allows custom handling
 of map layer updates for timelapse export. When enabled, the timecontrol dispatches an
@@ -1034,7 +1056,7 @@ of map layer updates for timelapse export. When enabled, the timecontrol dispatc
 handle the map rendering and snapshot generation.
 
 This is useful when you need custom control over how map layers are rendered for each
-time step, or when using map rendering services that require special handling.`,...Y.parameters?.docs?.description}}},X.parameters={...X.parameters,docs:{...X.parameters?.docs,source:{originalSource:`DateFilterStory`,...X.parameters?.docs?.source},description:{story:`Date filtering using eox-itemfilter for filtering timeline items by metadata properties
+time step, or when using map rendering services that require special handling.`,...J.parameters?.docs?.description}}},Y.parameters={...Y.parameters,docs:{...Y.parameters?.docs,source:{originalSource:`TimelapseProjectionStory`,...Y.parameters?.docs?.source},description:{story:"Timelapse export using the linked map's projection\n\nThis example shows how the `<eox-timecontrol-timelapse>` component preserves the\n`EPSG:3035` projection of the linked `<eox-map>` when exporting wind data over Germany.\nEach frame inherits the map's center and zoom.\n\nWith `externalMapRendering` enabled, the `export` handler sets the wind layer's WMS\n`TIME` parameter for each date and passes the frames to `detail.generate({ mapLayers })`.\nPan or zoom before clicking **Timelapse** to compare the wind patterns on 5 December 2022\nand 10 April 2023 while keeping the same area in view.",...Y.parameters?.docs?.description}}},X.parameters={...X.parameters,docs:{...X.parameters?.docs,source:{originalSource:`DateFilterStory`,...X.parameters?.docs?.source},description:{story:`Date filtering using eox-itemfilter for filtering timeline items by metadata properties
 
 This example shows how to use the \`<eox-itemfilter>\` component in conjunction with timecontrol
 to filter timeline items based on metadata properties (e.g., cloud coverage). The filter
@@ -1060,4 +1082,4 @@ This comprehensive example demonstrates all available timecontrol components and
 - Date filtering
 
 This example serves as a reference for building complex time navigation interfaces with
-multiple interaction methods and visualization options.`,...$.parameters?.docs?.description}}}})))()}Se();export{X as DateFilter,B as DateInUTC,R as DatePickerPopup,z as DatePickerPopupItems,V as DatePickerStandalone,F as DateWithInitDate,I as DateWithNavigation,L as DateWithoutWrap,P as EditableDate,$ as Expert,Y as ExternalMapRendering,Q as NoMap,N as OnlyDate,H as Slider,U as SliderWithMap,W as TimecontrolWithCompareMaps,G as Timeline,q as TimelineSelectionDuration,J as TimelineSelectionResizable,K as TimelineWithClustering,Z as UpdateView,xe as __namedExportsOrder,M as default};
+multiple interaction methods and visualization options.`,...$.parameters?.docs?.description}}}})))()}je();export{X as DateFilter,z as DateInUTC,L as DatePickerPopup,R as DatePickerPopupItems,B as DatePickerStandalone,P as DateWithInitDate,F as DateWithNavigation,I as DateWithoutWrap,N as EditableDate,$ as Expert,J as ExternalMapRendering,Q as NoMap,M as OnlyDate,V as Slider,H as SliderWithMap,U as TimecontrolWithCompareMaps,Y as TimelapseProjection,W as Timeline,K as TimelineSelectionDuration,q as TimelineSelectionResizable,G as TimelineWithClustering,Z as UpdateView,Ae as __namedExportsOrder,ke as default};

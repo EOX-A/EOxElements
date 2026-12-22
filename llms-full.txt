@@ -14441,7 +14441,7 @@ Shows how to handle form validation and submit events.
             },
             timestamp: {
               type: "string",
-              default: "2026-12-15T11:02:32.593Z",
+              default: "2026-12-22T11:04:43.379Z",
               options: {
                 hidden: true,
               },
@@ -28284,6 +28284,28 @@ is updated independently.
 
 ```html
 <eox-timecontrol for="eox-map-compare#timecontrol-compare"></eox-timecontrol>
+
+<script type="module">
+  import "@eox/timecontrol/dist/eox-timecontrol.js";
+
+  const eoxTimecontrol = document.querySelector("eox-timecontrol");
+</script>
+
+```
+
+#### TimelapseProjection
+
+Timelapse export using the linked map's projection
+This example shows how the `<eox-timecontrol-timelapse>` component preserves the
+`EPSG:3035` projection of the linked `<eox-map>` when exporting wind data over Germany.
+Each frame inherits the map's center and zoom.
+With `externalMapRendering` enabled, the `export` handler sets the wind layer's WMS
+`TIME` parameter for each date and passes the frames to `detail.generate({ mapLayers })`.
+Pan or zoom before clicking **Timelapse** to compare the wind patterns on 5 December 2022
+and 10 April 2023 while keeping the same area in view.
+
+```html
+<eox-timecontrol></eox-timecontrol>
 
 <script type="module">
   import "@eox/timecontrol/dist/eox-timecontrol.js";
