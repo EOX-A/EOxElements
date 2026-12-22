@@ -8,7 +8,7 @@
 
 > **TimeControlTimelineOptions** = `object`
 
-Defined in: [elements/timecontrol/src/types.ts:248](https://github.com/EOX-A/EOxElements/blob/4201f6702837c55bf3bdec63ce3681c767903aeb/elements/timecontrol/src/types.ts#L248)
+Defined in: [elements/timecontrol/src/types.ts:248](https://github.com/EOX-A/EOxElements/blob/1d632a87d6cb8afaeefbf41b9518ab24ca061731/elements/timecontrol/src/types.ts#L248)
 
 Configuration options for the time control timeline component.
 
@@ -18,7 +18,7 @@ Configuration options for the time control timeline component.
 
 > `optional` **selectionDuration?**: [`selectionDuration`](selectionDuration.md)
 
-Defined in: [elements/timecontrol/src/types.ts:262](https://github.com/EOX-A/EOxElements/blob/4201f6702837c55bf3bdec63ce3681c767903aeb/elements/timecontrol/src/types.ts#L262)
+Defined in: [elements/timecontrol/src/types.ts:262](https://github.com/EOX-A/EOxElements/blob/1d632a87d6cb8afaeefbf41b9518ab24ca061731/elements/timecontrol/src/types.ts#L262)
 
 The selected range of the timeline.
 
@@ -28,7 +28,7 @@ The selected range of the timeline.
 
 > `optional` **selectionResizable?**: `boolean`
 
-Defined in: [elements/timecontrol/src/types.ts:257](https://github.com/EOX-A/EOxElements/blob/4201f6702837c55bf3bdec63ce3681c767903aeb/elements/timecontrol/src/types.ts#L257)
+Defined in: [elements/timecontrol/src/types.ts:257](https://github.com/EOX-A/EOxElements/blob/1d632a87d6cb8afaeefbf41b9518ab24ca061731/elements/timecontrol/src/types.ts#L257)
 
 ***
 
@@ -36,6 +36,6 @@ Defined in: [elements/timecontrol/src/types.ts:257](https://github.com/EOX-A/EOx
 
 > `optional` **unstyled?**: `boolean`
 
-Defined in: [elements/timecontrol/src/types.ts:252](https://github.com/EOX-A/EOxElements/blob/4201f6702837c55bf3bdec63ce3681c767903aeb/elements/timecontrol/src/types.ts#L252)
+Defined in: [elements/timecontrol/src/types.ts:252](https://github.com/EOX-A/EOxElements/blob/1d632a87d6cb8afaeefbf41b9518ab24ca061731/elements/timecontrol/src/types.ts#L252)
 
 Whether to disable default styling.

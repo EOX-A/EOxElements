@@ -51,10 +51,18 @@ export function getStartVals(layer, layerConfig) {
   } else return null;
 
   const cfg = /** @type {any} */ (layerConfig);
-  if (nestedValues.min === undefined && cfg.min !== undefined) {
+  if (
+    nestedValues.min === undefined &&
+    typeof cfg.min === "number" &&
+    Number.isFinite(cfg.min)
+  ) {
     nestedValues.min = cfg.min;
   }
-  if (nestedValues.max === undefined && cfg.max !== undefined) {
+  if (
+    nestedValues.max === undefined &&
+    typeof cfg.max === "number" &&
+    Number.isFinite(cfg.max)
+  ) {
     nestedValues.max = cfg.max;
   }
   if (nestedValues.bands === undefined && cfg.bands !== undefined) {
