@@ -41,6 +41,7 @@ export function runBatch(batch) {
       const alias = "storyNetwork";
       cy.waitForNetworkIdlePrepare({ method: "*", pattern: "**", alias });
       cy.visit(`../../docs/iframe.html?id=${story.id}`);
+      cy.get("body.sb-show-main", { timeout: 30000 }).should("exist");
       cy.waitForNetworkIdle(`@${alias}`, 1000);
     });
   });
