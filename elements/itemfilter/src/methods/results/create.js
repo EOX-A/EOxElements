@@ -235,7 +235,7 @@ export function createItemListMethod(
                 `,
               )}
             </nav>
-          </li>
+          ${EOxItemFilterResults.resultType === "cards" ? unsafeStatic(`</eox-layout-item>`) : unsafeStatic(`</li>`)}
         `;
         },
       )}
