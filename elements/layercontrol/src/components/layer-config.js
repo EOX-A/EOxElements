@@ -196,17 +196,20 @@ export class EOxLayerControlLayerConfig extends LitElement {
         delete this.#startVals.max;
       }
       this.#data = { ...this.#startVals };
-      const jsonform = /** @type {any} */ (
-        this.renderRoot?.querySelector("eox-jsonform")
-      );
-      if (
-        jsonform?.editor &&
-        !jsonform.editor.destroyed &&
-        jsonform.editor.ready
-      ) {
-        jsonform.editor.setValue(this.#data);
-      }
       this.requestUpdate();
+      this.updateComplete.then(async () => {
+        const jsonform = /** @type {any} */ (
+          this.renderRoot?.querySelector("eox-jsonform")
+        );
+        await jsonform?.updateComplete;
+        if (
+          jsonform?.editor &&
+          !jsonform.editor.destroyed &&
+          jsonform.editor.ready
+        ) {
+          jsonform.editor.setValue(this.#data);
+        }
+      });
     }
   };
 

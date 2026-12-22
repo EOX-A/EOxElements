@@ -48,15 +48,21 @@ export function getStartVals(layer, layerConfig) {
     } catch (e) {
       console.error("Error parsing start values from tile URL", e);
     }
-  } else if (!(layerConfig.type === "style" || layerConfig.style)) {
-    return null;
-  }
+  } else return null;
 
   const cfg = /** @type {any} */ (layerConfig);
-  if (typeof cfg.min === "number" && Number.isFinite(cfg.min)) {
+  if (
+    nestedValues.min === undefined &&
+    typeof cfg.min === "number" &&
+    Number.isFinite(cfg.min)
+  ) {
     nestedValues.min = cfg.min;
   }
-  if (typeof cfg.max === "number" && Number.isFinite(cfg.max)) {
+  if (
+    nestedValues.max === undefined &&
+    typeof cfg.max === "number" &&
+    Number.isFinite(cfg.max)
+  ) {
     nestedValues.max = cfg.max;
   }
   if (nestedValues.bands === undefined && cfg.bands !== undefined) {
