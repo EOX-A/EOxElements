@@ -1,4 +1,4 @@
-import { mercator, utils, Vector, Entity } from "@openglobus/og";
+import { utils, Vector, Entity } from "@openglobus/og";
 import { dispatchElementEvent } from "@eox/elements-utils";
 import Feature from "ol/Feature";
 import ImageWMS from "ol/source/ImageWMS.js";
@@ -167,8 +167,8 @@ export function getGlobeSelectInteractions(EOxMap, olLayer) {
 }
 
 /**
- * Reads the raw band values of an OpenGlobus `GeoTIFFLayer` at a given LonLat,
- * using the decoded rasters of the currently rendered tile.
+ * Reads the raw band values of an OpenGlobus `GeoTIFFLayer` or `GeoZarrLayer` at
+ * a given LonLat, using the decoded rasters of the currently rendered tile.
  *
  * @param {import("@openglobus/og").Globe} globe - The OpenGlobus globe instance.
  * @param {any} geoTIFFLayer - The OpenGlobus `GeoTIFFLayer`.
@@ -178,38 +178,25 @@ export function getGlobeSelectInteractions(EOxMap, olLayer) {
 export function pickGeoTIFFValues(globe, geoTIFFLayer, lonLat) {
   if (!lonLat) return null;
 
-  // Find the rendered quadtree leaf segment containing this LonLat
   const renderedNodes = /** @type {any} */ (globe.planet.quadTreeStrategy)
     ._renderedNodes;
-  const segment = renderedNodes
-    ?.map((node) => node.segment)
-    .find((seg) => seg?._extentLonLat?.isInside(lonLat));
-  if (!segment) return null;
-
-  // Retrieve the decoded raster data from the GeoTIFFLayer cache
-  const tileData = geoTIFFLayer._rasterCache?.get(
-    `${segment.tileZoom}_${segment.tileX}_${segment.tileY}`,
+  let node = renderedNodes?.find((/** @type {any} */ { segment }) =>
+    segment?.isLonLatInside(lonLat),
   );
-  if (!tileData?.rasters?.length) return null;
+  // A tile still loading is drawn from a parent tile, so read that one.
+  const cache = geoTIFFLayer._rasterCache;
+  while (node && !cache?.get(node.segment.tileIndex)) node = node.parentNode;
+  if (!node) return null;
 
-  // Compute relative pixel position within the tile
-  let u, v;
-  if (segment._projection?.code === "EPSG:3857") {
-    const merc = mercator.forward(lonLat);
-    const ext = segment._extent;
-    u =
-      (merc.lon - ext.southWest.lon) / (ext.northEast.lon - ext.southWest.lon);
-    v =
-      (ext.northEast.lat - merc.lat) / (ext.northEast.lat - ext.southWest.lat);
-  } else {
-    const ext = segment._extentLonLat;
-    u =
-      (lonLat.lon - ext.southWest.lon) /
-      (ext.northEast.lon - ext.southWest.lon);
-    v =
-      (ext.northEast.lat - lonLat.lat) /
-      (ext.northEast.lat - ext.southWest.lat);
-  }
+  const { segment } = node;
+  const tileData = cache.get(segment.tileIndex);
+  if (!tileData.rasters?.length) return null;
+
+  // Tile pixels start at the north west corner, in the segment projection.
+  const { lon, lat } = segment.projectNative(lonLat);
+  const extent = segment.getExtent();
+  const u = (lon - extent.southWest.lon) / extent.getWidth();
+  const v = (extent.northEast.lat - lat) / extent.getHeight();
 
   const { width, height = width } = tileData;
   const px = Math.max(0, Math.min(width - 1, Math.floor(u * width)));
@@ -422,7 +409,7 @@ function pickAndShow(EOxMap, interaction, olLayer, ogLayer, event) {
     return;
   }
 
-  // GeoTIFF: read raw band values from the decoded tile rasters
+  // GeoTIFF and GeoZarr: read raw band values from the decoded tile rasters
   if (ogLayer._rasterCache) {
     showGlobeTooltip(
       EOxMap,

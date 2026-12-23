@@ -19,6 +19,9 @@ import {
   testGlobeWMSOptions,
   testGlobePolarAndAsyncCanvasTiles,
   testGlobeGeoZarrPoolSync,
+  testGlobeGeoZarrOptions,
+  testGlobeGeoZarrDimensions,
+  testGlobeGeoZarrBandSwap,
   testGlobeLonLatExtent,
   testGlobeLifecycle,
   testTranslateVectorStyle,
@@ -116,6 +119,15 @@ describe("globe", () => {
    */
   it("initializes GeoZarr pool layers and syncs band, dimension, and style updates", () =>
     testGlobeGeoZarrPoolSync());
+
+  it("renders single-group GeoZarr sources natively on the globe", () =>
+    testGlobeGeoZarrOptions());
+
+  it("follows GeoZarr time changes on the native globe layer", () =>
+    testGlobeGeoZarrDimensions());
+
+  it("turns GeoZarr layers native once bands resolve, and on band switches", () =>
+    testGlobeGeoZarrBandSwap());
 
   /**
    * Test cases to read the visible extent in lon/lat while the globe is on
