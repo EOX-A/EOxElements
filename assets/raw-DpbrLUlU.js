@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-BCiCTKAo.js";import{a as t,n}from"./geotiff-C-YFOoMp.js";var r;function i(){return(i=e((()=>{n(),r=class extends t{decodeBlock(e){return e}}})))()}i();export{r as default};

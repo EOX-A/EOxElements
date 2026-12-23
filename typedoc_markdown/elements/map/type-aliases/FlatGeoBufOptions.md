@@ -8,7 +8,7 @@
 
 > **FlatGeoBufOptions** = `object`
 
-Defined in: [elements/map/src/types.ts:238](https://github.com/EOX-A/EOxElements/blob/ef361f6122c2e2d7f6c7a236a17d72ab271f8af1/elements/map/src/types.ts#L238)
+Defined in: [elements/map/src/types.ts:238](https://github.com/EOX-A/EOxElements/blob/b7aefba7e89ed1076aaf8adcf321ad822f60fb33/elements/map/src/types.ts#L238)
 
 ## Properties
 
@@ -16,7 +16,7 @@ Defined in: [elements/map/src/types.ts:238](https://github.com/EOX-A/EOxElements
 
 > `optional` **attributions?**: `AttributionLike`
 
-Defined in: [elements/map/src/types.ts:240](https://github.com/EOX-A/EOxElements/blob/ef361f6122c2e2d7f6c7a236a17d72ab271f8af1/elements/map/src/types.ts#L240)
+Defined in: [elements/map/src/types.ts:240](https://github.com/EOX-A/EOxElements/blob/b7aefba7e89ed1076aaf8adcf321ad822f60fb33/elements/map/src/types.ts#L240)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [elements/map/src/types.ts:240](https://github.com/EOX-A/EOxElements
 
 > `optional` **projection?**: [`ProjectionLike`](ProjectionLike.md)
 
-Defined in: [elements/map/src/types.ts:242](https://github.com/EOX-A/EOxElements/blob/ef361f6122c2e2d7f6c7a236a17d72ab271f8af1/elements/map/src/types.ts#L242)
+Defined in: [elements/map/src/types.ts:242](https://github.com/EOX-A/EOxElements/blob/b7aefba7e89ed1076aaf8adcf321ad822f60fb33/elements/map/src/types.ts#L242)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [elements/map/src/types.ts:242](https://github.com/EOX-A/EOxElements
 
 > **url**: `string` \| `string`[]
 
-Defined in: [elements/map/src/types.ts:239](https://github.com/EOX-A/EOxElements/blob/ef361f6122c2e2d7f6c7a236a17d72ab271f8af1/elements/map/src/types.ts#L239)
+Defined in: [elements/map/src/types.ts:239](https://github.com/EOX-A/EOxElements/blob/b7aefba7e89ed1076aaf8adcf321ad822f60fb33/elements/map/src/types.ts#L239)
 
 ***
 
@@ -40,4 +40,4 @@ Defined in: [elements/map/src/types.ts:239](https://github.com/EOX-A/EOxElements
 
 > `optional` **wrapX?**: `boolean`
 
-Defined in: [elements/map/src/types.ts:241](https://github.com/EOX-A/EOxElements/blob/ef361f6122c2e2d7f6c7a236a17d72ab271f8af1/elements/map/src/types.ts#L241)
+Defined in: [elements/map/src/types.ts:241](https://github.com/EOX-A/EOxElements/blob/b7aefba7e89ed1076aaf8adcf321ad822f60fb33/elements/map/src/types.ts#L241)

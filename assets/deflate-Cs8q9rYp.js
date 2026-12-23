@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-DJdMvP4l.js";import{n as t,t as n}from"./basedecoder-B4HZ_6GD.js";import{n as r,t as i}from"./pako.esm-XUHRzWxa.js";var a;function o(){return(o=e((()=>{r(),t(),a=class extends n{decodeBlock(e){return i(new Uint8Array(e)).buffer}}})))()}o();export{a as default};
