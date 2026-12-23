@@ -14512,7 +14512,7 @@ Shows how to handle form validation and submit events.
             },
             timestamp: {
               type: "string",
-              default: "2026-12-23T10:32:26.713Z",
+              default: "2026-12-23T10:37:10.435Z",
               options: {
                 hidden: true,
               },

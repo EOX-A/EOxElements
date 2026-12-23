@@ -19,6 +19,7 @@ import {
   resultsActionTest,
   resultSortingTest,
   resultAggregationTest,
+  cardDisplayLayoutTest,
   inlineModeToggleTest,
   resultsTitleTest,
   inlineSearchTest,
@@ -156,6 +157,12 @@ describe("Item Filter Config", () => {
    */
   it("should aggregate results correctly, handling edge cases", () =>
     resultAggregationTest());
+
+  /**
+   * Test case to verify card results without aggregation are laid out as direct grid children.
+   */
+  it("should render card results without aggregation as direct layout items", () =>
+    cardDisplayLayoutTest());
 
   /**
    * Test case to verify result sorting.
