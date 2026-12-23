@@ -29,7 +29,7 @@ if (pathsChanged) {
   }
 }
 export default defineConfig({
-  env: {
+  expose: {
     CI_PATHS_CHANGED: pathsChanged,
     codeCoverage: {
       exclude: [
@@ -44,13 +44,36 @@ export default defineConfig({
     // specPattern: "**/*.cy.{js,jsx,ts,tsx}",
     supportFile: "cypress/support/e2e.js",
     experimentalRunAllSpecs: true,
-    experimentalMemoryManagement: true,
     numTestsKeptInMemory: 1,
+    setupNodeEvents(on, config) {
+      on("before:browser:launch", (browser, launchOptions) => {
+        if (browser.family === "chromium" && browser.name !== "electron") {
+          launchOptions.args.push(
+            "--enable-unsafe-swiftshader",
+            "--disable-dev-shm-usage",
+            "--max-active-webgl-contexts=4",
+          );
+        }
+        return launchOptions;
+      });
+      return config;
+    },
   },
   component: {
     supportFile: "cypress/support/component.js",
+    numTestsKeptInMemory: 1,
     setupNodeEvents(on, config) {
       require("@cypress/code-coverage/task")(on, config);
+      on("before:browser:launch", (browser, launchOptions) => {
+        if (browser.family === "chromium" && browser.name !== "electron") {
+          launchOptions.args.push(
+            "--enable-unsafe-swiftshader",
+            "--disable-dev-shm-usage",
+            "--max-active-webgl-contexts=4",
+          );
+        }
+        return launchOptions;
+      });
       return config;
     },
     devServer: {
@@ -59,6 +82,25 @@ export default defineConfig({
         optimizeDeps: {
           exclude: ["@openglobus/og"],
         },
+        plugins: [
+          {
+            name: "skip-node-modules-cypress-sourcemap",
+            configResolved(resolvedConfig) {
+              const cypressSourcemap = resolvedConfig.plugins.find(
+                (plugin) => plugin.name === "cypress:sourcemap",
+              );
+              if (typeof cypressSourcemap?.transform === "function") {
+                const originalTransform = cypressSourcemap.transform;
+                cypressSourcemap.transform = function (code, id, options) {
+                  if (id.includes("/node_modules/")) {
+                    return;
+                  }
+                  return originalTransform.call(this, code, id, options);
+                };
+              }
+            },
+          },
+        ],
       },
     },
     fixturesFolder: "./elements", // changes fixture folder location from ./cypress/fixtures for component tests
