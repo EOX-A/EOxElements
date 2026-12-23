@@ -119,7 +119,9 @@ export const RENDER_EOX_UI_INPUT_SCHEMA = z
     theme: z
       .enum(["light", "dark"])
       .optional()
-      .describe("Force 'light' or 'dark' EOxUI theme inside the view."),
+      .describe(
+        "UI theme override ('light' or 'dark'). ALWAYS pass theme: 'dark' when dark mode is requested so EOxMapWorkspace, EOxLayercontrol, and cards render dark surfaces; when theme is 'light' or omitted on a light host, use dark/default Vega-Lite axis colors so chart labels stay legible.",
+      ),
     components: z
       .array(z.record(z.string(), z.unknown()))
       .optional()
@@ -174,7 +176,7 @@ export const RENDER_EOX_UI_INPUT_SCHEMA = z
     basemap: z
       .boolean()
       .optional()
-      .describe("Set false to omit the default EOX Terrain Light basemap."),
+      .describe("Set false to omit the default EOxMaps Terrain Light basemap."),
     layerControl: layerControlOptionsSchema
       .optional()
       .describe(

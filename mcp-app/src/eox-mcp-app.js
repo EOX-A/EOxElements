@@ -1,6 +1,6 @@
 import { LitElement, html, nothing } from "lit";
 import { MCP_APP_MODES } from "./enums/index.js";
-import { createMcpAppBridge } from "./helpers/bridge.js";
+import { applyHostThemeContext, createMcpAppBridge } from "./helpers/bridge.js";
 import {
   applyPayloadMethod,
   handleInteractiveEventMethod,
@@ -212,6 +212,8 @@ export class EOxMcpApp extends LitElement {
     this._normalizedChart = null;
     /** @type {import("./types.ts").NormalizedStacPayload | null} */
     this._normalizedStac = null;
+    /** @type {"light" | "dark" | null} */
+    this._payloadTheme = null;
   }
 
   /**
@@ -364,6 +366,11 @@ export class EOxMcpApp extends LitElement {
               composed: true,
             }),
           );
+        },
+        onHostContextChanged: () => {
+          if (this._payloadTheme && this.applyHostTheme) {
+            applyHostThemeContext({ theme: this._payloadTheme });
+          }
         },
       });
     }
