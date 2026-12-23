@@ -16,3 +16,6 @@ export { default as applyGeojsonFormat } from "./apply-geojson-format";
 export { default as loadInlineGeojson } from "./load-inline-geojson";
 export { default as testFlatGeoBufPolarLogic } from "./test-flatgeobuf-polar-logic";
 export { default as streamFlatGeoBufFeatures } from "./stream-flatgeobuf-features";
+export { default as loadGeoParquetLayer } from "./load-geoparquet-layer";
+export { default as streamGeoParquetFeatures } from "./stream-geoparquet-features";
+export { default as loadGeoParquetInView } from "./load-geoparquet-in-view";

@@ -242,6 +242,15 @@ export type FlatGeoBufOptions = {
   projection?: ProjectionLike;
 };
 
+export type GeoParquetOptions = {
+  /** URL of the GeoParquet file (WKB-encoded geometries). Read with HTTP range requests, one row group at a time; servers without range support send the whole file once. With a bbox covering column (GeoParquet 1.1), the 2D map reads only the row groups and rows in view. */
+  url: string;
+  attributions?: import("ol/source/Source").AttributionLike;
+  wrapX?: boolean;
+  /** Projection of the geometries; overrides the CRS in the file's "geo" metadata (default: EPSG:4326). */
+  projection?: ProjectionLike;
+};
+
 export type WMTSCapabilitiesOptions = {
   url: string;
   layer: string;
