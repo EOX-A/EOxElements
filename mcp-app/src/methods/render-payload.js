@@ -291,6 +291,7 @@ export function applyPayloadMethod(rawPayload, eoxMcpApp) {
   eoxMcpApp._normalizedChart = null;
   eoxMcpApp._normalizedStac = null;
 
+  eoxMcpApp._payloadTheme = null;
   if (
     structured &&
     typeof structured === "object" &&
@@ -305,8 +306,11 @@ export function applyPayloadMethod(rawPayload, eoxMcpApp) {
           : obj.darkMode === false
             ? "light"
             : undefined;
-    if (requestedTheme && eoxMcpApp.applyHostTheme) {
-      applyHostThemeContext({ theme: requestedTheme });
+    if (requestedTheme) {
+      eoxMcpApp._payloadTheme = requestedTheme;
+      if (eoxMcpApp.applyHostTheme) {
+        applyHostThemeContext({ theme: requestedTheme });
+      }
     }
   }
 
