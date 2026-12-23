@@ -4,6 +4,7 @@ import {
   flatGeoBufLayer,
   flatGeoBufLayerCombined,
   testFlatGeoBufPolarLogic,
+  streamFlatGeoBufFeatures,
 } from "./cases/layer-type";
 
 /**
@@ -20,6 +21,11 @@ describe("FlatGeoBuf Source", () => {
    */
   it("correctly calculates bbox for polar and antimeridian crossings", () =>
     testFlatGeoBufPolarLogic());
+
+  /**
+   * Test case to stream the whole file in batches, e.g. for the globe
+   */
+  it("streams all features in batches", () => streamFlatGeoBufFeatures());
 });
 
 /**
