@@ -174,15 +174,6 @@ export function detectPayloadMode(payload) {
     return MCP_APP_MODES.A2UI;
   }
 
-  if (
-    obj.vega_lite_spec !== undefined ||
-    obj.vegaLiteSpec !== undefined ||
-    obj.spec !== undefined ||
-    isDirectVegaLiteSpec(obj)
-  ) {
-    return MCP_APP_MODES.CHART;
-  }
-
   const configObj =
     obj.config && typeof obj.config === "object"
       ? /** @type {Record<string, unknown>} */ (obj.config)
@@ -198,6 +189,22 @@ export function detectPayloadMode(payload) {
     obj.geojson !== undefined ||
     obj.mapConfig !== undefined ||
     (configObj && Array.isArray(configObj.layers));
+
+  const hasChartPayload =
+    obj.vega_lite_spec !== undefined ||
+    obj.vegaLiteSpec !== undefined ||
+    obj.spec !== undefined ||
+    isDirectVegaLiteSpec(obj);
+
+  // When both map and chart payloads are supplied together without A2UI `components`,
+  // auto-compose them into an A2UI EOxMapWorkspace layout.
+  if (hasChartPayload && (hasExplicitMapRenderKeys || obj.bbox !== undefined)) {
+    return MCP_APP_MODES.A2UI;
+  }
+
+  if (hasChartPayload) {
+    return MCP_APP_MODES.CHART;
+  }
 
   const hasStacPayload =
     obj.stac !== undefined ||
@@ -483,6 +490,55 @@ export function normalizeA2uiStream(payload) {
     const sendDataModel =
       typeof obj.sendDataModel === "boolean" ? obj.sendDataModel : true;
 
+    const normalizedComponents = normalizeA2uiComponents(
+      /** @type {Array<Record<string, unknown>>} */ (obj.components),
+    );
+
+    // If top-level map properties (`layers`, `center`, `zoom`, `bbox`, `tile_url`, `geojson`)
+    // were provided alongside `components` while an `EOxMap` node has no `layers`, hydrate it.
+    const hasTopLevelMap =
+      Array.isArray(obj.layers) ||
+      obj.tile_url !== undefined ||
+      obj.tileUrl !== undefined ||
+      obj.geojson !== undefined ||
+      obj.bbox !== undefined ||
+      obj.center !== undefined ||
+      obj.zoom !== undefined ||
+      obj.zoomExtent !== undefined ||
+      obj.mapConfig !== undefined;
+
+    if (hasTopLevelMap) {
+      const topMap = normalizeMapPayload(obj);
+      for (const comp of normalizedComponents) {
+        if (comp.component === "EOxMap") {
+          if (!Array.isArray(comp.layers) && topMap.layers.length > 0) {
+            comp.layers = topMap.layers;
+          }
+          if (comp.center === undefined && topMap.center !== undefined) {
+            comp.center = topMap.center;
+          }
+          if (comp.zoom === undefined && topMap.zoom !== undefined) {
+            comp.zoom = topMap.zoom;
+          }
+          if (
+            comp.zoomExtent === undefined &&
+            topMap.zoomExtent !== undefined
+          ) {
+            comp.zoomExtent = topMap.zoomExtent;
+          }
+          if (
+            comp.projection === undefined &&
+            topMap.projection !== undefined
+          ) {
+            comp.projection = topMap.projection;
+          }
+          if (comp.controls === undefined && topMap.controls !== undefined) {
+            comp.controls = topMap.controls;
+          }
+        }
+      }
+    }
+
     /** @type {Array<Record<string, unknown>>} */
     const stream = [
       {
@@ -495,9 +551,7 @@ export function normalizeA2uiStream(payload) {
       {
         updateComponents: {
           surfaceId,
-          components: normalizeA2uiComponents(
-            /** @type {Array<Record<string, unknown>>} */ (obj.components),
-          ),
+          components: normalizedComponents,
         },
       },
     ];
@@ -512,6 +566,85 @@ export function normalizeA2uiStream(payload) {
     }
 
     return stream;
+  }
+
+  // Auto-compose combined map + chart payloads into an EOxMapWorkspace A2UI stream
+  const hasTopChart =
+    obj.vega_lite_spec !== undefined ||
+    obj.vegaLiteSpec !== undefined ||
+    obj.spec !== undefined;
+  const hasTopMap =
+    Array.isArray(obj.layers) ||
+    obj.tile_url !== undefined ||
+    obj.tileUrl !== undefined ||
+    obj.geojson !== undefined ||
+    obj.bbox !== undefined ||
+    obj.center !== undefined ||
+    obj.zoom !== undefined ||
+    obj.zoomExtent !== undefined ||
+    obj.mapConfig !== undefined;
+
+  if (hasTopChart && hasTopMap) {
+    const mapCfg = normalizeMapPayload(obj);
+    const chartCfg = normalizeChartPayload(obj);
+    const lcProps =
+      mapCfg.layerControlProps && typeof mapCfg.layerControlProps === "object"
+        ? mapCfg.layerControlProps
+        : {};
+    const wantsLc = !mapCfg.hideLayerControl;
+    const wsChildren = wantsLc
+      ? ["auto_map", "auto_lc", "right_col"]
+      : ["auto_map", "right_col"];
+    /** @type {Array<Record<string, unknown>>} */
+    const autoComponents = [
+      {
+        id: "root",
+        component: "EOxMapWorkspace",
+        children: wsChildren,
+      },
+      {
+        id: "auto_map",
+        component: "EOxMap",
+        slot: "map",
+        layers: mapCfg.layers,
+        ...(mapCfg.center ? { center: mapCfg.center } : {}),
+        ...(mapCfg.zoom !== undefined ? { zoom: mapCfg.zoom } : {}),
+        ...(mapCfg.zoomExtent ? { zoomExtent: mapCfg.zoomExtent } : {}),
+        ...(mapCfg.projection ? { projection: mapCfg.projection } : {}),
+        ...(mapCfg.controls ? { controls: mapCfg.controls } : {}),
+      },
+      ...(wantsLc
+        ? [
+            {
+              id: "auto_lc",
+              component: "EOxLayercontrol",
+              slot: "sidebar",
+              for: "eox-map",
+              ...lcProps,
+            },
+          ]
+        : []),
+      {
+        id: "right_col",
+        component: "Column",
+        children: ["auto_chart_card"],
+      },
+      {
+        id: "auto_chart_card",
+        component: "Card",
+        child: "auto_chart",
+      },
+      {
+        id: "auto_chart",
+        component: "EOxChart",
+        spec: chartCfg.spec,
+        ...(chartCfg.dataValues !== undefined
+          ? { dataValues: chartCfg.dataValues }
+          : {}),
+        ...(chartCfg.opt ? { opt: chartCfg.opt } : {}),
+      },
+    ];
+    return normalizeA2uiStream({ components: autoComponents });
   }
 
   return [];
@@ -799,9 +932,20 @@ export function normalizeMapPayload(rawPayload) {
     }
   }
 
+  const hasRasterOrGroupLayer = layers.some(
+    (l) =>
+      l &&
+      typeof l === "object" &&
+      (l.type === "Tile" ||
+        l.type === "WebGLTile" ||
+        l.type === "Image" ||
+        l.type === "Group"),
+  );
+
   const shouldAddDefaultBasemap =
     payload.basemap === true ||
-    (payload.basemap !== false && !hasExplicitLayers);
+    (payload.basemap !== false &&
+      (!hasExplicitLayers || !hasRasterOrGroupLayer));
 
   if (shouldAddDefaultBasemap) {
     layers.unshift(cloneValue(DEFAULT_EOX_BASEMAP_LAYER));

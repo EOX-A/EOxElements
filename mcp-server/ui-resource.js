@@ -69,19 +69,11 @@ const layerControlOptionsSchema = z.union([
   z
     .object({
       tools: z
-        .array(
-          z.enum([
-            "info",
-            "opacity",
-            "datetime",
-            "config",
-            "legend",
-            "sort",
-            "remove",
-          ]),
-        )
+        .array(z.string())
         .optional()
-        .describe("Layer tools to enable in <eox-layercontrol>."),
+        .describe(
+          "Layer tools to enable in <eox-layercontrol> (recommended: 'info', 'opacity', 'datetime', 'config', 'legend', 'sort', 'remove').",
+        ),
       toolsAsList: z
         .boolean()
         .optional()
@@ -126,7 +118,7 @@ export const RENDER_EOX_UI_INPUT_SCHEMA = z
       .array(z.record(z.string(), z.unknown()))
       .optional()
       .describe(
-        "A2UI v0.9 component definitions (must have an entry with id='root'). Supported components: EOxMapWorkspace (children: [mapId, leftSidebarId, rightColId]), EOxMap (slot='map'), EOxLayercontrol (note lowercase 'c', slot='sidebar', for='eox-map', tools, toolsAsList, toolsAutoExpand), EOxChart (spec), Column, Row, Card (uses 'child' string, not 'children'), Text (text, variant: h1..h5|body|caption), Button.",
+        "A2UI v0.9 component definitions (must have an entry with id='root'). Supported components: EOxMapWorkspace (children: [mapId, leftSidebarId, rightColId]), EOxMap (slot='map', layers, center, zoom), EOxLayercontrol (note lowercase 'c', slot='sidebar', for='eox-map', tools, toolsAsList, toolsAutoExpand), EOxChart (spec), Column, Row, Card (uses 'child' string, not 'children'), Text (text, variant: h1..h5|body|caption), Button. Note: top-level layers/center/zoom are also automatically forwarded to EOxMap if omitted on the component.",
       ),
     stream: z
       .array(z.record(z.string(), z.unknown()))
