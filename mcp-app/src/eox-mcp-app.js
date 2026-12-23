@@ -21,10 +21,11 @@ const INTERACTIVE_EVENTS = [
  * Connects to an MCP Apps host via `@modelcontextprotocol/ext-apps`, listens for
  * `toolresult` (`structuredContent`) notifications, and automatically renders either:
  * - **A2UI mode** (`stream`, `messages`, `components`, or A2UI array) via `<eox-a2ui-wrapper>`
- * - **Direct Geospatial / Chart mode** (`layers`, `center`, `zoom`, `tile_url`, `bbox`,
- *   `geojson` via `<eox-map>` + optional `<eox-layercontrol>`; or `vega_lite_spec`/`spec` via `<eox-chart>`)
+ * - **Direct Geospatial / Chart / STAC mode** (`layers`, `center`, `zoom`, `tile_url`, `bbox`,
+ *   `geojson` via `<eox-map>` + optional `<eox-layercontrol>`; `vega_lite_spec`/`spec` via `<eox-chart>`;
+ *   or direct `stac` / STAC JSON records via `<eox-stacinfo>` without client-side `fetch()`)
  *
- * Also supports slotted `<eox-map>`, `<eox-layercontrol>`, `<eox-chart>`, or
+ * Also supports slotted `<eox-map>`, `<eox-layercontrol>`, `<eox-chart>`, `<eox-stacinfo>`, or
  * `<eox-a2ui-wrapper>` children and forwards interactive events back to the host.
  *
  * @element eox-mcp-app
@@ -46,6 +47,7 @@ export class EOxMcpApp extends LitElement {
       forwardA2uiActions: { attribute: "forward-a2ui-actions", type: Boolean },
       drawTool: { attribute: "draw-tool", type: String },
       showLayerControl: { attribute: "show-layercontrol", type: Boolean },
+      showStacInfo: { attribute: "show-stacinfo", type: Boolean },
       noShadow: { attribute: "no-shadow", type: Boolean },
       unstyled: { type: Boolean },
       payload: { attribute: false, type: Object },
@@ -145,6 +147,13 @@ export class EOxMcpApp extends LitElement {
     this.showLayerControl = false;
 
     /**
+     * Show `<eox-stacinfo>` alongside an auto-instantiated `<eox-map>` when embedded STAC metadata is present.
+     *
+     * @type {boolean}
+     */
+    this.showStacInfo = false;
+
+    /**
      * Render without Shadow DOM when true.
      *
      * @type {boolean}
@@ -173,7 +182,7 @@ export class EOxMcpApp extends LitElement {
     this.app = undefined;
 
     /**
-     * Current resolved rendering mode (`"empty"`, `"a2ui"`, `"map"`, `"chart"`).
+     * Current resolved rendering mode (`"empty"`, `"a2ui"`, `"map"`, `"chart"`, `"stacinfo"`).
      *
      * @type {import("./types.ts").EoxMcpAppMode}
      */
@@ -201,6 +210,8 @@ export class EOxMcpApp extends LitElement {
     this._normalizedMap = null;
     /** @type {import("./types.ts").NormalizedChartPayload | null} */
     this._normalizedChart = null;
+    /** @type {import("./types.ts").NormalizedStacPayload | null} */
+    this._normalizedStac = null;
   }
 
   /**
@@ -474,6 +485,13 @@ export class EOxMcpApp extends LitElement {
       ></eox-a2ui-wrapper>`;
     }
 
+    if (this.mode === MCP_APP_MODES.STACINFO) {
+      if (this.querySelector("eox-stacinfo")) return nothing;
+      return html`<eox-stacinfo
+        class="eox-mcp-stage-item eox-mcp-stacinfo"
+      ></eox-stacinfo>`;
+    }
+
     if (this.mode === MCP_APP_MODES.CHART) {
       if (this.querySelector("eox-chart")) return nothing;
       return html`<eox-chart
@@ -484,8 +502,12 @@ export class EOxMcpApp extends LitElement {
     if (this.mode === MCP_APP_MODES.MAP) {
       const hasSlottedMap = Boolean(this.querySelector("eox-map"));
       const hasSlottedLc = Boolean(this.querySelector("eox-layercontrol"));
+      const hasSlottedStac = Boolean(this.querySelector("eox-stacinfo"));
       const wantsLayerControl =
         this.showLayerControl || Boolean(this._normalizedMap?.showLayerControl);
+      const wantsStacInfo =
+        Boolean(this._normalizedMap?.stacInfo) &&
+        (this.showStacInfo || Boolean(this._normalizedMap?.showStacInfo));
 
       if (hasSlottedMap) return nothing;
 
@@ -498,6 +520,9 @@ export class EOxMcpApp extends LitElement {
               ></eox-layercontrol>`
             : nothing}
         </div>
+        ${wantsStacInfo && !hasSlottedStac
+          ? html`<eox-stacinfo class="eox-mcp-stacinfo"></eox-stacinfo>`
+          : nothing}
       `;
     }
 
@@ -513,9 +538,12 @@ export class EOxMcpApp extends LitElement {
               width: 100%;
               min-height: 240px;
               box-sizing: border-box;
-              color: var(--color-text-primary, #0f172a);
-              background: var(--color-background-primary, transparent);
-              font-family: var(--font-sans, system-ui, sans-serif);
+              color: var(--on-surface, var(--color-text-primary, #0f172a));
+              background: var(
+                --surface,
+                var(--color-background-primary, transparent)
+              );
+              font-family: var(--font, var(--font-sans, system-ui, sans-serif));
             }
             .eox-mcp-app-root {
               width: 100%;
@@ -535,16 +563,95 @@ export class EOxMcpApp extends LitElement {
               height: 100%;
             }
             .eox-mcp-chart {
+              height: 340px;
               min-height: 320px;
+            }
+            .eox-mcp-stacinfo {
+              display: block;
+              width: 100%;
+              padding: 8px 0;
             }
             .eox-mcp-layercontrol {
               position: absolute;
               top: 12px;
               right: 12px;
               z-index: 10;
-              max-width: 280px;
+              width: min(280px, calc(100% - 24px));
               max-height: calc(100% - 24px);
               overflow: auto;
+              border-radius: 8px;
+              padding: 6px 8px;
+              color: var(--on-surface, var(--color-text-primary, inherit));
+              background: var(
+                --surface-container-lowest,
+                var(
+                  --surface,
+                  var(--color-background-primary, rgba(255, 255, 255, 0.94))
+                )
+              );
+              border: 1px solid
+                var(--outline-variant, rgba(148, 163, 184, 0.35));
+              box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+              box-sizing: border-box;
+            }
+            eox-a2ui-wrapper eox-map-workspace {
+              display: block;
+              width: 100%;
+              height: 540px !important;
+              min-height: 540px;
+              pointer-events: auto !important;
+            }
+            eox-a2ui-wrapper a2ui-surface,
+            eox-a2ui-wrapper eox-a2ui-element,
+            eox-a2ui-wrapper a2ui-basic-column,
+            eox-a2ui-wrapper a2ui-basic-row,
+            eox-a2ui-wrapper a2ui-basic-button,
+            eox-a2ui-wrapper a2ui-basic-tabs,
+            eox-a2ui-wrapper button,
+            eox-a2ui-wrapper eox-map-workspace [slot="map"],
+            eox-a2ui-wrapper eox-map {
+              pointer-events: auto !important;
+            }
+            eox-a2ui-wrapper eox-map-workspace eox-layercontrol,
+            eox-a2ui-wrapper eox-map-workspace a2ui-card {
+              pointer-events: auto !important;
+              background: var(
+                --surface-container-lowest,
+                var(--surface, #ffffff)
+              );
+              color: var(--on-surface, var(--color-text-primary, #0f172a));
+              border: 1px solid
+                var(--outline-variant, rgba(148, 163, 184, 0.35));
+              border-radius: 10px;
+              box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+              box-sizing: border-box;
+            }
+            eox-a2ui-wrapper eox-map-workspace eox-layercontrol {
+              padding: 8px;
+            }
+            eox-a2ui-wrapper a2ui-basic-row {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 12px;
+              width: 100%;
+              align-items: stretch;
+            }
+            eox-a2ui-wrapper a2ui-basic-row > * {
+              flex: 1 1 320px;
+              min-width: 0;
+            }
+            eox-a2ui-wrapper eox-map {
+              display: block;
+              width: 100%;
+              height: 320px;
+            }
+            eox-a2ui-wrapper eox-map-workspace eox-map {
+              height: 100%;
+            }
+            eox-a2ui-wrapper eox-chart {
+              display: block;
+              width: 100%;
+              height: 320px;
             }
           </style>
         `

@@ -1,4 +1,9 @@
-export { buildEoxCspMeta } from "./csp.js";
+export {
+  buildEoxCspMeta,
+  configureEoxCspFonts,
+  eoxMcpAppVitePlugin,
+  stripEoxUiExternalFontImports,
+} from "./csp.js";
 export {
   applyHostThemeContext,
   createMcpAppBridge,
@@ -23,4 +28,5 @@ export {
   normalizeA2uiStream,
   normalizeChartPayload,
   normalizeMapPayload,
+  normalizeStacPayload,
 } from "./payload.js";

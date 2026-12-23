@@ -16,7 +16,6 @@ export const EOX_PREVIEW_CSP_META = {
       resourceDomains: [
         "https://tiles.maps.eox.at",
         "https://s2maps-tiles.eu",
-        "https://cdn.jsdelivr.net",
         "blob:",
         "data:",
       ],
@@ -39,6 +38,7 @@ export function buildPreviewHtml() {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="eox-external-fonts" content="false" />
   <title>EOxElements Story Preview</title>
   <style>
     :root {

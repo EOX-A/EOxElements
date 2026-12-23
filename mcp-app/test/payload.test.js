@@ -10,6 +10,7 @@ import {
   normalizeA2uiStream,
   normalizeChartPayload,
   normalizeMapPayload,
+  normalizeStacPayload,
 } from "../src/index.js";
 
 describe("payload detection and normalization", () => {
@@ -46,6 +47,33 @@ describe("payload detection and normalization", () => {
     );
     assert.equal(
       detectPayloadMode({ bbox: [15.8, 47.9, 16.6, 48.4] }),
+      MCP_APP_MODES.MAP,
+    );
+    assert.equal(
+      detectPayloadMode({
+        stac_version: "1.0.0",
+        type: "Collection",
+        id: "sentinel-2-l2a",
+      }),
+      MCP_APP_MODES.STACINFO,
+    );
+    assert.equal(
+      detectPayloadMode({
+        stac: {
+          stac_version: "1.0.0",
+          type: "Feature",
+          id: "S2A_MSIL2A",
+          bbox: [15.8, 47.9, 16.6, 48.4],
+        },
+      }),
+      MCP_APP_MODES.STACINFO,
+    );
+    assert.equal(
+      detectPayloadMode({
+        tile_url: "https://titiler.xyz/cog/tiles/{z}/{x}/{y}.png",
+        bbox: [15.8, 47.9, 16.6, 48.4],
+        stac: { stac_version: "1.0.0", type: "Feature", id: "S2A_MSIL2A" },
+      }),
       MCP_APP_MODES.MAP,
     );
   });
@@ -145,6 +173,32 @@ describe("payload detection and normalization", () => {
     assert.deepEqual(chart.spec, { mark: "bar" });
     assert.deepEqual(chart.dataValues, { series: [{ x: 1, y: 2 }] });
     assert.deepEqual(chart.opt, { actions: false });
+  });
+
+  it("normalizes direct STAC payloads with safe allowHtml=false default and default sections", () => {
+    const record = {
+      stac_version: "1.0.0",
+      type: "Collection",
+      id: "coastal-observations",
+      title: "Coastal observations",
+    };
+    const stac = normalizeStacPayload(record);
+
+    assert.deepEqual(stac.data, record);
+    assert.equal(stac.allowHtml, false);
+    assert.equal(stac.useDefaultSections, true);
+    assert.deepEqual(stac.header, ["title"]);
+    assert.ok(stac.body.includes("description"));
+
+    const customStac = normalizeStacPayload({
+      stac: record,
+      header: ["id"],
+      allowHtml: true,
+    });
+    assert.equal(customStac.allowHtml, true);
+    assert.equal(customStac.useDefaultSections, false);
+    assert.deepEqual(customStac.header, ["id"]);
+    assert.equal(customStac.body, undefined);
   });
 
   it("computes bounding boxes from GeoJSON and extracts structuredContent", () => {
