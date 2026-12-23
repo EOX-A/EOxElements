@@ -160,7 +160,16 @@ describe("payload detection and normalization", () => {
     assert.equal(normalized.layers[0].properties.id, "osm");
     assert.deepEqual(normalized.center, [16.37, 48.21]);
     assert.equal(normalized.zoom, 10);
+    assert.equal(normalized.hideLayerControl, false);
     assert.deepEqual(normalized.zoomExtent, [16.0, 48.0, 16.5, 48.3]);
+
+    const hiddenLc = normalizeMapPayload({
+      center: [16.37, 48.21],
+      zoom: 10,
+      layerControl: false,
+    });
+    assert.equal(hiddenLc.hideLayerControl, true);
+    assert.equal(hiddenLc.showLayerControl, false);
   });
 
   it("normalizes Vega-Lite chart payloads", () => {

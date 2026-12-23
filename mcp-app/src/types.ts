@@ -155,6 +155,7 @@ export interface NormalizedMapPayload {
   controls?: Record<string, unknown>;
   config?: Record<string, unknown>;
   showLayerControl: boolean;
+  hideLayerControl: boolean;
   layerControlProps: Record<string, unknown>;
   showStacInfo: boolean;
   stacInfo?: NormalizedStacPayload;

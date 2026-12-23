@@ -12,6 +12,7 @@ import {
   EOX_PREVIEW_RESOURCE_URI,
   registerEoxPreviewResource,
 } from "./preview.js";
+import { registerEoxUiApp } from "./ui-resource.js";
 
 const pkg = JSON.parse(
   fs.readFileSync(new URL("./package.json", import.meta.url), "utf8"),
@@ -22,6 +23,10 @@ const port =
   portArgIndex > -1 && Number(process.argv[portArgIndex + 1])
     ? Number(process.argv[portArgIndex + 1])
     : Number(process.env.PORT) || 3000;
+
+const cspArgIndex = process.argv.indexOf("--csp-origins");
+const cspOriginsArg =
+  cspArgIndex > -1 ? process.argv[cspArgIndex + 1] : undefined;
 
 async function main() {
   let elementsData;
@@ -122,7 +127,7 @@ async function main() {
         name: pkg.name || "eox-elements-mcp-server",
         version: pkg.version || "1.0.0",
         instructions:
-          "Query EOxElements custom element metadata, members, and story examples.",
+          "Query EOxElements custom element metadata, members, and story examples, and render interactive EOxElements UIs inline (2D maps, layer controls, Vega-Lite charts, STAC metadata, and A2UI workspaces) via render_eox_ui instead of writing standalone HTML artifacts.",
       },
       {
         capabilities: {
@@ -135,6 +140,7 @@ async function main() {
     );
 
     registerEoxPreviewResource(server);
+    registerEoxUiApp(server, { cspOrigins: cspOriginsArg });
 
     server.registerTool(
       "list_elements",
@@ -503,6 +509,10 @@ function generateLandingPage(elementsData, snippetsData) {
         <div class="border border-slate-100 bg-slate-50/50 rounded-lg p-4">
           <span class="font-mono text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">get_element_stories</span>
           <p class="text-xs text-slate-600 mt-2">Get usage examples and vanilla JS code snippets.</p>
+        </div>
+        <div class="border border-slate-100 bg-slate-50/50 rounded-lg p-4">
+          <span class="font-mono text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">render_eox_ui</span>
+          <p class="text-xs text-slate-600 mt-2">Render interactive 2D maps, layer controls, Vega-Lite charts, STAC metadata, or A2UI workspaces inline via MCP Apps.</p>
         </div>
       </div>
     </div>

@@ -115,26 +115,39 @@ export function configureEoxCspFonts(options = {}) {
 const EOX_UI_EXTERNAL_FONT_IMPORT_RE =
   /@import\s*(?:url\()?\s*["']https:\/\/eox\.at\/fonts\/[^"']+["']\s*\)?\s*;/g;
 
+const EOX_UI_EXTERNAL_FONT_FACE_RE =
+  /@font-face\s*\{[^}]*(?:material-symbols-[^}]*\?no-inline|cdn\.jsdelivr\.net\/npm\/beercss)[^}]*\}/g;
+
 /**
- * Strip external `https://eox.at/fonts/...` `@import` rules from a CSS or JS module string.
+ * Strip external `https://eox.at/fonts/...` `@import` rules and un-inlined
+ * `@eox/ui` Material Symbols `@font-face` CDN fallbacks from a CSS or JS module string.
  *
  * Useful when bundling `@eox/ui/style.css?inline` for strict-CSP MCP App views where
- * `https://eox.at` is not allowlisted in `_meta.ui.csp.resourceDomains`.
+ * `https://eox.at` and `https://cdn.jsdelivr.net` are not allowlisted in `_meta.ui.csp.resourceDomains`
+ * and `@eox/elements-utils` already provides the inlined `data:font/woff2` Material Symbols Subset font.
  *
  * @param {string} code
  * @returns {string}
  */
 export function stripEoxUiExternalFontImports(code) {
-  if (typeof code !== "string" || !code.includes("eox.at/fonts/")) {
-    return code;
+  if (typeof code !== "string") return code;
+  let out = code;
+  if (out.includes("eox.at/fonts/")) {
+    out = out.replace(EOX_UI_EXTERNAL_FONT_IMPORT_RE, "");
   }
-  return code.replace(EOX_UI_EXTERNAL_FONT_IMPORT_RE, "");
+  if (
+    out.includes("material-symbols-") ||
+    out.includes("cdn.jsdelivr.net/npm/beercss")
+  ) {
+    out = out.replace(EOX_UI_EXTERNAL_FONT_FACE_RE, "");
+  }
+  return out;
 }
 
 /**
  * Vite plugin that strips external `https://eox.at/fonts/...` `@import` declarations
- * from inlined `@eox/ui` stylesheets so strict-CSP MCP App bundles emit zero
- * `style-src-elem` violations without needing `https://eox.at` in `resourceDomains`.
+ * and un-inlined `@eox/ui` Material Symbols `@font-face` rules from inlined `@eox/ui`
+ * stylesheets so strict-CSP single-file MCP App bundles emit zero font/style violations.
  *
  * @returns {import("../types.ts").EoxMcpAppVitePlugin}
  */
@@ -143,7 +156,13 @@ export function eoxMcpAppVitePlugin() {
     name: "eox-mcp-app-strict-csp-styles",
     enforce: "pre",
     transform(code, id) {
-      if (!code.includes("eox.at/fonts/")) return null;
+      if (
+        !code.includes("eox.at/fonts/") &&
+        !code.includes("material-symbols-") &&
+        !code.includes("cdn.jsdelivr.net/npm/beercss")
+      ) {
+        return null;
+      }
       if (
         !id.includes("@eox/ui") &&
         !id.includes("style.css") &&

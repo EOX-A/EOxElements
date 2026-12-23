@@ -647,6 +647,7 @@ export function normalizeMapPayload(rawPayload) {
       : undefined;
 
   const layerControlRaw = payload.layerControl ?? payload.showLayerControl;
+  const hideLayerControl = layerControlRaw === false;
   const showLayerControl =
     layerControlRaw === true ||
     (Boolean(layerControlRaw) && typeof layerControlRaw === "object");
@@ -683,6 +684,7 @@ export function normalizeMapPayload(rawPayload) {
     ...(controls ? { controls } : {}),
     ...(configObj ? { config: configObj } : {}),
     showLayerControl,
+    hideLayerControl,
     layerControlProps,
     showStacInfo,
     ...(stacInfo ? { stacInfo } : {}),

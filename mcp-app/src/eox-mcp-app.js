@@ -503,8 +503,10 @@ export class EOxMcpApp extends LitElement {
       const hasSlottedMap = Boolean(this.querySelector("eox-map"));
       const hasSlottedLc = Boolean(this.querySelector("eox-layercontrol"));
       const hasSlottedStac = Boolean(this.querySelector("eox-stacinfo"));
-      const wantsLayerControl =
-        this.showLayerControl || Boolean(this._normalizedMap?.showLayerControl);
+      const wantsLayerControl = this._normalizedMap?.hideLayerControl
+        ? false
+        : this.showLayerControl ||
+          Boolean(this._normalizedMap?.showLayerControl);
       const wantsStacInfo =
         Boolean(this._normalizedMap?.stacInfo) &&
         (this.showStacInfo || Boolean(this._normalizedMap?.showStacInfo));

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Must appear in <head> before any EOxElement imports so addCommonStylesheet() skips external Inter font @import -->
+    <meta name="eox-external-fonts" content="false" />
+    <title>EOxElements MCP App</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        background: var(
+          --surface,
+          var(--color-background-primary, transparent)
+        );
+        color: var(--on-surface, var(--color-text-primary, #0f172a));
+        font-family: var(
+          --font,
+          var(--font-sans, system-ui, -apple-system, sans-serif)
+        );
+      }
+      eox-mcp-app {
+        display: block;
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <eox-mcp-app
+      id="app"
+      show-layercontrol
+      show-stacinfo
+      forward-drawend
+      forward-a2ui-actions
+    ></eox-mcp-app>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
