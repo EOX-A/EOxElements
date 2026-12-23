@@ -1,4 +1,5 @@
 import { MCP_APP_MODES } from "../enums/index.js";
+import { applyHostThemeContext } from "../helpers/bridge.js";
 import {
   detectPayloadMode,
   extractStructuredContent,
@@ -289,6 +290,25 @@ export function applyPayloadMethod(rawPayload, eoxMcpApp) {
   eoxMcpApp._normalizedMap = null;
   eoxMcpApp._normalizedChart = null;
   eoxMcpApp._normalizedStac = null;
+
+  if (
+    structured &&
+    typeof structured === "object" &&
+    !Array.isArray(structured)
+  ) {
+    const obj = /** @type {Record<string, unknown>} */ (structured);
+    const requestedTheme =
+      obj.theme === "dark" || obj.theme === "light"
+        ? obj.theme
+        : obj.darkMode === true
+          ? "dark"
+          : obj.darkMode === false
+            ? "light"
+            : undefined;
+    if (requestedTheme && eoxMcpApp.applyHostTheme) {
+      applyHostThemeContext({ theme: requestedTheme });
+    }
+  }
 
   if (mode === MCP_APP_MODES.A2UI) {
     eoxMcpApp._normalizedA2ui = normalizeA2uiStream(structured);

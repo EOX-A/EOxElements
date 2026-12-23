@@ -216,6 +216,195 @@ export function detectPayloadMode(payload) {
   return MCP_APP_MODES.EMPTY;
 }
 
+const COMPONENT_NAME_ALIASES = Object.freeze({
+  EOxLayerControl: "EOxLayercontrol",
+  EOxTimeControl: "EOxTimecontrol",
+  EOxDrawTools: "EOxDrawtools",
+  EOxGeoSearch: "EOxGeosearch",
+  EOxItemFilter: "EOxItemfilter",
+  EOxJsonForm: "EOxJsonform",
+  EOxStacInfo: "EOxStacinfo",
+});
+
+const STRICT_BASIC_CATALOG_COMPONENTS = new Set([
+  "AudioPlayer",
+  "Button",
+  "Card",
+  "CheckBox",
+  "ChoicePicker",
+  "Column",
+  "DateTimeInput",
+  "Divider",
+  "Icon",
+  "Image",
+  "List",
+  "Modal",
+  "Row",
+  "Slider",
+  "Tabs",
+  "Text",
+  "TextField",
+  "Video",
+]);
+
+const VALID_TEXT_VARIANTS = new Set([
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "caption",
+  "body",
+]);
+
+/**
+ * Sanitize and normalize A2UI component definitions for strict v0.9 basicCatalog + EOxCatalog schemas.
+ *
+ * @param {Array<Record<string, unknown>>} rawComponents
+ * @returns {Array<Record<string, unknown>>}
+ */
+export function normalizeA2uiComponents(rawComponents) {
+  if (!Array.isArray(rawComponents)) return [];
+
+  /** @type {Array<Record<string, unknown>>} */
+  const components = [];
+  /** @type {Set<string>} */
+  const rightSidebarIds = new Set();
+
+  for (const raw of rawComponents) {
+    if (!raw || typeof raw !== "object") continue;
+    const comp = /** @type {Record<string, unknown>} */ (cloneValue(raw));
+
+    if (!comp.component && typeof comp.type === "string") {
+      comp.component = comp.type;
+      delete comp.type;
+    }
+
+    if (
+      typeof comp.component === "string" &&
+      COMPONENT_NAME_ALIASES[comp.component]
+    ) {
+      comp.component = COMPONENT_NAME_ALIASES[comp.component];
+    }
+
+    const type = typeof comp.component === "string" ? comp.component : "";
+    const id = typeof comp.id === "string" ? comp.id : "";
+
+    if ((comp.slot === "sidebar-right" || comp.slot === "right") && id) {
+      rightSidebarIds.add(id);
+    }
+
+    if (STRICT_BASIC_CATALOG_COMPONENTS.has(type)) {
+      delete comp.slot;
+    }
+
+    if (type === "Card") {
+      if (Array.isArray(comp.children) && typeof comp.child !== "string") {
+        if (comp.children.length === 1) {
+          comp.child = comp.children[0];
+        } else if (comp.children.length > 1 && id) {
+          const colId = `${id}_col`;
+          components.push({
+            id: colId,
+            component: "Column",
+            children: [...comp.children],
+          });
+          comp.child = colId;
+        }
+        delete comp.children;
+      }
+    } else if (type === "Button") {
+      if (
+        typeof comp.text === "string" &&
+        typeof comp.child !== "string" &&
+        id
+      ) {
+        const labelId = `${id}_label`;
+        components.push({
+          id: labelId,
+          component: "Text",
+          text: comp.text,
+        });
+        comp.child = labelId;
+        delete comp.text;
+      }
+    } else if (type === "Text") {
+      if (
+        typeof comp.usageHint === "string" &&
+        typeof comp.variant !== "string" &&
+        VALID_TEXT_VARIANTS.has(comp.usageHint)
+      ) {
+        comp.variant = comp.usageHint;
+      }
+      delete comp.usageHint;
+    } else if (type === "EOxChart") {
+      if (
+        comp.spec === undefined &&
+        (comp.vega_lite_spec !== undefined || comp.vegaLiteSpec !== undefined)
+      ) {
+        comp.spec = comp.vega_lite_spec ?? comp.vegaLiteSpec;
+        delete comp.vega_lite_spec;
+        delete comp.vegaLiteSpec;
+      }
+    }
+
+    components.push(comp);
+  }
+
+  // Ensure EOxMapWorkspace right-sidebar children with stripped `slot` map to `id: "right_col"`
+  const usedIds = new Set(
+    components.map((c) => (typeof c.id === "string" ? c.id : "")),
+  );
+  for (const comp of components) {
+    if (comp.component === "EOxMapWorkspace" && Array.isArray(comp.children)) {
+      comp.children = comp.children.map((childId) => {
+        if (
+          typeof childId === "string" &&
+          rightSidebarIds.has(childId) &&
+          childId !== "right_col" &&
+          !usedIds.has("right_col")
+        ) {
+          usedIds.add("right_col");
+          components.push({
+            id: "right_col",
+            component: "Column",
+            children: [childId],
+          });
+          return "right_col";
+        }
+        return childId;
+      });
+    }
+  }
+
+  // Ensure a component with id="root" exists when a top-level EOxMapWorkspace or root-like element was given another id
+  const hasRoot = components.some((c) => c.id === "root");
+  if (!hasRoot && components.length > 0) {
+    const workspace = components.find((c) => c.component === "EOxMapWorkspace");
+    const candidate = workspace || components[0];
+    if (candidate && typeof candidate.id === "string") {
+      const oldId = candidate.id;
+      const isReferenced = components.some(
+        (c) =>
+          c !== candidate &&
+          ((Array.isArray(c.children) && c.children.includes(oldId)) ||
+            c.child === oldId),
+      );
+      if (!isReferenced) {
+        candidate.id = "root";
+      } else {
+        components.unshift({
+          id: "root",
+          component: "Column",
+          children: [oldId],
+        });
+      }
+    }
+  }
+
+  return components;
+}
+
 /**
  * Normalize an A2UI stream, messages array, or shorthand `components` payload
  * into a standard A2UI v0.9 message stream array.
@@ -229,7 +418,26 @@ export function normalizeA2uiStream(payload) {
   if (Array.isArray(payload)) {
     if (payload.length === 0) return [];
     if (payload.some(isA2uiStreamMessage)) {
-      return cloneValue(payload);
+      return cloneValue(payload).map((msg) => {
+        if (
+          msg &&
+          typeof msg === "object" &&
+          msg.updateComponents &&
+          typeof msg.updateComponents === "object" &&
+          Array.isArray(msg.updateComponents.components)
+        ) {
+          return {
+            ...msg,
+            updateComponents: {
+              ...msg.updateComponents,
+              components: normalizeA2uiComponents(
+                msg.updateComponents.components,
+              ),
+            },
+          };
+        }
+        return msg;
+      });
     }
     const surfaceId = "mcp_app_surface";
     return [
@@ -243,7 +451,9 @@ export function normalizeA2uiStream(payload) {
       {
         updateComponents: {
           surfaceId,
-          components: cloneValue(payload),
+          components: normalizeA2uiComponents(
+            /** @type {Array<Record<string, unknown>>} */ (payload),
+          ),
         },
       },
     ];
@@ -256,10 +466,10 @@ export function normalizeA2uiStream(payload) {
     return normalizeA2uiStream(obj.a2ui);
   }
   if (Array.isArray(obj.stream)) {
-    return cloneValue(obj.stream);
+    return normalizeA2uiStream(obj.stream);
   }
   if (Array.isArray(obj.messages)) {
-    return cloneValue(obj.messages);
+    return normalizeA2uiStream(obj.messages);
   }
   if (Array.isArray(obj.components)) {
     const surfaceId =
@@ -285,7 +495,9 @@ export function normalizeA2uiStream(payload) {
       {
         updateComponents: {
           surfaceId,
-          components: cloneValue(obj.components),
+          components: normalizeA2uiComponents(
+            /** @type {Array<Record<string, unknown>>} */ (obj.components),
+          ),
         },
       },
     ];

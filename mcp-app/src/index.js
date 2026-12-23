@@ -36,6 +36,7 @@ export {
   detectPayloadMode,
   extractStructuredContent,
   lonLatExtentToMercator,
+  normalizeA2uiComponents,
   normalizeA2uiStream,
   normalizeChartPayload,
   normalizeMapPayload,
