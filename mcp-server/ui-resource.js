@@ -4,7 +4,9 @@ import { z } from "zod";
 import {
   buildEoxCspMeta,
   detectPayloadMode,
+  MCP_APP_MODES,
   MCP_APP_RESOURCE_MIME_TYPE,
+  normalizeA2uiStream,
 } from "@eox/elements-mcp-app";
 
 export const EOX_APP_RESOURCE_URI = "ui://eox-elements/app.html";
@@ -114,11 +116,15 @@ export const RENDER_EOX_UI_INPUT_SCHEMA = z
       .string()
       .optional()
       .describe("Optional short title or label for the rendered view."),
+    theme: z
+      .enum(["light", "dark"])
+      .optional()
+      .describe("Force 'light' or 'dark' EOxUI theme inside the view."),
     components: z
       .array(z.record(z.string(), z.unknown()))
       .optional()
       .describe(
-        "A2UI v0.9 component definitions (e.g., EOxMapWorkspace with slot='map' EOxMap, slot='sidebar' EOxLayercontrol, right_col Column->Card->EOxChart, or Row/Column/Text/Button).",
+        "A2UI v0.9 component definitions (must have an entry with id='root'). Supported components: EOxMapWorkspace (children: [mapId, leftSidebarId, rightColId]), EOxMap (slot='map'), EOxLayercontrol (note lowercase 'c', slot='sidebar', for='eox-map', tools, toolsAsList, toolsAutoExpand), EOxChart (spec), Column, Row, Card (uses 'child' string, not 'children'), Text (text, variant: h1..h5|body|caption), Button.",
       ),
     stream: z
       .array(z.record(z.string(), z.unknown()))
@@ -256,8 +262,15 @@ export function registerEoxUiApp(server, options = {}) {
       },
     },
     async (args) => {
-      const payload = args && typeof args === "object" ? args : {};
-      const mode = detectPayloadMode(payload);
+      const rawPayload = args && typeof args === "object" ? args : {};
+      const mode = detectPayloadMode(rawPayload);
+      const payload =
+        mode === MCP_APP_MODES.A2UI
+          ? {
+              ...rawPayload,
+              stream: normalizeA2uiStream(rawPayload),
+            }
+          : rawPayload;
       const label =
         typeof payload.title === "string" && payload.title.trim()
           ? `"${payload.title.trim()}" `

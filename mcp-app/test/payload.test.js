@@ -7,6 +7,7 @@ import {
   extractStructuredContent,
   lonLatExtentToMercator,
   MCP_APP_MODES,
+  normalizeA2uiComponents,
   normalizeA2uiStream,
   normalizeChartPayload,
   normalizeMapPayload,
@@ -109,6 +110,64 @@ describe("payload detection and normalization", () => {
         value: { selected: "Vienna" },
       },
     });
+  });
+
+  it("sanitizes common LLM A2UI quirks (casing, Card children/slot, Button text, missing root)", () => {
+    const normalized = normalizeA2uiComponents([
+      {
+        id: "workspace",
+        component: "EOxMapWorkspace",
+        children: ["m", "lc", "chart_card"],
+      },
+      { id: "m", component: "EOxMap", slot: "map", zoom: 8 },
+      { id: "lc", component: "EOxLayerControl", slot: "sidebar" },
+      {
+        id: "chart_card",
+        component: "Card",
+        slot: "sidebar-right",
+        children: ["hdr", "ch", "btn"],
+      },
+      { id: "hdr", component: "Text", text: "Biomass", usageHint: "h4" },
+      {
+        id: "ch",
+        component: "EOxChart",
+        vega_lite_spec: { mark: "bar", data: { values: [] } },
+      },
+      {
+        id: "btn",
+        component: "Button",
+        text: "Refresh",
+        action: { event: { name: "refresh" } },
+      },
+    ]);
+
+    const root = normalized.find((c) => c.id === "root");
+    assert.ok(root);
+    assert.equal(root.component, "EOxMapWorkspace");
+    assert.deepEqual(root.children, ["m", "lc", "right_col"]);
+
+    const lc = normalized.find((c) => c.id === "lc");
+    assert.equal(lc.component, "EOxLayercontrol");
+
+    const card = normalized.find((c) => c.id === "chart_card");
+    assert.equal(card.slot, undefined);
+    assert.equal(card.children, undefined);
+    assert.equal(card.child, "chart_card_col");
+
+    const rightCol = normalized.find((c) => c.id === "right_col");
+    assert.deepEqual(rightCol.children, ["chart_card"]);
+
+    const hdr = normalized.find((c) => c.id === "hdr");
+    assert.equal(hdr.usageHint, undefined);
+    assert.equal(hdr.variant, "h4");
+
+    const ch = normalized.find((c) => c.id === "ch");
+    assert.equal(ch.vega_lite_spec, undefined);
+    assert.deepEqual(ch.spec, { mark: "bar", data: { values: [] } });
+
+    const btn = normalized.find((c) => c.id === "btn");
+    assert.equal(btn.text, undefined);
+    assert.equal(btn.child, "btn_label");
   });
 
   it("normalizes map payloads with tile_url, geojson, and EPSG:4326 bbox", () => {
