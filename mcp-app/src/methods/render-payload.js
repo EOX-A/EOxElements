@@ -1,0 +1,347 @@
+import { MCP_APP_MODES } from "../enums/index.js";
+import { applyHostThemeContext } from "../helpers/bridge.js";
+import {
+  detectPayloadMode,
+  extractStructuredContent,
+  normalizeA2uiStream,
+  normalizeChartPayload,
+  normalizeMapPayload,
+  normalizeStacPayload,
+} from "../helpers/payload.js";
+
+/**
+ * Safely assign a property on a custom element, deferring a re-assignment if
+ * the custom element is not defined yet so prototype setters are not shadowed.
+ *
+ * @param {HTMLElement} element
+ * @param {string} prop
+ * @param {unknown} value
+ * @param {() => boolean} isCurrent
+ */
+function assignElementProp(element, prop, value, isCurrent) {
+  if (!element || value === undefined) return;
+  const tagName = element.tagName?.toLowerCase();
+  const isDefined =
+    typeof customElements !== "undefined" &&
+    tagName &&
+    Boolean(customElements.get(tagName));
+
+  /** @type {any} */ (element)[prop] = value;
+
+  if (
+    !isDefined &&
+    tagName?.includes("-") &&
+    typeof customElements !== "undefined"
+  ) {
+    customElements.whenDefined(tagName).then(() => {
+      if (!isCurrent()) return;
+      const proto = Object.getPrototypeOf(element);
+      const desc = proto
+        ? Object.getOwnPropertyDescriptor(proto, prop)
+        : undefined;
+      if (desc?.set) {
+        delete (/** @type {any} */ (element)[prop]);
+        /** @type {any} */ (element)[prop] = value;
+      }
+    });
+  }
+}
+
+/** @type {WeakSet<HTMLElement>} */
+const patchedA2uiWrappers = new WeakSet();
+
+/**
+ * Guard against exponential O(2^depth) `injectStyles` recursion in `@eox/elements-a2ui` <= 1.4.0
+ * by replacing `wrapper.updated` with an iterative O(N) shadow-root style pass.
+ *
+ * @param {HTMLElement} wrapper
+ */
+function guardA2uiWrapperUpdated(wrapper) {
+  if (!wrapper || patchedA2uiWrappers.has(wrapper)) return;
+  const anyWrapper = /** @type {any} */ (wrapper);
+  if (typeof anyWrapper.updated !== "function") return;
+  patchedA2uiWrappers.add(wrapper);
+
+  const styleId = "custom-a2ui-style";
+  const css = `
+    :host(a2ui-surface), a2ui-surface {
+      display: block !important;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    a2ui-basic-column {
+      position: relative !important;
+      z-index: 1 !important;
+      pointer-events: auto !important;
+    }
+    a2ui-card, a2ui-basic-card {
+      pointer-events: auto !important;
+      height: auto !important;
+      margin: 0 !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      overflow-wrap: break-word !important;
+      word-break: break-word !important;
+    }
+    eox-a2ui-element:has(eox-map-workspace), eox-map-workspace {
+      width: 100% !important;
+      height: 100% !important;
+      flex: 1 1 100% !important;
+      display: block !important;
+    }
+    eox-a2ui-element {
+      pointer-events: auto !important;
+    }
+  `;
+
+  anyWrapper.updated = function (
+    /** @type {Map<string, unknown>} */ changedProperties,
+  ) {
+    const proto = Object.getPrototypeOf(Object.getPrototypeOf(this));
+    if (typeof proto?.updated === "function") {
+      proto.updated.call(this, changedProperties);
+    }
+    this.style.pointerEvents = "none";
+
+    // Linear O(N) iterative traversal: each element and shadowRoot is visited at most once
+    const stack = [this];
+    const visited = new Set();
+    while (stack.length > 0) {
+      const node = stack.pop();
+      if (!node || visited.has(node)) continue;
+      visited.add(node);
+
+      if (node.shadowRoot && !visited.has(node.shadowRoot)) {
+        if (
+          typeof document !== "undefined" &&
+          !node.shadowRoot.querySelector("#" + styleId)
+        ) {
+          const style = document.createElement("style");
+          style.id = styleId;
+          style.textContent = css;
+          node.shadowRoot.appendChild(style);
+        }
+        stack.push(node.shadowRoot);
+      }
+
+      if (node.children) {
+        for (let i = node.children.length - 1; i >= 0; i--) {
+          stack.push(node.children[i]);
+        }
+      }
+    }
+  };
+}
+
+/**
+ * Resolve a slotted child matching `selector` first, falling back to the
+ * component's own rendered element.
+ *
+ * @param {import("../eox-mcp-app.js").EOxMcpApp} eoxMcpApp
+ * @param {string} selector
+ * @returns {HTMLElement | null}
+ */
+export function resolveTargetElementMethod(eoxMcpApp, selector) {
+  const slotted = eoxMcpApp.querySelector(selector);
+  if (slotted) return /** @type {HTMLElement} */ (slotted);
+  const rendered = eoxMcpApp.renderRoot?.querySelector(selector);
+  return rendered ? /** @type {HTMLElement} */ (rendered) : null;
+}
+
+/**
+ * Apply the normalized payload state onto the active slotted or auto-instantiated EOxElements.
+ *
+ * @param {import("../eox-mcp-app.js").EOxMcpApp} eoxMcpApp
+ */
+export function syncRenderedElementsMethod(eoxMcpApp) {
+  const generation = eoxMcpApp._payloadGeneration;
+  const isCurrent = () => eoxMcpApp._payloadGeneration === generation;
+
+  if (eoxMcpApp.mode === MCP_APP_MODES.A2UI && eoxMcpApp._normalizedA2ui) {
+    const wrapper = resolveTargetElementMethod(eoxMcpApp, "eox-a2ui-wrapper");
+    if (wrapper) {
+      guardA2uiWrapperUpdated(wrapper);
+      assignElementProp(
+        wrapper,
+        "stream",
+        eoxMcpApp._normalizedA2ui,
+        isCurrent,
+      );
+    }
+    return;
+  }
+
+  /**
+   * @param {HTMLElement} stacEl
+   * @param {import("../types.ts").NormalizedStacPayload} stacCfg
+   */
+  const syncStacElement = (stacEl, stacCfg) => {
+    const anyEl = /** @type {any} */ (stacEl);
+    const elementHasCustomSections =
+      (Array.isArray(anyEl.header) && anyEl.header.length > 0) ||
+      (Array.isArray(anyEl.tags) && anyEl.tags.length > 0) ||
+      (Array.isArray(anyEl.body) && anyEl.body.length > 0) ||
+      (Array.isArray(anyEl.featured) && anyEl.featured.length > 0) ||
+      (Array.isArray(anyEl.footer) && anyEl.footer.length > 0);
+
+    assignElementProp(stacEl, "allowHtml", stacCfg.allowHtml, isCurrent);
+
+    if (!stacCfg.useDefaultSections || !elementHasCustomSections) {
+      if (stacCfg.header !== undefined) {
+        assignElementProp(stacEl, "header", stacCfg.header, isCurrent);
+      }
+      if (stacCfg.tags !== undefined) {
+        assignElementProp(stacEl, "tags", stacCfg.tags, isCurrent);
+      }
+      if (stacCfg.body !== undefined) {
+        assignElementProp(stacEl, "body", stacCfg.body, isCurrent);
+      }
+      if (stacCfg.featured !== undefined) {
+        assignElementProp(stacEl, "featured", stacCfg.featured, isCurrent);
+      }
+      if (stacCfg.footer !== undefined) {
+        assignElementProp(stacEl, "footer", stacCfg.footer, isCurrent);
+      }
+    }
+
+    assignElementProp(stacEl, "data", stacCfg.data, isCurrent);
+  };
+
+  if (eoxMcpApp.mode === MCP_APP_MODES.STACINFO && eoxMcpApp._normalizedStac) {
+    const stacEl = resolveTargetElementMethod(eoxMcpApp, "eox-stacinfo");
+    if (stacEl) {
+      syncStacElement(stacEl, eoxMcpApp._normalizedStac);
+    }
+    return;
+  }
+
+  if (eoxMcpApp.mode === MCP_APP_MODES.CHART && eoxMcpApp._normalizedChart) {
+    const chartEl = resolveTargetElementMethod(eoxMcpApp, "eox-chart");
+    if (chartEl) {
+      const { spec, dataValues, opt } = eoxMcpApp._normalizedChart;
+      if (opt !== undefined) {
+        assignElementProp(chartEl, "opt", opt, isCurrent);
+      }
+      if (dataValues !== undefined) {
+        assignElementProp(chartEl, "dataValues", dataValues, isCurrent);
+      }
+      assignElementProp(chartEl, "spec", spec, isCurrent);
+    }
+    return;
+  }
+
+  if (eoxMcpApp.mode === MCP_APP_MODES.MAP && eoxMcpApp._normalizedMap) {
+    const mapEl = resolveTargetElementMethod(eoxMcpApp, "eox-map");
+    if (mapEl) {
+      const mapCfg = eoxMcpApp._normalizedMap;
+      if (mapCfg.config) {
+        assignElementProp(mapEl, "config", mapCfg.config, isCurrent);
+      }
+      if (mapCfg.projection) {
+        assignElementProp(mapEl, "projection", mapCfg.projection, isCurrent);
+      }
+      if (mapCfg.controls) {
+        assignElementProp(mapEl, "controls", mapCfg.controls, isCurrent);
+      }
+      assignElementProp(mapEl, "layers", mapCfg.layers, isCurrent);
+      if (mapCfg.center) {
+        assignElementProp(mapEl, "center", mapCfg.center, isCurrent);
+      }
+      if (mapCfg.zoom !== undefined) {
+        assignElementProp(mapEl, "zoom", mapCfg.zoom, isCurrent);
+      }
+      if (mapCfg.zoomExtent) {
+        assignElementProp(mapEl, "zoomExtent", mapCfg.zoomExtent, isCurrent);
+      }
+
+      const lcEl = resolveTargetElementMethod(eoxMcpApp, "eox-layercontrol");
+      if (lcEl) {
+        assignElementProp(lcEl, "for", mapEl, isCurrent);
+        if (mapCfg.layerControlProps) {
+          for (const [key, val] of Object.entries(mapCfg.layerControlProps)) {
+            assignElementProp(lcEl, key, val, isCurrent);
+          }
+        }
+      }
+
+      if (mapCfg.stacInfo) {
+        const stacEl = resolveTargetElementMethod(eoxMcpApp, "eox-stacinfo");
+        if (stacEl) {
+          syncStacElement(stacEl, mapCfg.stacInfo);
+        }
+      }
+    }
+  }
+}
+
+/**
+ * Parse and apply an incoming payload or MCP `toolresult` to `<eox-mcp-app>`.
+ *
+ * @param {unknown} rawPayload
+ * @param {import("../eox-mcp-app.js").EOxMcpApp} eoxMcpApp
+ */
+export function applyPayloadMethod(rawPayload, eoxMcpApp) {
+  eoxMcpApp._payloadGeneration = (eoxMcpApp._payloadGeneration || 0) + 1;
+
+  const structured = extractStructuredContent(rawPayload);
+  const mode = detectPayloadMode(structured);
+
+  eoxMcpApp._normalizedA2ui = null;
+  eoxMcpApp._normalizedMap = null;
+  eoxMcpApp._normalizedChart = null;
+  eoxMcpApp._normalizedStac = null;
+
+  eoxMcpApp._payloadTheme = null;
+  if (
+    structured &&
+    typeof structured === "object" &&
+    !Array.isArray(structured)
+  ) {
+    const obj = /** @type {Record<string, unknown>} */ (structured);
+    const requestedTheme =
+      obj.theme === "dark" || obj.theme === "light"
+        ? obj.theme
+        : obj.darkMode === true
+          ? "dark"
+          : obj.darkMode === false
+            ? "light"
+            : undefined;
+    if (requestedTheme) {
+      eoxMcpApp._payloadTheme = requestedTheme;
+      if (eoxMcpApp.applyHostTheme) {
+        applyHostThemeContext({ theme: requestedTheme });
+      }
+    }
+  }
+
+  if (mode === MCP_APP_MODES.A2UI) {
+    eoxMcpApp._normalizedA2ui = normalizeA2uiStream(structured);
+  } else if (
+    mode === MCP_APP_MODES.STACINFO &&
+    structured &&
+    typeof structured === "object"
+  ) {
+    eoxMcpApp._normalizedStac = normalizeStacPayload(
+      /** @type {Record<string, unknown>} */ (structured),
+    );
+  } else if (
+    mode === MCP_APP_MODES.CHART &&
+    structured &&
+    typeof structured === "object"
+  ) {
+    eoxMcpApp._normalizedChart = normalizeChartPayload(
+      /** @type {Record<string, unknown>} */ (structured),
+    );
+  } else if (
+    mode === MCP_APP_MODES.MAP &&
+    structured &&
+    typeof structured === "object"
+  ) {
+    eoxMcpApp._normalizedMap = normalizeMapPayload(
+      /** @type {Record<string, unknown>} */ (structured),
+    );
+  }
+
+  eoxMcpApp.mode = mode;
+  eoxMcpApp.requestUpdate();
+}

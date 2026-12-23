@@ -56,7 +56,7 @@ The following tools are available:
 
 - `list_elements`: List all available EOxElements custom elements.
 - `get_element_details`: Get the full details for a specific EOxElements custom element.
-- `get_element_stories`: Get the stories (examples/snippets) for a specific EOxElements custom element.
+- `get_element_stories`: Get the stories (examples/snippets) for a specific EOxElements custom element (includes `_meta.ui.resourceUri` pointing to `ui://eox-elements/preview` for MCP Apps hosts).
 - `get_element_attributes`: Get the attributes for a specific EOxElements custom element.
 - `get_element_properties`: Get the properties for a specific EOxElements custom element.
 - `get_element_events`: Get the events for a specific EOxElements custom element.
@@ -106,3 +106,80 @@ You can render this entire interactive workspace directly inside your webpage by
 ### Live Rendered Showcase
 
 You can view this interactive showcase as a full-screen, standalone demo in the **Demo** category **[here](./?path=/story/demo--a-2-ui-showcase)**.
+
+## MCP Apps Integration
+
+In addition to host-rendered A2UI, EOxElements supports the [**MCP Apps** (`io.modelcontextprotocol/ui`)](https://github.com/modelcontextprotocol/ext-apps) standard via `@eox/elements-mcp-app`. This allows MCP servers to bundle `<eox-map>`, `<eox-chart>`, `<eox-layercontrol>`, `<eox-stacinfo>`, or `<eox-a2ui-wrapper>` inside strict-CSP sandboxed `ui://` iframe views that render across compatible AI hosts (Claude, ChatGPT, VS Code, Goose, etc.).
+
+### Using `<eox-mcp-app>` in a Strict-CSP `ui://` View Bundle
+
+> **Critical Font Opt-Out Rule:** Every EOxElement calls `addCommonStylesheet()` at module top-level with a first-caller-wins `<style id="eox-elements">` guard. Always place `<meta name="eox-external-fonts" content="false" />` in `<head>` (or set `globalThis.__EOX_DISABLE_EXTERNAL_FONTS__ = true` _before_ importing any EOxElement), and use `eoxMcpAppVitePlugin()` when bundling with Vite so external `https://eox.at/fonts/...` `@import` rules are omitted under strict CSP. Material Symbols Subset icons are inlined as `data:font/woff2;base64,...` (opt out via `<meta name="eox-icon-font" content="false" />` only in `font-src 'none'` environments).
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="eox-external-fonts" content="false" />
+  </head>
+  <body>
+    <eox-mcp-app
+      show-layercontrol
+      show-stacinfo
+      forward-a2ui-actions
+    ></eox-mcp-app>
+
+    <script type="module">
+      import "@eox/elements-mcp-app";
+      import "@eox/map";
+      import "@eox/layercontrol";
+      import "@eox/chart";
+      import "@eox/stacinfo";
+      import "@eox/elements-a2ui";
+    </script>
+  </body>
+</html>
+```
+
+`<eox-mcp-app>` connects over the `@modelcontextprotocol/ext-apps` `postMessage` bridge, listens for `ui/notifications/tool-result` (`structuredContent`), reports container height via `ui/notifications/size-changed`, and automatically renders:
+
+- **A2UI payloads** (`stream`, `messages`, `components`, or A2UI arrays) via `<eox-a2ui-wrapper>`.
+- **Direct geospatial / chart / STAC payloads** (`layers`, `center`, `zoom`, `tile_url`, `bbox`, `geojson` via `<eox-map>` + `<eox-layercontrol>`; `vega_lite_spec` / `spec` via `<eox-chart>`; or `stac` / direct STAC JSON records via `<eox-stacinfo>` without client-side `fetch()`).
+
+### Functional Bridge, Vite Plugin & CSP Helper
+
+For custom view layouts, Vite single-file builds, or server-side `_meta.ui.csp` configuration:
+
+```js
+import {
+  connectMcpApp,
+  onToolResult,
+  sendMessage,
+  callServerTool,
+  buildEoxCspMeta,
+  eoxMcpAppVitePlugin,
+} from "@eox/elements-mcp-app";
+
+onToolResult((structuredContent) => {
+  // Bind structuredContent to your custom EOxElements layout
+});
+
+// Server-side _meta.ui.csp helper (includes EOX basemaps, blob:, data:, plus your STAC/TiTiler origins)
+const meta = buildEoxCspMeta(["https://api.explorer.eopf.copernicus.eu"]);
+```
+
+### Strict-CSP Component Support Summary
+
+- **Supported now in strict-CSP MCP UI:**
+  - `@eox/map` (2D OpenLayers, built-in `EPSG:3857` / `EPSG:4326`, zero `eval` / `new Function`; base bundle excludes the 3D globe plugin), `@eox/layercontrol`, and `@eox/drawtools`.
+  - `@eox/chart` (`vega-embed` `ast: true` mode using `vega-interpreter`).
+  - `@eox/stacinfo` (direct `data` object / JSON string or object `for` without `fetch()`, `allowHtml=false` default, escaped `assets` / `links` / `providers` metadata).
+  - `@eox/elements-a2ui` (in-memory A2UI v0.9 catalog + `<eox-a2ui-wrapper>`).
+  - `@eox/elements-utils` inlined `data:` Material Symbols Subset icon font and `eox-external-fonts` opt-out.
+- **Current limitations / future work:**
+  - `eox-map` `projection="globe"` (`@eox/map/src/plugins/globe` / `@openglobus/og`) relies on `cdn.jsdelivr.net`, `eox-a.github.io` star textures, `blob:`/`data:` workers, and WebGL; without the globe plugin loaded, `eox-map` safely stays in 2D `EPSG:3857` and logs an error.
+  - `@eox/jsonform` (Ace Editor CDN) and `@eox/storytelling` (GLightbox CSS CDN).
+  - Dynamic unregistered EPSG projections via `registerProjectionFromCode` (fetches `spatialreference.org` unless pre-registered via `registerProjection`).
+  - `@eox/stacinfo` `formatHref` escapes HTML characters but does not yet reject `javascript:` / `data:` URL schemes in untrusted link metadata.
+
+See [`mcp-app/README.md`](https://github.com/EOX-A/EOxElements/blob/main/mcp-app/README.md) for the full support matrix and local sandbox inspection guide. The `@eox/elements-mcp-server` package also exposes a `ui://eox-elements/preview` MCP App resource for interactive component story previews.
