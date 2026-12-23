@@ -8,7 +8,7 @@
 
 > **EOxControlLayoutOptions** = `object`
 
-Defined in: [elements/map/src/types.ts:177](https://github.com/EOX-A/EOxElements/blob/e062cf357f2eee0d2acc1a4b316ae89294544a2d/elements/map/src/types.ts#L177)
+Defined in: [elements/map/src/types.ts:177](https://github.com/EOX-A/EOxElements/blob/b4b2bc7b77babc9832a7003b36d4d3f3a2498d6c/elements/map/src/types.ts#L177)
 
 ## Properties
 
@@ -16,7 +16,7 @@ Defined in: [elements/map/src/types.ts:177](https://github.com/EOX-A/EOxElements
 
 > `optional` **orientation?**: `"horizontal"` \| `"vertical"`
 
-Defined in: [elements/map/src/types.ts:179](https://github.com/EOX-A/EOxElements/blob/e062cf357f2eee0d2acc1a4b316ae89294544a2d/elements/map/src/types.ts#L179)
+Defined in: [elements/map/src/types.ts:179](https://github.com/EOX-A/EOxElements/blob/b4b2bc7b77babc9832a7003b36d4d3f3a2498d6c/elements/map/src/types.ts#L179)
 
 ***
 
@@ -24,4 +24,4 @@ Defined in: [elements/map/src/types.ts:179](https://github.com/EOX-A/EOxElements
 
 > `optional` **position?**: [`EOxControlPosition`](EOxControlPosition.md)
 
-Defined in: [elements/map/src/types.ts:178](https://github.com/EOX-A/EOxElements/blob/e062cf357f2eee0d2acc1a4b316ae89294544a2d/elements/map/src/types.ts#L178)
+Defined in: [elements/map/src/types.ts:178](https://github.com/EOX-A/EOxElements/blob/b4b2bc7b77babc9832a7003b36d4d3f3a2498d6c/elements/map/src/types.ts#L178)

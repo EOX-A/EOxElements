@@ -14512,7 +14512,7 @@ Shows how to handle form validation and submit events.
             },
             timestamp: {
               type: "string",
-              default: "2026-12-23T11:57:05.110Z",
+              default: "2026-12-23T11:58:54.765Z",
               options: {
                 hidden: true,
               },
@@ -17742,7 +17742,7 @@ is needed.
 Under the hood, this element uses [stac-fields](https://github.com/stac-utils/stac-fields) for parsing and pre-formatting properties.
 
 #### Usage
-Place `<eox-stacinfo></eox-stacinfo>` in your application and set the `for` property to a valid STAC resource URL. The element will fetch the file and display its properties in configurable sections.
+Place `<eox-stacinfo></eox-stacinfo>` in your application and set the `for` property to a valid STAC resource URL, or pass an already-fetched STAC JSON record directly via the `data` property/stringified JSON attribute (or as an object to `for`) to avoid client-side `fetch()`. The element will parse the STAC resource and display its properties in configurable sections.
 
 Each section (`header`, `tags`, `body`, `featured`, `footer`) accepts an array of strings (property keys) or `Filter` objects. These can be passed as properties or stringified JSON attributes.
 
@@ -17772,7 +17772,8 @@ Sections:
 
 - `allow-html` (boolean): Whether to allow HTML in the property display
 - `unstyled` (boolean): Whether to use unstyled mode
-- `for` (string): The identifier for the STAC resource to fetch
+- `for` (string | Record<string, any>): The identifier (URL) for the STAC resource to fetch, or a STAC record object directly
+- `data` (Record<string, any> | string | null): An already-fetched STAC JSON object/record (or stringified JSON attribute) to parse and display directly without fetching
 - `header` (Array<string | Filter>): Keys of properties to display in the header
 - `tags` (Array<string | Filter>): Keys of properties to display to display as tags
 - `body` (Array<string | Filter>): Keys of properties to display to display in the main body
@@ -17783,7 +17784,8 @@ Sections:
 
 - `allowHtml` (boolean): Whether to allow HTML in the property display (Default: `false`)
 - `unstyled` (boolean): Whether to use unstyled mode (Default: `false`)
-- `for` (string): The identifier for the STAC resource to fetch (Default: `""`)
+- `for` (string | Record<string, any>): The identifier (URL) for the STAC resource to fetch, or a STAC record object directly (Default: `""`)
+- `data` (Record<string, any> | string | null): An already-fetched STAC JSON object/record (or stringified JSON attribute) to parse and display directly without fetching (Default: `null`)
 - `header` (Array<string | Filter>): Keys of properties to display in the header (Default: `[]`)
 - `tags` (Array<string | Filter>): Keys of properties to display to display as tags (Default: `[]`)
 - `body` (Array<string | Filter>): Keys of properties to display to display in the main body (Default: `[]`)
@@ -17843,6 +17845,50 @@ Demonstrates custom slot rendering for properties. Slots can be used to override
       const value = stacInfo.stacProperties["agency"];
       document.querySelector(".content").innerHTML = value.formatted;
     });
+  });
+</script>
+
+```
+
+#### DirectData
+
+Passes a pre-fetched STAC JSON record directly via the `data` property without
+making any client-side `fetch()` requests. Useful in sandboxed environments
+(e.g. MCP Apps) or when STAC data is already available in memory.
+
+```html
+<eox-stacinfo
+  header='["title"]'
+  tags='["keywords"]'
+  body='["id","license","description"]'
+  featured='["links"]'
+></eox-stacinfo>
+
+<script type="module">
+  import "@eox/stacinfo/dist/eox-stacinfo.js";
+
+  const eoxStacinfo = document.querySelector("eox-stacinfo");
+
+  // Assign properties
+  Object.assign(eoxStacinfo, {
+    data: {
+      stac_version: "1.0.0",
+      type: "Collection",
+      id: "coastal-observations",
+      title: "Coastal observations (Direct Record)",
+      description:
+        "Example STAC collection passed directly via the `data` property without client-side `fetch()`.",
+      license: "CC-BY-4.0",
+      keywords: ["coastal", "observations", "stac"],
+      links: [
+        {
+          rel: "example",
+          href: "https://example.com/coastal-observations",
+          title: "Explore Dataset",
+          description: "Direct link to the coastal observations dataset.",
+        },
+      ],
+    },
   });
 </script>
 

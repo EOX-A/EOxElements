@@ -8,3 +8,4 @@ export { default as ItemProperties } from "./item-properties";
 export { default as FilterPropertiesTest } from "./filter-properties";
 export { default as ClickLinkTest } from "./click-link";
 export { default as UpdatedPropertyTest } from "./updated-property";
+export { default as DirectDataTest } from "./direct-data";

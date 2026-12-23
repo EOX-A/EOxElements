@@ -1682,7 +1682,11 @@
               "type": "boolean"
             },
             "for": {
-              "description": "The identifier for the STAC resource to fetch",
+              "description": "The identifier (URL) for the STAC resource to fetch, or a STAC record object directly",
+              "type": "string"
+            },
+            "data": {
+              "description": "An already-fetched STAC JSON object/record (or stringified JSON attribute) to parse and display directly without fetching",
               "type": "string"
             },
             "header": {

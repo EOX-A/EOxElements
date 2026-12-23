@@ -10,6 +10,7 @@ import {
   FilterPropertiesTest,
   ClickLinkTest,
   UpdatedPropertyTest,
+  DirectDataTest,
 } from "./cases/index.js";
 export const testBody =
   // @ts-expect-error TODO
@@ -70,4 +71,10 @@ describe("Stacinfo", () => {
    * Test case to check whether updated property is formatted as YYYY-MM-DD
    */
   it("formats updated property as YYYY-MM-DD", () => UpdatedPropertyTest());
+
+  /**
+   * Test case to check whether STAC record objects can be passed directly without fetching
+   */
+  it("loads a STAC record object directly without fetch", () =>
+    DirectDataTest());
 });
