@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.12.0](https://github.com/EOX-A/EOxElements/compare/timecontrol-v2.11.0...timecontrol-v2.12.0) (2026-12-23)
+
+
+### Features
+
+* Enable projections for timelapse export maps ([#2784](https://github.com/EOX-A/EOxElements/issues/2784)) ([94134a6](https://github.com/EOX-A/EOxElements/commit/94134a65c2c56815836908dc573f620e9b8ac873))
+
 ## [2.11.0](https://github.com/EOX-A/EOxElements/compare/timecontrol-v2.10.1...timecontrol-v2.11.0) (2026-11-24)
 
 

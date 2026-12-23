@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.19.1](https://github.com/EOX-A/EOxElements/compare/itemfilter-v1.19.0...itemfilter-v1.19.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* Close card result items with eox-layout-item end tag ([#2786](https://github.com/EOX-A/EOxElements/issues/2786)) ([72fc1df](https://github.com/EOX-A/EOxElements/commit/72fc1dfeca5c13be291a8ba787727a43e5a29fc5))
+
 ## [1.19.0](https://github.com/EOX-A/EOxElements/compare/itemfilter-v1.18.0...itemfilter-v1.19.0) (2026-11-24)
 
 

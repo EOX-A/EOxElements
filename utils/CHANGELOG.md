@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.0](https://github.com/EOX-A/EOxElements/compare/elements-utils-v1.3.3...elements-utils-v1.4.0) (2026-12-23)
+
+
+### Features
+
+* Add stripUndefined helper to elements-utils ([#2773](https://github.com/EOX-A/EOxElements/issues/2773)) ([d715b53](https://github.com/EOX-A/EOxElements/commit/d715b53963e31bf03df383d5017a3dd9966f5067))
+* **utils:** Inline Material Symbols subset font and allow opting out of external fonts ([#2790](https://github.com/EOX-A/EOxElements/issues/2790)) ([b4b2bc7](https://github.com/EOX-A/EOxElements/commit/b4b2bc7b77babc9832a7003b36d4d3f3a2498d6c))
+
 ## [1.3.3](https://github.com/EOX-A/EOxElements/compare/elements-utils-v1.3.2...elements-utils-v1.3.3) (2026-12-10)
 
 
