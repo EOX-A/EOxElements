@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.1](https://github.com/EOX-A/EOxElements/compare/layercontrol-v1.12.0...layercontrol-v1.12.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* Preserve configured GeoZarr min/max slider values across layerConfig updates ([#2780](https://github.com/EOX-A/EOxElements/issues/2780)) ([1d632a8](https://github.com/EOX-A/EOxElements/commit/1d632a87d6cb8afaeefbf41b9518ab24ca061731))
+
 ## [1.12.0](https://github.com/EOX-A/EOxElements/compare/layercontrol-v1.11.2...layercontrol-v1.12.0) (2026-12-10)
 
 

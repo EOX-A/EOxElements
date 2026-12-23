@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.1](https://github.com/EOX-A/EOxElements/compare/chart-v1.3.0...chart-v1.3.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* Enable vega-interpreter ast mode for CSP compatibility ([#2788](https://github.com/EOX-A/EOxElements/issues/2788)) ([55bbd41](https://github.com/EOX-A/EOxElements/commit/55bbd41f21f610fab79e7351d577765ae5aa9b17))
+* Guard resize observer by integer dimensions and drop synthetic window resize ([#2768](https://github.com/EOX-A/EOxElements/issues/2768)) ([8348245](https://github.com/EOX-A/EOxElements/commit/8348245c8e4a19557981825861356dbe0551396e))
+* Hides Vega’s Close button only while it has the hidden attribute. ([#2753](https://github.com/EOX-A/EOxElements/issues/2753)) ([4f78e22](https://github.com/EOX-A/EOxElements/commit/4f78e22a81f2ab29f9ea0824a2bb0aa5e62893ef))
+
 ## [1.3.0](https://github.com/EOX-A/EOxElements/compare/chart-v1.2.2...chart-v1.3.0) (2026-11-24)
 
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.14.1](https://github.com/EOX-A/EOxElements/compare/map-v2.14.0...map-v2.14.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* Preserve pre-configured GeoZarr min/max values during metadata setup ([#2779](https://github.com/EOX-A/EOxElements/issues/2779)) ([4201f67](https://github.com/EOX-A/EOxElements/commit/4201f6702837c55bf3bdec63ce3681c767903aeb))
+* Replace eval and new Function with CSP-safe helpers ([#2787](https://github.com/EOX-A/EOxElements/issues/2787)) ([e062cf3](https://github.com/EOX-A/EOxElements/commit/e062cf357f2eee0d2acc1a4b316ae89294544a2d))
+* Support WKT/CRS parsing and ignore undefined keys on source updates ([#2774](https://github.com/EOX-A/EOxElements/issues/2774)) ([b2fc0c1](https://github.com/EOX-A/EOxElements/commit/b2fc0c19c5661b5c7939978c945cb37d585e05b2))
+
 ## [2.14.0](https://github.com/EOX-A/EOxElements/compare/map-v2.13.0...map-v2.14.0) (2026-12-10)
 
 

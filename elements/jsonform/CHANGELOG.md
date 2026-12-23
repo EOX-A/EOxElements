@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.16.1](https://github.com/EOX-A/EOxElements/compare/jsonform-v1.16.0...jsonform-v1.16.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* Restore geojson, wkt, and selected features in spatial inputs ([#2777](https://github.com/EOX-A/EOxElements/issues/2777)) ([5ec15b2](https://github.com/EOX-A/EOxElements/commit/5ec15b250d08445ebc9d66cd282885f7881c3bde))
+
 ## [1.16.0](https://github.com/EOX-A/EOxElements/compare/jsonform-v1.15.1...jsonform-v1.16.0) (2026-12-10)
 
 

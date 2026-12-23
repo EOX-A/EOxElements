@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/EOX-A/EOxElements/compare/stacinfo-v1.3.0...stacinfo-v1.4.0) (2026-12-23)
+
+
+### Features
+
+* Support direct STAC record input and fix allowHtml default ([#2789](https://github.com/EOX-A/EOxElements/issues/2789)) ([282ce1f](https://github.com/EOX-A/EOxElements/commit/282ce1f539c2ac9a6ec908af3b48e49e0f876423))
+
 ## [1.3.0](https://github.com/EOX-A/EOxElements/compare/stacinfo-v1.2.1...stacinfo-v1.3.0) (2026-11-24)
 
 
