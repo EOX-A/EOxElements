@@ -221,6 +221,34 @@ describe("<eox-mcp-app> custom element", () => {
     el.remove();
   });
 
+  it("renders direct STAC records into <eox-stacinfo> without fetch() and defaults allowHtml to false", async () => {
+    const el = /** @type {any} */ (document.createElement("eox-mcp-app"));
+    el.autoConnect = false;
+    document.body.appendChild(el);
+
+    const stacRecord = {
+      stac_version: "1.0.0",
+      type: "Collection",
+      id: "sentinel-2-l2a",
+      title: "Sentinel-2 L2A",
+      description: "Surface reflectance",
+    };
+    el.payload = { stac: stacRecord };
+
+    await el.updateComplete;
+    assert.equal(el.mode, "stacinfo");
+
+    const stacEl = /** @type {any} */ (
+      el.shadowRoot.querySelector("eox-stacinfo")
+    );
+    assert.ok(stacEl);
+    assert.deepEqual(stacEl.data, stacRecord);
+    assert.equal(stacEl.allowHtml, false);
+    assert.deepEqual(stacEl.header, ["title"]);
+
+    el.remove();
+  });
+
   it("delegates A2UI components and stream payloads to <eox-a2ui-wrapper>", async () => {
     const el = /** @type {any} */ (document.createElement("eox-mcp-app"));
     el.autoConnect = false;
@@ -244,6 +272,46 @@ describe("<eox-mcp-app> custom element", () => {
     assert.deepEqual(wrapper.stream[1].updateComponents.components, [
       { id: "root", component: "EOxMap", zoom: 6, center: [16.37, 48.21] },
     ]);
+
+    el.remove();
+  });
+
+  it("guards <eox-a2ui-wrapper>.updated() with an O(N) shadow-root pass", async () => {
+    const el = /** @type {any} */ (document.createElement("eox-mcp-app"));
+    el.autoConnect = false;
+    const wrapper = /** @type {any} */ (
+      document.createElement("eox-a2ui-wrapper")
+    );
+    let origCalled = 0;
+    wrapper.updated = () => {
+      origCalled += 1;
+    };
+
+    // Build a deep nested tree + shadowRoot to ensure linear traversal
+    const host = document.createElement("div");
+    const sr = host.attachShadow({ mode: "open" });
+    let cursor = sr;
+    for (let i = 0; i < 25; i++) {
+      const child = document.createElement("div");
+      cursor.appendChild(child);
+      cursor = child;
+    }
+    wrapper.appendChild(host);
+    el.appendChild(wrapper);
+    document.body.appendChild(el);
+
+    el.payload = {
+      components: [{ id: "root", component: "EOxMap", zoom: 4 }],
+    };
+    await el.updateComplete;
+
+    const start = Date.now();
+    wrapper.updated(new Map());
+    const elapsed = Date.now() - start;
+
+    assert.equal(origCalled, 0);
+    assert.ok(sr.querySelector("#custom-a2ui-style"));
+    assert.ok(elapsed < 250);
 
     el.remove();
   });

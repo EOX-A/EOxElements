@@ -64,6 +64,38 @@ export const DEFAULT_EOX_BASEMAP_LAYER = Object.freeze({
 });
 
 /**
+ * Recommended HTML `<meta>` tag to opt out of external Inter font `@import`
+ * (`https://eox.at/fonts/inter/inter.css`) before any EOxElement runs `addCommonStylesheet()`.
+ */
+export const EOX_EXTERNAL_FONTS_META_TAG =
+  '<meta name="eox-external-fonts" content="false" />';
+
+/**
+ * Optional HTML `<meta>` tag to opt out of the inlined `data:font/woff2;base64,...`
+ * Material Symbols Subset icon font in `font-src 'none'` environments.
+ */
+export const EOX_ICON_FONT_META_TAG =
+  '<meta name="eox-icon-font" content="false" />';
+
+/**
+ * Default `<eox-stacinfo>` section property whitelists when rendering direct STAC records.
+ */
+export const DEFAULT_EOX_STACINFO_SECTIONS = Object.freeze({
+  header: Object.freeze(["title"]),
+  tags: Object.freeze(["keywords"]),
+  body: Object.freeze([
+    "id",
+    "datetime",
+    "extent",
+    "license",
+    "providers",
+    "description",
+  ]),
+  featured: Object.freeze(["assets", "links"]),
+  footer: Object.freeze([]),
+});
+
+/**
  * Supported render modes for `<eox-mcp-app>`.
  */
 export const MCP_APP_MODES = Object.freeze({
@@ -71,4 +103,5 @@ export const MCP_APP_MODES = Object.freeze({
   A2UI: "a2ui",
   MAP: "map",
   CHART: "chart",
+  STACINFO: "stacinfo",
 });

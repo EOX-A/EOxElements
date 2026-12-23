@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- CRITICAL: Must appear in <head> before any EOxElement imports so addCommonStylesheet() skips https://eox.at/fonts/inter/inter.css -->
+    <meta name="eox-external-fonts" content="false" />
+    <title>EOxElements MCP App View (Sandboxed)</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        background: var(--color-background-primary, transparent);
+        color: var(--color-text-primary, #0f172a);
+        font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+      }
+      eox-mcp-app {
+        display: block;
+        width: 100%;
+      }
+    </style>
+    <script>
+      window.addEventListener("securitypolicyviolation", (e) => {
+        window.parent.postMessage(
+          {
+            type: "eox-csp-violation",
+            violatedDirective: e.violatedDirective,
+            blockedURI: e.blockedURI,
+            sourceFile: e.sourceFile,
+            lineNumber: e.lineNumber,
+          },
+          "*",
+        );
+      });
+      window.addEventListener("error", (e) => {
+        window.parent.postMessage(
+          {
+            type: "eox-runtime-error",
+            message: e.message || String(e.error || "Unknown error"),
+          },
+          "*",
+        );
+      });
+    </script>
+  </head>
+  <body>
+    <eox-mcp-app
+      id="app"
+      show-layercontrol
+      show-stacinfo
+      forward-drawend
+      draw-tool="search_stac_by_aoi"
+    ></eox-mcp-app>
+    <script type="module" src="./view.js"></script>
+  </body>
+</html>

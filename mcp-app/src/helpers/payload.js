@@ -1,5 +1,6 @@
 import {
   DEFAULT_EOX_BASEMAP_LAYER,
+  DEFAULT_EOX_STACINFO_SECTIONS,
   EOX_A2UI_CATALOG_URL,
   MCP_APP_MODES,
 } from "../enums/index.js";
@@ -187,18 +188,28 @@ export function detectPayloadMode(payload) {
       ? /** @type {Record<string, unknown>} */ (obj.config)
       : undefined;
 
-  if (
+  const hasExplicitMapRenderKeys =
     Array.isArray(obj.layers) ||
     obj.tile_url !== undefined ||
     obj.tileUrl !== undefined ||
-    obj.bbox !== undefined ||
     obj.zoomExtent !== undefined ||
     obj.center !== undefined ||
     obj.zoom !== undefined ||
     obj.geojson !== undefined ||
     obj.mapConfig !== undefined ||
-    (configObj && Array.isArray(configObj.layers))
-  ) {
+    (configObj && Array.isArray(configObj.layers));
+
+  const hasStacPayload =
+    obj.stac !== undefined ||
+    obj.stacData !== undefined ||
+    obj.stac_data !== undefined ||
+    typeof obj.stac_version === "string";
+
+  if (hasStacPayload && !hasExplicitMapRenderKeys) {
+    return MCP_APP_MODES.STACINFO;
+  }
+
+  if (hasExplicitMapRenderKeys || obj.bbox !== undefined) {
     return MCP_APP_MODES.MAP;
   }
 
@@ -335,6 +346,70 @@ export function normalizeChartPayload(payload) {
         }
       : {}),
     ...(opt ? { opt } : {}),
+  };
+}
+
+/**
+ * Normalize a direct STAC record payload into `<eox-stacinfo>` properties.
+ *
+ * Keeps `allowHtml` set to `false` unless explicitly enabled (`allowHtml: true`).
+ *
+ * @param {Record<string, unknown>} payload
+ * @returns {import("../types.ts").NormalizedStacPayload}
+ */
+export function normalizeStacPayload(payload) {
+  const stacInfoCfg =
+    payload.stacInfo && typeof payload.stacInfo === "object"
+      ? /** @type {Record<string, unknown>} */ (payload.stacInfo)
+      : undefined;
+
+  const rawData =
+    payload.stac ??
+    payload.stacData ??
+    payload.stac_data ??
+    stacInfoCfg?.data ??
+    (typeof payload.stac_version === "string" ? payload : (payload.data ?? {}));
+
+  const data =
+    typeof rawData === "string"
+      ? rawData
+      : cloneValue(/** @type {Record<string, unknown>} */ (rawData));
+
+  const source = stacInfoCfg ? { ...payload, ...stacInfoCfg } : payload;
+
+  const hasExplicitSections =
+    Array.isArray(source.header) ||
+    Array.isArray(source.tags) ||
+    Array.isArray(source.body) ||
+    Array.isArray(source.featured) ||
+    Array.isArray(source.footer);
+
+  const allowHtml = source.allowHtml === true;
+
+  return {
+    data,
+    ...(Array.isArray(source.header)
+      ? { header: cloneValue(source.header) }
+      : {}),
+    ...(Array.isArray(source.tags) ? { tags: cloneValue(source.tags) } : {}),
+    ...(Array.isArray(source.body) ? { body: cloneValue(source.body) } : {}),
+    ...(Array.isArray(source.featured)
+      ? { featured: cloneValue(source.featured) }
+      : {}),
+    ...(Array.isArray(source.footer)
+      ? { footer: cloneValue(source.footer) }
+      : {}),
+    allowHtml,
+    useDefaultSections: !hasExplicitSections,
+    ...(!hasExplicitSections
+      ? {
+          header: [...DEFAULT_EOX_STACINFO_SECTIONS.header],
+          tags: [...DEFAULT_EOX_STACINFO_SECTIONS.tags],
+          body: [...DEFAULT_EOX_STACINFO_SECTIONS.body],
+          featured: [...DEFAULT_EOX_STACINFO_SECTIONS.featured],
+          footer: [...DEFAULT_EOX_STACINFO_SECTIONS.footer],
+        }
+      : {}),
   };
 }
 
@@ -581,6 +656,23 @@ export function normalizeMapPayload(rawPayload) {
       ? cloneValue(/** @type {Record<string, unknown>} */ (layerControlRaw))
       : {};
 
+  const hasEmbeddedStac =
+    payload.stac !== undefined ||
+    payload.stacData !== undefined ||
+    payload.stac_data !== undefined ||
+    (payload.stacInfo &&
+      typeof payload.stacInfo === "object" &&
+      /** @type {Record<string, unknown>} */ (payload.stacInfo).data !==
+        undefined);
+
+  const stacInfoRaw = payload.stacInfo ?? payload.showStacInfo;
+  const showStacInfo =
+    stacInfoRaw === true ||
+    (Boolean(stacInfoRaw) && typeof stacInfoRaw === "object") ||
+    Boolean(hasEmbeddedStac && payload.showStacInfo !== false);
+
+  const stacInfo = hasEmbeddedStac ? normalizeStacPayload(payload) : undefined;
+
   return {
     layers,
     ...(center ? { center } : {}),
@@ -592,6 +684,8 @@ export function normalizeMapPayload(rawPayload) {
     ...(configObj ? { config: configObj } : {}),
     showLayerControl,
     layerControlProps,
+    showStacInfo,
+    ...(stacInfo ? { stacInfo } : {}),
   };
 }
 

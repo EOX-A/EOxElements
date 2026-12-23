@@ -113,7 +113,37 @@ export interface EoxCspMeta {
   };
 }
 
-export type EoxMcpAppMode = "empty" | "a2ui" | "map" | "chart";
+export interface EoxMcpAppVitePlugin {
+  name: string;
+  enforce: "pre";
+  transform: (code: string, id: string) => string | null;
+}
+
+export interface EoxCspFontsOptions {
+  /**
+   * Whether to allow `addCommonStylesheet()` to load the external Inter font
+   * from `https://eox.at/fonts/inter/inter.css`. Defaults to `false` for strict-CSP MCP Apps.
+   */
+  externalFonts?: boolean;
+  /**
+   * Whether to allow `addCommonStylesheet()` to inject the inlined `data:font/woff2;base64,...`
+   * Material Symbols Subset icon font. Defaults to `true` (set `false` only for `font-src 'none'`).
+   */
+  iconFont?: boolean;
+}
+
+export type EoxMcpAppMode = "empty" | "a2ui" | "map" | "chart" | "stacinfo";
+
+export interface NormalizedStacPayload {
+  data: Record<string, unknown> | string;
+  header?: Array<string | Record<string, unknown>>;
+  tags?: Array<string | Record<string, unknown>>;
+  body?: Array<string | Record<string, unknown>>;
+  featured?: Array<string | Record<string, unknown>>;
+  footer?: Array<string | Record<string, unknown>>;
+  allowHtml: boolean;
+  useDefaultSections: boolean;
+}
 
 export interface NormalizedMapPayload {
   layers: Record<string, unknown>[];
@@ -126,6 +156,8 @@ export interface NormalizedMapPayload {
   config?: Record<string, unknown>;
   showLayerControl: boolean;
   layerControlProps: Record<string, unknown>;
+  showStacInfo: boolean;
+  stacInfo?: NormalizedStacPayload;
 }
 
 export interface NormalizedChartPayload {

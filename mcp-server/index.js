@@ -17,7 +17,11 @@ const pkg = JSON.parse(
   fs.readFileSync(new URL("./package.json", import.meta.url), "utf8"),
 );
 
-const port = 3000;
+const portArgIndex = process.argv.indexOf("--port");
+const port =
+  portArgIndex > -1 && Number(process.argv[portArgIndex + 1])
+    ? Number(process.argv[portArgIndex + 1])
+    : Number(process.env.PORT) || 3000;
 
 async function main() {
   let elementsData;

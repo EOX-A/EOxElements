@@ -15,7 +15,9 @@
     "types"
   ],
   "scripts": {
-    "build": "vite build",
+    "build": "npm run types:generate && vite build",
+    "prepack": "npm run types:generate",
+    "preview": "vite --config vite.preview.config.js",
     "test": "node --test test/*.test.js",
     "types:generate": "tsc --project tsconfig.build.json || true"
   },
@@ -30,6 +32,7 @@
     "@eox/elements-a2ui": "^1.4.0",
     "@eox/layercontrol": "*",
     "@eox/map": "*",
+    "@eox/stacinfo": "*",
     "lit": "^3.0.0"
   },
   "peerDependenciesMeta": {
@@ -43,6 +46,9 @@
       "optional": true
     },
     "@eox/map": {
+      "optional": true
+    },
+    "@eox/stacinfo": {
       "optional": true
     }
   },

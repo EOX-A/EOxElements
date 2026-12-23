@@ -6,6 +6,89 @@ import {
   applyHostStyleVariables,
 } from "@modelcontextprotocol/ext-apps";
 
+// Pre-configure Zod v4 jitless mode at module import time (via App's allowUnsafeEval: false)
+// so downstream Zod schemas (e.g. @eox/elements-a2ui) imported after @eox/elements-mcp-app
+// do not probe `new Function("")` under strict script-src CSP.
+try {
+  new App(
+    { name: "eox-mcp-app-csp-init", version: "0.0.0" },
+    {},
+    { autoResize: false, allowUnsafeEval: false },
+  );
+} catch {
+  // Ignore if environment does not support eager initialization
+}
+
+const EOX_THEME_TOKENS_STYLE_ID = "eox-mcp-theme-tokens";
+
+function ensureEoxThemeTokensStylesheet() {
+  if (
+    typeof document === "undefined" ||
+    !document.head ||
+    typeof document.head.querySelector !== "function" ||
+    document.head.querySelector(`style#${EOX_THEME_TOKENS_STYLE_ID}`)
+  ) {
+    return;
+  }
+  const style = document.createElement("style");
+  style.id = EOX_THEME_TOKENS_STYLE_ID;
+  style.textContent = `
+    :root[data-theme="light"], body.light {
+      color-scheme: light;
+      --primary: rgb(var(--eox-theme-light-primary, 0, 65, 112));
+      --on-primary: rgb(var(--eox-theme-light-on-primary, 255, 255, 255));
+      --primary-container: rgb(var(--eox-theme-light-primary-container, 209, 228, 255));
+      --on-primary-container: #001d36;
+      --secondary: rgb(var(--eox-theme-light-secondary, 83, 95, 112));
+      --on-secondary: rgb(var(--eox-theme-light-on-secondary, 255, 255, 255));
+      --secondary-container: rgb(var(--eox-theme-light-secondary-container, 215, 227, 247));
+      --on-secondary-container: #101c2b;
+      --background: rgb(var(--eox-theme-light-background, 253, 252, 255));
+      --on-background: #1a1c1e;
+      --surface: rgb(var(--eox-theme-light-surface, 253, 252, 255));
+      --on-surface: rgb(var(--eox-theme-light-on-surface, 26, 28, 30));
+      --surface-variant: #dfe2eb;
+      --on-surface-variant: #43474e;
+      --outline: rgb(var(--eox-theme-light-outline, 115, 119, 127));
+      --outline-variant: rgb(var(--eox-theme-light-outline-variant, 195, 199, 207));
+      --surface-dim: rgb(var(--eox-theme-light-surface-dim, 218, 217, 221));
+      --surface-bright: rgb(var(--eox-theme-light-surface-bright, 253, 252, 255));
+      --surface-container-lowest: #ffffff;
+      --surface-container-low: #f7f9ff;
+      --surface-container: #f1f4f9;
+      --surface-container-high: #ebeef3;
+      --surface-container-highest: #e5e8ed;
+    }
+    :root[data-theme="dark"], body.dark {
+      color-scheme: dark;
+      --primary: rgb(var(--eox-theme-dark-primary, 158, 202, 255));
+      --on-primary: rgb(var(--eox-theme-dark-on-primary, 0, 50, 88));
+      --primary-container: rgb(var(--eox-theme-dark-primary-container, 0, 73, 125));
+      --on-primary-container: #d1e4ff;
+      --secondary: rgb(var(--eox-theme-dark-secondary, 187, 199, 219));
+      --on-secondary: rgb(var(--eox-theme-dark-on-secondary, 37, 49, 64));
+      --secondary-container: #3b4858;
+      --on-secondary-container: rgb(var(--eox-theme-dark-on-secondary-container, 215, 227, 247));
+      --background: rgb(var(--eox-theme-dark-background, 26, 28, 30));
+      --on-background: #e2e2e6;
+      --surface: rgb(var(--eox-theme-dark-surface, 26, 28, 30));
+      --on-surface: rgb(var(--eox-theme-dark-on-surface, 226, 226, 230));
+      --surface-variant: #43474e;
+      --on-surface-variant: #c3c7cf;
+      --outline: rgb(var(--eox-theme-dark-outline, 141, 145, 153));
+      --outline-variant: rgb(var(--eox-theme-dark-outline-variant, 67, 71, 78));
+      --surface-dim: rgb(var(--eox-theme-dark-surface-dim, 18, 19, 22));
+      --surface-bright: rgb(var(--eox-theme-dark-surface-bright, 56, 57, 61));
+      --surface-container-lowest: #0d0e11;
+      --surface-container-low: #1a1c1e;
+      --surface-container: #1e2022;
+      --surface-container-high: #282a2d;
+      --surface-container-highest: #333538;
+    }
+  `;
+  document.head.appendChild(style);
+}
+
 /**
  * Safely apply MCP Apps host theme, CSS variables, and fonts to the document.
  *
@@ -16,6 +99,10 @@ export function applyHostThemeContext(hostContext) {
   try {
     if (hostContext.theme) {
       applyDocumentTheme(hostContext.theme);
+      ensureEoxThemeTokensStylesheet();
+      const isDark = hostContext.theme === "dark";
+      document.body?.classList?.toggle("dark", isDark);
+      document.body?.classList?.toggle("light", !isDark);
     }
     if (hostContext.styles?.variables) {
       applyHostStyleVariables(hostContext.styles.variables);

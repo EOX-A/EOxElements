@@ -2,7 +2,7 @@
 
 MCP Apps (`io.modelcontextprotocol/ui`) adapter and `<eox-mcp-app>` custom element for **EOxElements**.
 
-Allows EOxElements (`<eox-map>`, `<eox-layercontrol>`, `<eox-chart>`, `<eox-drawtools>`, and A2UI surfaces via `@eox/elements-a2ui`) to run inside any MCP Apps-compatible host (Claude.ai, ChatGPT, VS Code, etc.) using the official `@modelcontextprotocol/ext-apps` SDK.
+Allows EOxElements (`<eox-map>`, `<eox-layercontrol>`, `<eox-chart>`, `<eox-stacinfo>`, `<eox-drawtools>`, and A2UI surfaces via `@eox/elements-a2ui`) to run inside any strict-CSP MCP Apps-compatible host (Claude, ChatGPT, VS Code, Goose, etc.) using the official `@modelcontextprotocol/ext-apps` SDK.
 
 ## How It Complements `@eox/elements-a2ui`
 
@@ -12,7 +12,7 @@ Allows EOxElements (`<eox-map>`, `<eox-layercontrol>`, `<eox-chart>`, `<eox-draw
 `<eox-mcp-app>` automatically bridges both worlds:
 
 1. If `structuredContent` contains an A2UI `stream`, `messages`, `components`, or A2UI array, it delegates rendering to `<eox-a2ui-wrapper>`.
-2. If `structuredContent` contains direct geospatial or chart payloads (`layers`, `center`, `zoom`, `tile_url`, `bbox`, `geojson`, or `vega_lite_spec` / `spec`), it configures a slotted or auto-instantiated `<eox-map>` (with optional `<eox-layercontrol>`) or `<eox-chart>`.
+2. If `structuredContent` contains direct geospatial, chart, or STAC payloads (`layers`, `center`, `zoom`, `tile_url`, `bbox`, `geojson`; `vega_lite_spec` / `spec`; or `stac` / direct STAC JSON records), it configures a slotted or auto-instantiated `<eox-map>` (with optional `<eox-layercontrol>`), `<eox-chart>`, or `<eox-stacinfo>`.
 
 ---
 
@@ -22,7 +22,17 @@ Allows EOxElements (`<eox-map>`, `<eox-layercontrol>`, `<eox-chart>`, `<eox-draw
 npm install @eox/elements-mcp-app @modelcontextprotocol/ext-apps lit
 ```
 
-Install the EOxElements you intend to render in your view (for example `@eox/map`, `@eox/layercontrol`, `@eox/chart`, or `@eox/elements-a2ui`).
+Install the EOxElements you intend to render in your view (for example `@eox/map`, `@eox/layercontrol`, `@eox/chart`, `@eox/stacinfo`, or `@eox/elements-a2ui`).
+
+---
+
+## Critical Font & Strict-CSP Setup Rule
+
+Every EOxElement calls `addCommonStylesheet()` from `@eox/elements-utils` at **module top-level** with a **first-caller-wins** `<style id="eox-elements">` guard. Calling `addCommonStylesheet({ externalFonts: false })` _after_ static ES `import` statements of elements is a **no-op** because static imports execute before module body code.
+
+1. **Always place `<meta name="eox-external-fonts" content="false" />` in HTML `<head>`** (or set `globalThis.__EOX_DISABLE_EXTERNAL_FONTS__ = true` in a preload script _before_ importing any `@eox/*` element) so `addCommonStylesheet()` skips `@import url("https://eox.at/fonts/inter/inter.css")` and relies on the MCP host's theme fonts / system fallback.
+2. **Material Symbols Subset icon font** is inlined directly as `data:font/woff2;base64,...` in `@eox/elements-utils`, which works out of the box with `data:` in `buildEoxCspMeta()`. For hosts enforcing `font-src 'none'`, also include `<meta name="eox-icon-font" content="false" />` in `<head>` (or set `globalThis.__EOX_DISABLE_ICON_FONT__ = true` before imports).
+3. **Bundling `@eox/ui` Shadow DOM styles with Vite:** `@eox/ui/dist/style.css` (inlined into branded element Shadow DOMs) includes top-level `@import` statements for `https://eox.at/fonts/...`. Include `eoxMcpAppVitePlugin()` from `@eox/elements-mcp-app` in your `vite.config.js` to strip those external `@import` lines at bundle time without needing `https://eox.at` in `_meta.ui.csp.resourceDomains`.
 
 ---
 
@@ -35,6 +45,8 @@ Install the EOxElements you intend to render in your view (for example `@eox/map
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Must be present in <head> before importing any EOxElement -->
+    <meta name="eox-external-fonts" content="false" />
     <style>
       html,
       body {
@@ -45,14 +57,15 @@ Install the EOxElements you intend to render in your view (for example `@eox/map
     </style>
   </head>
   <body>
-    <eox-mcp-app forward-drawend show-layercontrol></eox-mcp-app>
+    <eox-mcp-app forward-drawend show-layercontrol show-stacinfo></eox-mcp-app>
 
     <script type="module">
+      import "@eox/elements-mcp-app";
       import "@eox/map";
       import "@eox/layercontrol";
       import "@eox/chart";
+      import "@eox/stacinfo";
       import "@eox/elements-a2ui";
-      import "@eox/elements-mcp-app";
     </script>
   </body>
 </html>
@@ -68,7 +81,7 @@ When the MCP host delivers `ui/notifications/tool-result` with `structuredConten
     "layerControl": true
   }
   ```
-- **Chart payload**:
+- **Chart payload** (evaluated via `vega-interpreter` AST mode — no `unsafe-eval`):
   ```json
   {
     "vega_lite_spec": {
@@ -76,6 +89,18 @@ When the MCP host delivers `ui/notifications/tool-result` with `structuredConten
       "mark": "bar",
       "data": { "values": [{ "a": "A", "b": 28 }] },
       "encoding": { "x": { "field": "a" }, "y": { "field": "b" } }
+    }
+  }
+  ```
+- **Direct STAC payload** (rendered via `<eox-stacinfo>` `.data` without client-side `fetch()`, `allowHtml: false` by default):
+  ```json
+  {
+    "stac": {
+      "stac_version": "1.0.0",
+      "type": "Collection",
+      "id": "sentinel-2-l2a",
+      "title": "Sentinel-2 Level-2A",
+      "description": "Global surface reflectance collection."
     }
   }
   ```
@@ -95,7 +120,7 @@ When the MCP host delivers `ui/notifications/tool-result` with `structuredConten
 
 ### 2. Slotted Composition with Custom Elements
 
-Provide your own slotted `<eox-map>`, `<eox-layercontrol>`, `<eox-chart>`, or `<eox-a2ui-wrapper>` children and `<eox-mcp-app>` will configure them in place:
+Provide your own slotted `<eox-map>`, `<eox-layercontrol>`, `<eox-chart>`, `<eox-stacinfo>`, or `<eox-a2ui-wrapper>` children and `<eox-mcp-app>` will configure them in place:
 
 ```html
 <eox-mcp-app forward-drawend draw-tool="search_stac_items">
@@ -107,6 +132,7 @@ Provide your own slotted `<eox-map>`, `<eox-layercontrol>`, `<eox-chart>`, or `<
     ></eox-drawtools>
   </eox-map>
   <eox-layercontrol></eox-layercontrol>
+  <eox-stacinfo></eox-stacinfo>
 </eox-mcp-app>
 ```
 
@@ -152,15 +178,16 @@ const stacResult = await callServerTool("search_stac", {
 
 ### 5. Standalone Vite `ui://` Single-File Bundle
 
-Build a self-contained HTML bundle for MCP servers (`mimeType: "text/html;profile=mcp-app"`) using Vite + `vite-plugin-singlefile`:
+Build a self-contained HTML bundle for MCP servers (`mimeType: "text/html;profile=mcp-app"`) using Vite + `vite-plugin-singlefile` + `eoxMcpAppVitePlugin()`:
 
 ```javascript
 // vite.config.js
 import { defineConfig } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
+import { eoxMcpAppVitePlugin } from "@eox/elements-mcp-app";
 
 export default defineConfig({
-  plugins: [viteSingleFile()],
+  plugins: [eoxMcpAppVitePlugin(), viteSingleFile()],
   build: {
     target: "esnext",
     assetsInlineLimit: 100000000,
@@ -174,10 +201,7 @@ MCP servers serving `ui://` resources must declare allowed origins in `_meta.ui.
 
 ```javascript
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import {
-  registerAppResource,
-  registerAppTool,
-} from "@modelcontextprotocol/ext-apps/server";
+import { registerAppResource } from "@modelcontextprotocol/ext-apps/server";
 import {
   buildEoxCspMeta,
   MCP_APP_RESOURCE_MIME_TYPE,
@@ -207,3 +231,49 @@ registerAppResource(
 ```
 
 `buildEoxCspMeta` includes `https://tiles.maps.eox.at`, `https://s2maps-tiles.eu`, `blob:`, and `data:` in `resourceDomains` (and the EOX basemap origins in `connectDomains`), merged with your STAC / TiTiler origins. You can also pass an options object (`{ connectDomains, resourceDomains, frameDomains, baseUriDomains, prefersBorder, domain }`).
+
+---
+
+## Strict-CSP Support Matrix: Supported vs. Limitations / Future Work
+
+MCP Apps hosts render `ui://` HTML inside a sandboxed `<iframe>` with a strict Content Security Policy (no `'unsafe-eval'`, and network/resource access restricted strictly to `_meta.ui.csp`).
+
+### Supported Now in Strict-CSP MCP UI
+
+| Package / Feature                       | Strict-CSP Status | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| --------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`@eox/map` (2D OpenLayers)**          | **Supported**     | Built-in `EPSG:3857` and `EPSG:4326`, zero `eval` / `new Function` (`deepClone` + JSON animation state parser). Base `@eox/map` does **not** bundle the 3D globe plugin.                                                                                                                                                                                                                                                                           |
+| **`@eox/layercontrol`**                 | **Supported**     | Full layer visibility, ordering, opacity, and group controls bound to `<eox-map>`.                                                                                                                                                                                                                                                                                                                                                                 |
+| **`@eox/drawtools`**                    | **Supported**     | 2D vector AOI drawing/editing; pairs with `<eox-mcp-app forward-drawend>` to send GeoJSON + `bbox` back to the host.                                                                                                                                                                                                                                                                                                                               |
+| **`@eox/chart`**                        | **Supported**     | Uses `vega-embed` with `ast: true` (`vega-interpreter`) by default — evaluates Vega expressions without `new Function()`.                                                                                                                                                                                                                                                                                                                          |
+| **`@eox/stacinfo`**                     | **Supported**     | Pass STAC JSON directly via `.data` (object or JSON string) or object `.for` without client-side `fetch()`; `allowHtml` defaults to `false` and escapes `assets` / `links` / `providers` metadata.                                                                                                                                                                                                                                                 |
+| **`@eox/elements-a2ui`**                | **Supported**     | In-memory A2UI v0.9 catalog + `<eox-a2ui-wrapper>` (no external catalog fetch). Note: `@a2ui/web_core`'s nested Zod performs a one-time `try { new Function(""); } catch {}` feature-detection probe and automatically falls back to `jitless` mode. Direct `EOxStacinfo.data` in A2UI streams will be picked up on the next `a2ui` catalog regeneration (use `<eox-mcp-app>` direct `stac` payloads or slotted `<eox-stacinfo>` in the meantime). |
+| **`@eox/elements-utils` Fonts & Icons** | **Supported**     | Material Symbols Subset icon font is inlined as `data:font/woff2;base64,...` (works with `data:` in `resourceDomains`; opt out via `<meta name="eox-icon-font" content="false" />` for `font-src 'none'`). External Inter font (`https://eox.at/fonts/inter/inter.css`) is opted out via `<meta name="eox-external-fonts" content="false" />` in `<head>` + `eoxMcpAppVitePlugin()` for `@eox/ui` Shadow DOM `@import`s.                           |
+
+### Not Yet Supported / Future Work
+
+- **`eox-map` `projection="globe"` (`@eox/map/src/plugins/globe` / `@openglobus/og`)**: Not yet CSP-isolated. Currently relies on hardcoded `cdn.jsdelivr.net` (`resourcesSrc`, `OG_FONTS_SRC`), `eox-a.github.io` star skybox textures, `blob:`/`data:` Web Workers, WebGL context permissions, and GeoTIFF expression checks. If `projection="globe"` is passed without importing the globe plugin, `<eox-map>` safely remains in 2D `EPSG:3857` and logs an error.
+- **`@eox/jsonform` & `@eox/storytelling`**: `@eox/jsonform` loads Ace Editor assets from an external CDN, and `@eox/storytelling` loads GLightbox CSS from an external CDN. Self-bundling or CSP opt-outs are tracked as future work.
+- **Dynamic unregistered EPSG codes via `registerProjectionFromCode`**: Fetches proj4 definitions from `https://spatialreference.org` at runtime. In strict-CSP MCP Apps, pre-register custom projections at build time using `registerProjection(code, proj4def)` (or explicitly add `"https://spatialreference.org"` to `buildEoxCspMeta` `connectDomains`).
+- **Security note on `@eox/stacinfo` links**: `formatHref` escapes HTML special characters (preventing attribute/markup injection), though it does not yet reject non-HTTP URL schemes (such as `javascript:` or `data:`) in untrusted `links` / `assets` / `providers` `href` fields.
+
+---
+
+## Local Development & Inspection
+
+Run the built-in strict-CSP MCP Apps sandbox inspector from the repository root:
+
+```bash
+npm run styles
+npm run preview -w mcp-app
+```
+
+Open `http://localhost:5173` to test:
+
+1. **2D Map + LayerControl + GeoJSON AOI** (`@eox/map` + `@eox/layercontrol`)
+2. **Vega-Lite Chart** (`@eox/chart` in `vega-interpreter` AST mode)
+3. **Direct STAC Record** (`@eox/stacinfo` with `allowHtml=false` and zero `fetch()`)
+4. **A2UI Multi-Element Surface** (`@eox/elements-a2ui` + interactive `a2ui-action` -> `ui/message`)
+5. **`@eox/elements-mcp-server` `ui://eox-elements/preview`**
+
+The preview host uses the official `@modelcontextprotocol/ext-apps/app-bridge` `AppBridge` and serves the view iframe with an enforced HTTP `Content-Security-Policy` header derived from `buildEoxCspMeta()` (no `'unsafe-eval'`).

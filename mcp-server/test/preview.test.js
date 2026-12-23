@@ -41,6 +41,16 @@ describe("mcp-server MCP App preview resource", () => {
     assert.ok(
       readResult.contents[0].text.includes("ui/notifications/tool-result"),
     );
+    assert.ok(
+      readResult.contents[0].text.includes(
+        '<meta name="eox-external-fonts" content="false" />',
+      ),
+    );
+    assert.ok(
+      !EOX_PREVIEW_CSP_META.ui.csp.resourceDomains.includes(
+        "https://cdn.jsdelivr.net",
+      ),
+    );
     assert.deepEqual(readResult.contents[0]._meta, EOX_PREVIEW_CSP_META);
 
     await Promise.all([client.close(), server.close()]);

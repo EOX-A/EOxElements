@@ -8,10 +8,16 @@ export {
   DEFAULT_EOX_CSP_RESOURCE_DOMAINS,
   DEFAULT_EOX_CSP_CONNECT_DOMAINS,
   DEFAULT_EOX_BASEMAP_LAYER,
+  DEFAULT_EOX_STACINFO_SECTIONS,
+  EOX_EXTERNAL_FONTS_META_TAG,
+  EOX_ICON_FONT_META_TAG,
   MCP_APP_MODES,
 } from "./enums/index.js";
 export {
   buildEoxCspMeta,
+  configureEoxCspFonts,
+  eoxMcpAppVitePlugin,
+  stripEoxUiExternalFontImports,
   applyHostThemeContext,
   createMcpAppBridge,
   connectMcpApp,
@@ -33,6 +39,7 @@ export {
   normalizeA2uiStream,
   normalizeChartPayload,
   normalizeMapPayload,
+  normalizeStacPayload,
 } from "./helpers/index.js";
 export {
   applyPayloadMethod,
