@@ -74,11 +74,13 @@ const firstUpdatedMethod = (EOxLayerControlLayer) => {
   const viewKey = EOxLayerControlLayer.map?.on?.("change:view", subscribeView);
 
   // Listen for dynamic property changes (e.g. GeoZarr layerDatetime, layerConfig, timeControlValues)
+  // and for visibility changes made outside the control (e.g. layer.setVisible(false))
   const propertyKey = EOxLayerControlLayer.layer?.on?.(
     "propertychange",
     (e) => {
       const propEvent = /** @type {import("ol/Object").ObjectEvent} */ (e);
       if (
+        propEvent.key === "visible" ||
         propEvent.key === "layerDatetime" ||
         propEvent.key === "layerConfig" ||
         propEvent.key === "timeControlValues"
