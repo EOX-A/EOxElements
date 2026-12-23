@@ -637,7 +637,20 @@ export class EOxMcpApp extends LitElement {
               pointer-events: auto !important;
             }
             eox-a2ui-wrapper eox-map-workspace eox-layercontrol,
-            eox-a2ui-wrapper eox-map-workspace a2ui-card {
+            eox-a2ui-wrapper eox-map-workspace a2ui-card,
+            eox-a2ui-wrapper eox-map-workspace a2ui-basic-card,
+            eox-a2ui-wrapper
+              eox-map-workspace
+              > [slot="sidebar"]:not(:has(a2ui-card, a2ui-basic-card)),
+            eox-a2ui-wrapper
+              eox-map-workspace
+              > [slot="sidebar-left"]:not(:has(a2ui-card, a2ui-basic-card)),
+            eox-a2ui-wrapper
+              eox-map-workspace
+              > [slot="sidebar-right"]:not(:has(a2ui-card, a2ui-basic-card)),
+            eox-a2ui-wrapper
+              eox-map-workspace
+              > [slot="right"]:not(:has(a2ui-card, a2ui-basic-card)) {
               pointer-events: auto !important;
               background: var(
                 --surface-container-lowest,
@@ -647,11 +660,23 @@ export class EOxMcpApp extends LitElement {
               border: 1px solid
                 var(--outline-variant, rgba(148, 163, 184, 0.35));
               border-radius: 10px;
+              padding: 10px;
               box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
               box-sizing: border-box;
             }
             eox-a2ui-wrapper eox-map-workspace eox-layercontrol {
               padding: 8px;
+            }
+            eox-a2ui-wrapper
+              eox-map-workspace
+              > eox-a2ui-element[slot="sidebar"]:has(> eox-layercontrol),
+            eox-a2ui-wrapper
+              eox-map-workspace
+              > eox-a2ui-element[slot="sidebar-left"]:has(> eox-layercontrol) {
+              padding: 0;
+              border: none;
+              background: transparent;
+              box-shadow: none;
             }
             eox-a2ui-wrapper a2ui-basic-row {
               display: flex;
