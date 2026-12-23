@@ -110,9 +110,9 @@ describe("buildEoxCspMeta", () => {
     }
   });
 
-  it("strips external https://eox.at/fonts/ @import rules from @eox/ui CSS", () => {
+  it("strips external https://eox.at/fonts/ @import rules and @eox/ui un-inlined Material Symbols @font-face rules", () => {
     const sample =
-      '@import"https://eox.at/fonts/inter/inter.css";@import url("https://eox.at/fonts/materialdesignicons/materialdesignicons.min.css");:root{--size:1rem}';
+      '@import"https://eox.at/fonts/inter/inter.css";@import url("https://eox.at/fonts/materialdesignicons/materialdesignicons.min.css");@font-face{font-family:Material Symbols Outlined;src:url(./material-symbols-outlined.woff2?no-inline) format("woff2"),url(https://cdn.jsdelivr.net/npm/beercss@4.0.16/dist/cdn/material-symbols-outlined.woff2) format("woff2")}:root{--size:1rem}';
     assert.equal(stripEoxUiExternalFontImports(sample), ":root{--size:1rem}");
 
     const plugin = eoxMcpAppVitePlugin();
