@@ -78,6 +78,13 @@ export const geozarrStory = {
     for: "eox-map#geozarr",
     storyAdditionalComponents: {
       "eox-map": {
+        controls: {
+          GlobeSwitcher: {},
+        },
+        globeConfig: {
+          terrain: true,
+          useHighLOD: true,
+        },
         center: [-1989200, 3310600],
         zoom: 9,
         style: STORIES_MAP_STYLE,
@@ -202,6 +209,15 @@ export const geozarrStory = {
                 ],
               ],
             },
+            interactions: [
+              {
+                type: "select",
+                options: {
+                  id: "geozarrTooltipInteraction",
+                  condition: "pointermove",
+                },
+              },
+            ],
           },
         ],
         id: "geozarr",
@@ -222,10 +238,13 @@ export const geozarrStory = {
       <div style="flex: 1; display: flex; flex-direction: column; gap: 10px;">
         <eox-map
           id=${args.storyAdditionalComponents["eox-map"].id}
+          .controls=${args.storyAdditionalComponents["eox-map"].controls}
           .center=${args.storyAdditionalComponents["eox-map"].center}
           .zoom=${args.storyAdditionalComponents["eox-map"].zoom}
           style="width: 100%; height: 500px;"
           .layers=${args.storyAdditionalComponents["eox-map"].layers}
+          .globeConfig=${args.storyAdditionalComponents["eox-map"].globeConfig}
+          ><eox-map-tooltip></eox-map-tooltip
         ></eox-map>
         <eox-timecontrol .initDate=${args.initDate} for=${args.for}>
           <eox-timecontrol-date .navigation=${true}></eox-timecontrol-date>
