@@ -317,6 +317,21 @@ export class EOxMcpApp extends LitElement {
   updated(changedProperties) {
     super.updated(changedProperties);
     syncRenderedElementsMethod(this);
+    if (
+      this.autoResize &&
+      this.#bridge?.isConnected() &&
+      typeof requestAnimationFrame === "function"
+    ) {
+      requestAnimationFrame(() => {
+        if (!this.#bridge?.isConnected()) return;
+        const rect = this.getBoundingClientRect();
+        const width = Math.ceil(rect.width);
+        const height = Math.ceil(rect.height);
+        if (width > 0 && height > 0) {
+          this.#bridge.sendSizeChanged({ width, height }).catch(() => {});
+        }
+      });
+    }
   }
 
   /**

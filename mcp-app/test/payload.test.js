@@ -170,6 +170,55 @@ describe("payload detection and normalization", () => {
     assert.equal(btn.child, "btn_label");
   });
 
+  it("hydrates EOxMap inside A2UI components from top-level layers/center/zoom and auto-composes combined map+chart payloads", () => {
+    const hydrated = normalizeA2uiStream({
+      basemap: false,
+      center: [16.5, 48.15],
+      zoom: 8.6,
+      components: [
+        {
+          id: "root",
+          component: "EOxMapWorkspace",
+          children: ["map", "layers"],
+        },
+        { id: "map", component: "EOxMap", slot: "map" },
+        { id: "layers", component: "EOxLayercontrol", slot: "sidebar" },
+      ],
+      layers: [
+        {
+          type: "Tile",
+          properties: { id: "terrain-light", title: "Terrain Light" },
+          source: {
+            type: "XYZ",
+            url: "https://tiles.maps.eox.at/{z}/{y}/{x}.jpg",
+          },
+        },
+      ],
+    });
+
+    const comps = hydrated[1].updateComponents.components;
+    const mapComp = comps.find((c) => c.id === "map");
+    assert.equal(mapComp.layers.length, 1);
+    assert.equal(mapComp.layers[0].properties.id, "terrain-light");
+    assert.deepEqual(mapComp.center, [16.5, 48.15]);
+    assert.equal(mapComp.zoom, 8.6);
+
+    const combined = {
+      center: [16.37, 48.21],
+      zoom: 9,
+      layers: [{ type: "Vector", properties: { id: "aoi", title: "AOI" } }],
+      vega_lite_spec: { mark: "bar", data: { values: [{ a: "A", b: 1 }] } },
+    };
+    assert.equal(detectPayloadMode(combined), MCP_APP_MODES.A2UI);
+    const autoStream = normalizeA2uiStream(combined);
+    const autoComps = autoStream[1].updateComponents.components;
+    assert.equal(autoComps[0].component, "EOxMapWorkspace");
+    const autoMap = autoComps.find((c) => c.component === "EOxMap");
+    assert.equal(autoMap.layers.length, 2);
+    assert.equal(autoMap.layers[0].properties.id, "eox-basemap");
+    assert.ok(autoComps.some((c) => c.component === "EOxChart"));
+  });
+
   it("normalizes map payloads with tile_url, geojson, and EPSG:4326 bbox", () => {
     const normalized = normalizeMapPayload({
       tile_url: "https://titiler.xyz/cog/tiles/{z}/{x}/{y}.png",
