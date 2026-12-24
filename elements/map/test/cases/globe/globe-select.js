@@ -1,4 +1,4 @@
-import { LonLat, Extent, mercator, Entity } from "@openglobus/og";
+import { LonLat, Extent, Layer, mercator, Entity } from "@openglobus/og";
 import {
   pickGeoTIFFValues,
   bandValuesToProperties,
@@ -16,19 +16,20 @@ import {
  */
 const createFakeGlobe = (projection, nodata = null) => {
   const extentLonLat = new Extent(new LonLat(0, 0), new LonLat(10, 10));
+  const isMercator = projection === "EPSG:3857";
+  const extent = isMercator
+    ? new Extent(
+        mercator.forward(new LonLat(0, 0)),
+        mercator.forward(new LonLat(10, 10)),
+      )
+    : extentLonLat;
   const segment = {
-    tileZoom: 3,
-    tileX: 4,
-    tileY: 2,
-    _projection: { code: projection },
-    _extentLonLat: extentLonLat,
-    _extent:
-      projection === "EPSG:3857"
-        ? new Extent(
-            mercator.forward(new LonLat(0, 0)),
-            mercator.forward(new LonLat(10, 10)),
-          )
-        : extentLonLat,
+    tileIndex: Layer.getTileIndex(4, 2, 3, 0),
+    isLonLatInside: (/** @type {LonLat} */ lonLat) =>
+      extentLonLat.isInside(lonLat),
+    projectNative: (/** @type {LonLat} */ lonLat) =>
+      isMercator ? mercator.forward(lonLat) : lonLat,
+    getExtent: () => extent,
   };
   const globe = /** @type {any} */ ({
     planet: { quadTreeStrategy: { _renderedNodes: [{ segment }] } },
@@ -37,7 +38,7 @@ const createFakeGlobe = (projection, nodata = null) => {
     nodata,
     _rasterCache: new Map([
       [
-        "3_4_2",
+        segment.tileIndex,
         {
           width: 2,
           height: 2,
@@ -87,7 +88,17 @@ export const testGlobeSelect = () => {
   expect(pickGeoTIFFValues(globe, geoTIFFLayer, new LonLat(8, 9))).to.equal(
     null,
   );
-  // tile not loaded yet
+  // tile still loading, drawn from its parent
+  const { _renderedNodes: nodes } = globe.planet.quadTreeStrategy;
+  const [parentNode] = nodes;
+  nodes[0] = {
+    segment: { ...parentNode.segment, tileIndex: "loading" },
+    parentNode,
+  };
+  expect(
+    pickGeoTIFFValues(globe, geoTIFFLayer, new LonLat(2, 9)),
+  ).to.deep.equal([1, 10]);
+  // no tile loaded yet
   geoTIFFLayer._rasterCache.clear();
   expect(pickGeoTIFFValues(globe, geoTIFFLayer, new LonLat(2, 9))).to.equal(
     null,
