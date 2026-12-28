@@ -72,6 +72,13 @@ export const geozarrMultibandStory = {
     for: "eox-map#geozarr-multiband",
     storyAdditionalComponents: {
       "eox-map": {
+        controls: {
+          GlobeSwitcher: {},
+        },
+        globeConfig: {
+          terrain: true,
+          useHighLOD: true,
+        },
         center: [0, 0],
         zoom: 2,
         //projection: "EPSG:6932",
@@ -143,6 +150,15 @@ export const geozarrMultibandStory = {
               bands: [],
             },
             style: tileStyle,
+            interactions: [
+              {
+                type: "select",
+                options: {
+                  id: "geozarrTooltipInteraction",
+                  condition: "pointermove",
+                },
+              },
+            ],
           },
         ],
         id: "geozarr-multiband",
@@ -174,10 +190,13 @@ registerProjection("EPSG:6932", crs, [
         <eox-map
           id=${args.storyAdditionalComponents["eox-map"].id}
           .center=${args.storyAdditionalComponents["eox-map"].center}
+          .controls=${args.storyAdditionalComponents["eox-map"].controls}
           .zoom=${args.storyAdditionalComponents["eox-map"].zoom}
           .projection=${args.storyAdditionalComponents["eox-map"].projection}
           style="width: 100%; height: 500px;"
           .layers=${args.storyAdditionalComponents["eox-map"].layers}
+          .globeConfig=${args.storyAdditionalComponents["eox-map"].globeConfig}
+          ><eox-map-tooltip></eox-map-tooltip
         ></eox-map>
         <eox-timecontrol .initDate=${args.initDate} for=${args.for}>
           <eox-timecontrol-date .navigation=${true}></eox-timecontrol-date>
