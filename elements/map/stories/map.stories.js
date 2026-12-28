@@ -218,7 +218,17 @@ export const MapboxStyleLayer4326 = MapboxStyle4326Story;
 export const GeoTIFFLayer = GeoTIFFLayerStory;
 
 /**
- * Renders `GeoZarr` layer as `WebGLTile`
+ * Renders `GeoZarr` layer as `WebGLTile`, here the red, green and blue bands of a Sentinel-2 L2A scene.
+ * `source.url` points to the multiscales group, `source.bands` lists the bands to load. Needs the `advancedLayersAndSources` plugin.
+ *
+ * The `GlobeSwitcher` control toggles between the 2D map and the globe (needs the `globe` plugin), where the same layer definition
+ * is rendered natively in OpenGlobus.
+ *
+ * The `select` interaction and the `eox-map-tooltip` show the band values of the hovered pixel (`band1`, `band2`, ... in the order of
+ * `bands`), both in 2D and on the globe. `propertyTransform` renames and formats them.
+ *
+ * Limitations on the globe: bands from several groups (`{ name, group }`) fall back to OpenLayers tiles, and `gamma`, `contrast`,
+ * `saturation`, `exposure` and `brightness` styles are ignored, so this example looks darker there.
  */
 export const GeoZarrLayer = GeoZarrLayerStory;
 
@@ -451,7 +461,7 @@ export const HelperMethods = HelperMethodsStory;
  * When the projection of the view is set to "globe", the map will be rendered as a 3D globe.
  * The `globeConfig` property allows to configure the globe, e.g. setting `terrain` to `true` to enable terrain rendering,
  * `useHighLOD` to `true` for higher level of detail, `atmosphere` to `true` to draw an atmosphere, or `stars` to `true` (or six cube face image URLs, as in this example) to draw stars around the globe (star map: [Solar System Scope](https://www.solarsystemscope.com/textures/), CC BY 4.0).
- * ( Geotiff, Vector, WMS/WMTS) layers are supported natively in OpenGlobus, for these layer types, interaction configuration is also possible in the globe (click, pointermove).
+ * ( Geotiff, GeoZarr, Vector, WMS/WMTS) layers are supported natively in OpenGlobus, for these layer types, interaction configuration is also possible in the globe (click, pointermove).
  * This example renders a globe centered on Austria, with 2 layers: an XYZ tile layer as base layer, and a Cloud Optimized GeoTiff (COG) layer on top.
  * Both XYZ and COG layers are rendered natively in the OpenGlobus. For other layer types, the globe will fallback to OpenLayers rendering.
  * The tooltip is displayed when hovering over COG on the globe.

@@ -21,6 +21,11 @@ export {
   testGlobePolarAndAsyncCanvasTiles,
   testGlobeGeoZarrPoolSync,
 } from "./wms-and-geozarr-pool.js";
+export {
+  testGlobeGeoZarrOptions,
+  testGlobeGeoZarrDimensions,
+  testGlobeGeoZarrBandSwap,
+} from "./geozarr-native.js";
 export { testGlobeLonLatExtent } from "./lonlat-extent.js";
 export { testGlobeLifecycle } from "./lifecycle.js";
 export {

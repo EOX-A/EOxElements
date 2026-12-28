@@ -52,6 +52,7 @@ import FullScreen from "ol/control/FullScreen";
 import { unByKey } from "ol/Observable";
 import { getLayerById } from "../../helpers/layer.js";
 import { translateOLColorExpression } from "./colorScale.js";
+import { GlobeGeoZarrLayer, getGeoZarrSourceOptions } from "./geozarr.js";
 import { disposeGlobeSynchronization } from "./lifecycle.js";
 import { createStarsSkyBox } from "./stars.js";
 import {
@@ -710,10 +711,10 @@ export const getGlobeWMSOptions = (source) => {
 };
 
 /**
- * Translates the style of an OL GeoTIFF layer into OpenGlobus render options,
+ * Translates the style of an OL GeoTIFF or GeoZarr layer into OpenGlobus render options,
  * following its source: the alpha band OL adds for nodata, and its sampling.
  *
- * @param {import("ol/layer/WebGLTile.js").default} olLayer - Layer with a GeoTIFF source.
+ * @param {import("ol/layer/WebGLTile.js").default} olLayer - Layer with a GeoTIFF or GeoZarr source.
  * @param {Record<string, any>} [variables] - Style variables, defaults to the layer's.
  * @returns {import("@openglobus/og").geotiff.IGeoTIFFRenderOptions}
  */
@@ -728,7 +729,7 @@ export function getGeoTIFFRenderOptions(olLayer, variables) {
       variables ?? olLayer.styleVariables_,
       source.nodataBandIndex,
       // @ts-expect-error private, OL has no public getter for `normalize`
-      source.normalize_ ? 1 : OL_ALPHA_VALID,
+      source.normalize_ || isGeoZarrLayer(olLayer) ? 1 : OL_ALPHA_VALID,
     ),
     // og samples nearest by default; blend only where OL interpolates.
     ...(source.getInterpolate() && { resampleMethod: "bilinear" }),
@@ -789,12 +790,13 @@ const getZoomOptions = (olLayer) => {
     minNativeZoom: minZoom,
     maxZoom,
     ...(Number.isFinite(max) && { maxNativeZoom: maxZoom }),
-    // og walks every ancestor for any OL preload, ignoring minNativeZoom; GeoTIFF forces it off.
+    // og walks every ancestor for any OL preload, ignoring minNativeZoom; GeoTIFF and GeoZarr force it off.
     waitForParentMaterial:
       olLayer instanceof BaseTileLayer &&
       olLayer.getPreload() > 0 &&
       minZoom === 0 &&
-      !(olLayer.getSource() instanceof GeoTIFF_ol),
+      !(olLayer.getSource() instanceof GeoTIFF_ol) &&
+      !getGeoZarrSourceOptions(olLayer),
   };
 };
 
@@ -941,6 +943,23 @@ export const createGlobusLayer = (olLayer, mapPool, EOxMap) => {
     return geoTIFFLayer;
   }
 
+  const geoZarrOptions = getGeoZarrSourceOptions(olLayer);
+  if (geoZarrOptions) {
+    const geoZarrLayer = new GlobeGeoZarrLayer(
+      id,
+      {
+        ...geoZarrOptions,
+        ...getLoadingOptions(olLayer),
+        opacity: olLayer.getOpacity(),
+        visibility: olLayer.getVisible(),
+        renderOptions: getGeoTIFFRenderOptions(olLayer),
+      },
+      source,
+    );
+    attachGlobeSelect(EOxMap, olLayer, geoZarrLayer);
+    return geoZarrLayer;
+  }
+
   // Fallback to CanvasTiles for other layer types
   return new CanvasTiles(id, {
     ...getLoadingOptions(olLayer),
@@ -949,8 +968,8 @@ export const createGlobusLayer = (olLayer, mapPool, EOxMap) => {
     async drawTile(material, applyCanvas) {
       const canvasTilesLayer = /** @type {CanvasTiles} */ (material?.layer);
       if (!material.segment) {
+        // Its layer was removed; `textureNotExists` would need the segment.
         canvasTilesLayer?.abortMaterialLoading?.(material);
-        material?.textureNotExists?.();
         return;
       }
 
@@ -996,7 +1015,7 @@ export const createGlobusLayer = (olLayer, mapPool, EOxMap) => {
           },
           fail: () => {
             canvasTilesLayer?.abortMaterialLoading?.(material);
-            material.textureNotExists?.();
+            if (material.segment) material.textureNotExists?.();
           },
         },
       );
@@ -1409,7 +1428,21 @@ export const setupLayerListeners = (olLayer, globe, mapPool, EOxMap) => {
 
     let shouldRefreshCanvasTiles = false;
 
-    if (isGeoZarrLayer(olLayer)) {
+    const nativeLayer = globe.planet.getLayerByName(layerId);
+    if (nativeLayer instanceof GlobeGeoZarrLayer) {
+      const source = /** @type {any} */ (olLayer).getSource?.();
+      // A replaced source gets a new globe layer instead.
+      if (source === nativeLayer.olSource) {
+        nativeLayer.setDimensions(source.dimensions_);
+        // OL only knows its nodata alpha band once the store is open.
+        if (source.nodataBandIndex !== nativeLayer.nodataBandIndex) {
+          nativeLayer.nodataBandIndex = source.nodataBandIndex;
+          nativeLayer.setRenderOptions(
+            getGeoTIFFRenderOptions(/** @type {any} */ (olLayer)),
+          );
+        }
+      }
+    } else if (isGeoZarrLayer(olLayer)) {
       let poolUpdated = false;
       mapPool.forEach((poolItem) => {
         const layerInTileMap = getLayerById(poolItem.tileMap, layerId);
