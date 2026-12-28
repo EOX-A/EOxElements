@@ -8,7 +8,7 @@
 
 > **SliderValue** = `object`
 
-Defined in: [elements/timecontrol/src/types.ts:39](https://github.com/EOX-A/EOxElements/blob/621bd4310992040e579f4776eb04976bf82e3b31/elements/timecontrol/src/types.ts#L39)
+Defined in: [elements/timecontrol/src/types.ts:39](https://github.com/EOX-A/EOxElements/blob/a0523f75ad6c900da9466845a3d0ebf540db4694/elements/timecontrol/src/types.ts#L39)
 
 Represents the configuration for a slider layer with time control values.
 
@@ -18,7 +18,7 @@ Represents the configuration for a slider layer with time control values.
 
 > **layer**: `string` \| `number`
 
-Defined in: [elements/timecontrol/src/types.ts:43](https://github.com/EOX-A/EOxElements/blob/621bd4310992040e579f4776eb04976bf82e3b31/elements/timecontrol/src/types.ts#L43)
+Defined in: [elements/timecontrol/src/types.ts:43](https://github.com/EOX-A/EOxElements/blob/a0523f75ad6c900da9466845a3d0ebf540db4694/elements/timecontrol/src/types.ts#L43)
 
 The layer identifier.
 
@@ -28,7 +28,7 @@ The layer identifier.
 
 > **layerInstance**: `default`
 
-Defined in: [elements/timecontrol/src/types.ts:80](https://github.com/EOX-A/EOxElements/blob/621bd4310992040e579f4776eb04976bf82e3b31/elements/timecontrol/src/types.ts#L80)
+Defined in: [elements/timecontrol/src/types.ts:80](https://github.com/EOX-A/EOxElements/blob/a0523f75ad6c900da9466845a3d0ebf540db4694/elements/timecontrol/src/types.ts#L80)
 
 Reference to the OpenLayers layer instance.
 
@@ -38,7 +38,7 @@ Reference to the OpenLayers layer instance.
 
 > **name**: `string`
 
-Defined in: [elements/timecontrol/src/types.ts:47](https://github.com/EOX-A/EOxElements/blob/621bd4310992040e579f4776eb04976bf82e3b31/elements/timecontrol/src/types.ts#L47)
+Defined in: [elements/timecontrol/src/types.ts:47](https://github.com/EOX-A/EOxElements/blob/a0523f75ad6c900da9466845a3d0ebf540db4694/elements/timecontrol/src/types.ts#L47)
 
 The display name of the layer.
 
@@ -48,7 +48,7 @@ The display name of the layer.
 
 > **property**: `string`
 
-Defined in: [elements/timecontrol/src/types.ts:51](https://github.com/EOX-A/EOxElements/blob/621bd4310992040e579f4776eb04976bf82e3b31/elements/timecontrol/src/types.ts#L51)
+Defined in: [elements/timecontrol/src/types.ts:51](https://github.com/EOX-A/EOxElements/blob/a0523f75ad6c900da9466845a3d0ebf540db4694/elements/timecontrol/src/types.ts#L51)
 
 The property name used for time control (e.g., "TIME").
 
@@ -58,7 +58,7 @@ The property name used for time control (e.g., "TIME").
 
 > **values**: `object`[]
 
-Defined in: [elements/timecontrol/src/types.ts:55](https://github.com/EOX-A/EOxElements/blob/621bd4310992040e579f4776eb04976bf82e3b31/elements/timecontrol/src/types.ts#L55)
+Defined in: [elements/timecontrol/src/types.ts:55](https://github.com/EOX-A/EOxElements/blob/a0523f75ad6c900da9466845a3d0ebf540db4694/elements/timecontrol/src/types.ts#L55)
 
 Array of time control values with dates and metadata.
 
