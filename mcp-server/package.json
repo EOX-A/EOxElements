@@ -9,14 +9,27 @@
   },
   "description": "A server to provide information about EOxElements custom elements for coding agents.",
   "main": "index.js",
+  "files": [
+    "dist",
+    "ui",
+    "index.js",
+    "preview.js",
+    "ui-resource.js",
+    "vite.ui.config.js",
+    "README.md",
+    "server.json"
+  ],
   "bin": {
     "eox-elements-mcp-server": "./index.js"
   },
   "scripts": {
     "types:generate": "echo 'No types to generate for mcp-server'",
-    "build": "echo 'No build needed for mcp-server'"
+    "build": "vite build --config vite.ui.config.js",
+    "prepack": "npm run build",
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
+    "@eox/elements-mcp-app": "^0.1.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "cors": "^2.8.5",
     "express": "^5.3.0",

@@ -8,7 +8,8 @@
     "elements/*",
     "utils",
     "mcp-server",
-    "a2ui"
+    "a2ui",
+    "mcp-app"
   ],
   "scripts": {
     "start": "npm run generate-typedoc && npm run generate-snippets && npm run generate-llms && concurrently \"npm:watch:styles\" \"npm:watch:generate-manifest\" \"npm:storybook\"",
@@ -26,7 +27,7 @@
     "lint": "eslint elements",
     "lint:fix": "eslint elements --fix",
     "typecheck": "tsc",
-    "types:generate:all": "npm run types:generate -w utils && npm run types:generate -w elements/map -w elements/layout -w elements/chart -w elements/geosearch -w elements/stacinfo -w elements/tour && npm run types:generate -w elements/drawtools && npm run types:generate -w elements/itemfilter && npm run types:generate -w elements/jsonform && npm run types:generate -w elements/storytelling -w elements/feedback && npm run types:generate -w elements/timecontrol && npm run types:generate -w elements/layercontrol",
+    "types:generate:all": "npm run types:generate -w utils && npm run types:generate -w elements/map -w elements/layout -w elements/chart -w elements/geosearch -w elements/stacinfo -w elements/tour && npm run types:generate -w elements/drawtools && npm run types:generate -w elements/itemfilter && npm run types:generate -w elements/jsonform && npm run types:generate -w elements/storytelling -w elements/feedback && npm run types:generate -w elements/timecontrol && npm run types:generate -w elements/layercontrol && npm run types:generate -w mcp-app",
     "storybook": "storybook dev -p 6006",
     "build:docs": "npm run styles && npm run build:element-story-bundle --ws --if-present && npm run generate-manifest && npm run build -w a2ui && npm run generate-typedoc && npm run generate-snippets && npm run generate-llms && npm run build:storybook && cp custom-elements.json docs/custom-elements.json && cp story-snippets.json docs/story-snippets.json && cp llms.txt docs/llms.txt && cp llms-full.txt docs/llms-full.txt",
     "build:storybook": "storybook build -o docs",
@@ -41,10 +42,17 @@
     "@custom-elements-manifest/analyzer": "^0.11.0",
     "@cypress/code-coverage": "^4.0.0",
     "@cypress/mount-utils": "^5.0.0",
+    "@eox/chart": "*",
+    "@eox/drawtools": "*",
+    "@eox/elements-a2ui": "*",
     "@eox/eslint-config": "^2.2.0",
     "@eox/itemfilter": "*",
     "@eox/jsonform": "*",
+    "@eox/layercontrol": "*",
+    "@eox/layout": "*",
     "@eox/map": "*",
+    "@eox/stacinfo": "*",
+    "color-legend-element": "^1.5.0",
     "@storybook/addon-docs": "^10.6.2",
     "@storybook/web-components-vite": "^10.6.2",
     "@types/semver": "7.8.0",
@@ -69,7 +77,9 @@
     "typedoc-plugin-markdown": "^4.9.0",
     "typedoc-plugin-merge-modules": "^7.0.0",
     "typescript-json-schema": "^0.68.0",
-    "vite-plugin-istanbul": "^9.0.0"
+    "vite": "^8.4.4",
+    "vite-plugin-istanbul": "^9.0.0",
+    "vite-plugin-singlefile": "^2.3.4"
   },
   "engines": {
     "node": ">=24.0.0"
