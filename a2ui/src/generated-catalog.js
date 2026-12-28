@@ -5,47 +5,6 @@ import { z } from "zod";
 export const version = "1.4.0";
 
 /**
- * Chart component based on [Vega-Lite](https://vega.github.io/vega-lite/)/[Vega-Embed](https://github.com/vega/vega-embed).
- * Pass a valid Vega spec as `spec` property or attribute in order to render a chart.
- * Optionally for transfer of chart definitions with both single and double quote as attribute, use the `spec` as base64 encoded string.
- *
- * The `eox-chart` provides some default `spec` settings (merged with the provided `spec` property/attribute) and helper functionalities on top of Vega-Lite.
- *
- * Default `spec` settings (see the file `src/enums/default-spec.js`):
- * - `width`: "container" (make the chart width responsive to the parent)
- * - `height`: "container" (make the chart height responsive to the parent)
- * - `autosize`: "fit" (automatically adjust the layout in an attempt to force the total visualization size to fit within the given width, height and padding values)
- * - `resize`: true (autosize layout is re-calculated on every view update)
- * - `padding`: 16 (the padding in pixels to add around the visualization)
- *
- * These default `spec` settings can be overwritten by setting them to a differnt value in the `spec` property/attribute passed to `eox-chart`. Also, there are default
- * Vega-Embed options (see the file `src/enums/default-opt.js`), which can also be overwritten in the passed `opt` property/attribute.
- *
- * Helper functionalities:
- *
- * The `eox-chart` automatically emits mouse/pointer events from the Vega-Lite chart. See below for the emitted events.
- * For working with base64 encoded `spec` or `dataValues` attributes, `eox-chart` exports two helper methods: `base64EncodeSpec` (encoding), `parseSpec` (decoding).
- */
-export const EOxChart = {
-  name: "EOxChart",
-  tagName: "eox-a2ui-element",
-  targetTagName: "eox-chart",
-  events: ["pointermove:item", "click:item", "eox:activity"],
-  schema: z.object({
-    /** Data values passed on runtime. Requires a [named data source](https://vega.github.io/vega-lite/docs/data.html#named) in the provided `spec`. Either passed as a base64 encoded string or as an object. */
-    dataValues: z.any().optional(),
-    /** [Vega-Lite spec](https://vega.github.io/vega-lite/docs/spec.html) either as an object or base64 encoded string. */
-    spec: z.any().optional(),
-    /** [Vega-Embed options](https://github.com/vega/vega-embed?tab=readme-ov-file#options) */
-    opt: z.any().optional(),
-    /** Renders the element without a shadow root */
-    noShadow: z.boolean().optional(),
-    /** Render the element without additional styles */
-    unstyled: z.boolean().optional(),
-  }),
-};
-
-/**
  * The `eox-drawtools` element provides a comprehensive set of drawing, editing, selection, and import tools for vector features on an `eox-map`. It supports drawing multiple feature types (Polygon, Box, Point, Circle, LineString), continuous drawing, feature modification, selection from existing layers, and import/export in various formats (GeoJSON, WKT, native OL feature).
  *
  * Key features:
@@ -71,6 +30,7 @@ export const EOxChart = {
  * - `discardDrawing`: Triggers discarding/stopping the drawing interaction and deleting the drawn shapes.
  * - `removeFeature`: Removes a feature from the drawn features.
  * - `removeFeatureByIndex`: Removes a feature from the drawn features by its index.
+ * - `selectFeatures`: Programmatically selects features on the configured selection layer.
  *
  * Usage: `document.querySelector("eox-drawtools").startDrawing();`
  */
@@ -128,99 +88,6 @@ export const EOxDrawtools = {
     modify: z.any().optional(),
     /**  */
     selectionEvents: z.any().optional(),
-  }),
-};
-
-/**
- * The `eox-feedback` element provides a modal dialog for collecting user feedback.
- * It supports screenshot capture, customizable endpoint, and flexible styling.
- * The feedback modal (`<eox-feedback></eox-feedback>`) can be included in the DOM
- * directly or via a floating button (`<eox-feedback-button></eox-feedback-button>`),
- * which can be positioned in any corner of the viewport.
- *
- * On submit, the element sends a `POST` request with `FormData` to the configured
- * `endpoint`. The payload includes the feedback message (or custom form fields when
- * using a `schema`), the current page URL, the browser's user agent, screen resolution and optionally
- * a screenshot file. This makes it straightforward to connect to any backend — for
- * example a service that creates issues in a Git platform (GitLab, GitHub, …), sends
- * notifications, or stores feedback in a database.
- *
- * The backend only needs to accept a `multipart/form-data` POST request, extract the
- * fields and the optional file attachment, and then forward them to whatever system
- * you use for tracking or processing feedback. Because all authentication and API
- * tokens live on the server side, the browser never sees sensitive credentials.
- * Typical backend responsibilities include input sanitization, CORS configuration to
- * restrict which origins may submit feedback, and mapping the received fields into the
- * format expected by the target system (e.g. composing an issue title and body, or
- * building an email).
- */
-export const EOxFeedback = {
-  name: "EOxFeedback",
-  tagName: "eox-a2ui-element",
-  targetTagName: "eox-feedback",
-  events: ["close", "submit", "eox:activity"],
-  schema: z.object({
-    /** The endpoint to send the feedback to as POST message. */
-    endpoint: z.string().optional(),
-    /** If provided, the element will not be styled with EOX styles. */
-    unstyled: z.string().optional(),
-    /** The JSON schema for the feedback form (option). Requires `eox-jsonform` to be imported. */
-    schema: z.any().optional(),
-  }),
-};
-
-/**
- * `eox-geosearch` provides a flexible geocoding and location search interface using the OpenCage API.
- * It can be used standalone or integrated with `eox-map` for interactive map zooming and result visualization.
- *
- * Main features:
- * - Search for locations using OpenCage API
- * - Integrate with `eox-map` for zooming to results
- * - Customizable loader SVG
- * - Geographic extent limiting
- * - Tooltip support
- * - Additional OpenCage API parameters via args
- * - Button mode for compact UI
- * - Flexible alignment and direction options
- */
-export const EOxGeosearch = {
-  name: "EOxGeosearch",
-  tagName: "eox-a2ui-element",
-  targetTagName: "eox-geosearch",
-  events: ["geosearchSelect", "eox:activity"],
-  schema: z.object({
-    /** The OpenCage API endpoint to use for the search, including the key but without the query parameter. */
-    endpoint: z.string().optional(),
-    /** Query selector of an `eox-map` (`String`, passed as an attribute or property) or an `eox-map` DOM element (`HTMLElement`, passed as property) */
-    for: z.any().optional(),
-    /** The name of the query parameter to use for the search query in the endpoint URI. */
-    queryParameter: z.string().optional(),
-    /** Whether or not to enable button mode, which hides and shows the input field similar to how a modal works. */
-    button: z.boolean().optional(),
-    /** Set a custom interval for the debounce function. */
-    interval: z.number().optional(),
-    /** Enables a smaller version of the button for use in map controls. */
-    small: z.boolean().optional(),
-    /** Which text to use for the button if it is enabled. */
-    label: z.string().optional(),
-    /** The direction of the search input relative to the button, with the following options:  - `left` - `top` - `right` - `bottom` */
-    direction: z.string().optional(),
-    /** The direction of the results box relative to the input, with the following options:  - `left` - `top` - `right` - `bottom` */
-    resultsDirection: z.string().optional(),
-    /** Render the element without additional styles */
-    unstyled: z.boolean().optional(),
-    /** Svg used as loading indicator */
-    loaderSvg: z.string().optional(),
-    /** Geographic extent to limit search results in the format "minLon,minLat,maxLon,maxLat". This corresponds to OpenCage API\'s bounds parameter. Example: "-0.563160,51.280430,0.278970,51.683979" */
-    extent: z.string().optional(),
-    /** Tooltip text to display on the search button/input (uses BeerCSS tooltip). */
-    tooltip: z.string().optional(),
-    /** Direction of the tooltip relative to the button. Options: "top", "bottom", "left", "right" Default: "left" */
-    tooltipDirection: z.string().optional(),
-    /** Additional parameters to add to the query string as key-value pairs. Example: { language: "en", limit: 10, countrycode: "us" } */
-    params: z.any().optional(),
-    /**  */
-    eoxMap: z.any().optional(),
   }),
 };
 
@@ -325,7 +192,7 @@ export const EOxItemfilter = {
  *   - `watch`: Watch other form fields (e.g. `"watch": { "vminmax": "vminmax" }`).
  *   - `template`: Interpolate watched values into string templates (e.g. `"template": "{{vminmax.vmin}},{{vminmax.vmax}}"`).
  * - **Custom & Advanced Inputs**:
- *   - `format: "minmax"`: Dual-handle range slider (via `tc-range-slider`) for selecting min/max bounds with automatic precision detection based on `step`.
+ *   - `format: "minmax"`: Dual-handle slider that retains raw form values. Set `options.displayUnitMultiplier` to a finite positive number to multiply visible labels only.
  *   - `format: "range"`: Single range slider with `minimum`, `maximum`, and `step`.
  *   - `format: "markdown"` / `format: "ace"`: Markdown and Ace code editor integration. Supports `options.markdownToolbar` with optional file upload (`options.markdownToolbar.upload` / `options.uploadEndpoint`) and custom buttons.
  *   - `format: "spatial"`: Bounding box, polygon, point, and line drawing integrated with `eox-map` / `eox-drawtools`.
@@ -371,6 +238,85 @@ export const EOxJsonform = {
     unstyled: z.boolean().optional(),
     /** Getter for the JSONEditor instance */
     editor: z.any().optional(),
+  }),
+};
+
+/**
+ * Chart component based on [Vega-Lite](https://vega.github.io/vega-lite/)/[Vega-Embed](https://github.com/vega/vega-embed).
+ * Pass a valid Vega spec as `spec` property or attribute in order to render a chart.
+ * Optionally for transfer of chart definitions with both single and double quote as attribute, use the `spec` as base64 encoded string.
+ *
+ * The `eox-chart` provides some default `spec` settings (merged with the provided `spec` property/attribute) and helper functionalities on top of Vega-Lite.
+ *
+ * Default `spec` settings (see the file `src/enums/default-spec.js`):
+ * - `width`: "container" (make the chart width responsive to the parent)
+ * - `height`: "container" (make the chart height responsive to the parent)
+ * - `autosize`: "fit" (automatically adjust the layout in an attempt to force the total visualization size to fit within the given width, height and padding values)
+ * - `resize`: true (autosize layout is re-calculated on every view update)
+ * - `padding`: 16 (the padding in pixels to add around the visualization)
+ *
+ * These default `spec` settings can be overwritten by setting them to a differnt value in the `spec` property/attribute passed to `eox-chart`. Also, there are default
+ * Vega-Embed options (see the file `src/enums/default-opt.js`), which can also be overwritten in the passed `opt` property/attribute.
+ *
+ * Helper functionalities:
+ *
+ * The `eox-chart` automatically emits mouse/pointer events from the Vega-Lite chart. See below for the emitted events.
+ * For working with base64 encoded `spec` or `dataValues` attributes, `eox-chart` exports two helper methods: `base64EncodeSpec` (encoding), `parseSpec` (decoding).
+ */
+export const EOxChart = {
+  name: "EOxChart",
+  tagName: "eox-a2ui-element",
+  targetTagName: "eox-chart",
+  events: ["pointermove:item", "click:item", "eox:activity"],
+  schema: z.object({
+    /** Data values passed on runtime. Requires a [named data source](https://vega.github.io/vega-lite/docs/data.html#named) in the provided `spec`. Either passed as a base64 encoded string or as an object. */
+    dataValues: z.any().optional(),
+    /** [Vega-Lite spec](https://vega.github.io/vega-lite/docs/spec.html) either as an object or base64 encoded string. */
+    spec: z.any().optional(),
+    /** [Vega-Embed options](https://github.com/vega/vega-embed?tab=readme-ov-file#options) */
+    opt: z.any().optional(),
+    /** Renders the element without a shadow root */
+    noShadow: z.boolean().optional(),
+    /** Render the element without additional styles */
+    unstyled: z.boolean().optional(),
+  }),
+};
+
+/**
+ * The `eox-feedback` element provides a modal dialog for collecting user feedback.
+ * It supports screenshot capture, customizable endpoint, and flexible styling.
+ * The feedback modal (`<eox-feedback></eox-feedback>`) can be included in the DOM
+ * directly or via a floating button (`<eox-feedback-button></eox-feedback-button>`),
+ * which can be positioned in any corner of the viewport.
+ *
+ * On submit, the element sends a `POST` request with `FormData` to the configured
+ * `endpoint`. The payload includes the feedback message (or custom form fields when
+ * using a `schema`), the current page URL, the browser's user agent, screen resolution and optionally
+ * a screenshot file. This makes it straightforward to connect to any backend — for
+ * example a service that creates issues in a Git platform (GitLab, GitHub, …), sends
+ * notifications, or stores feedback in a database.
+ *
+ * The backend only needs to accept a `multipart/form-data` POST request, extract the
+ * fields and the optional file attachment, and then forward them to whatever system
+ * you use for tracking or processing feedback. Because all authentication and API
+ * tokens live on the server side, the browser never sees sensitive credentials.
+ * Typical backend responsibilities include input sanitization, CORS configuration to
+ * restrict which origins may submit feedback, and mapping the received fields into the
+ * format expected by the target system (e.g. composing an issue title and body, or
+ * building an email).
+ */
+export const EOxFeedback = {
+  name: "EOxFeedback",
+  tagName: "eox-a2ui-element",
+  targetTagName: "eox-feedback",
+  events: ["close", "submit", "eox:activity"],
+  schema: z.object({
+    /** The endpoint to send the feedback to as POST message. */
+    endpoint: z.string().optional(),
+    /** If provided, the element will not be styled with EOX styles. */
+    unstyled: z.string().optional(),
+    /** The JSON schema for the feedback form (option). Requires `eox-jsonform` to be imported. */
+    schema: z.any().optional(),
   }),
 };
 
@@ -448,6 +394,61 @@ export const EOxLayercontrol = {
 };
 
 /**
+ * `eox-geosearch` provides a flexible geocoding and location search interface using the OpenCage API.
+ * It can be used standalone or integrated with `eox-map` for interactive map zooming and result visualization.
+ *
+ * Main features:
+ * - Search for locations using OpenCage API
+ * - Integrate with `eox-map` for zooming to results
+ * - Customizable loader SVG
+ * - Geographic extent limiting
+ * - Tooltip support
+ * - Additional OpenCage API parameters via args
+ * - Button mode for compact UI
+ * - Flexible alignment and direction options
+ */
+export const EOxGeosearch = {
+  name: "EOxGeosearch",
+  tagName: "eox-a2ui-element",
+  targetTagName: "eox-geosearch",
+  events: ["geosearchSelect", "eox:activity"],
+  schema: z.object({
+    /** The OpenCage API endpoint to use for the search, including the key but without the query parameter. */
+    endpoint: z.string().optional(),
+    /** Query selector of an `eox-map` (`String`, passed as an attribute or property) or an `eox-map` DOM element (`HTMLElement`, passed as property) */
+    for: z.any().optional(),
+    /** The name of the query parameter to use for the search query in the endpoint URI. */
+    queryParameter: z.string().optional(),
+    /** Whether or not to enable button mode, which hides and shows the input field similar to how a modal works. */
+    button: z.boolean().optional(),
+    /** Set a custom interval for the debounce function. */
+    interval: z.number().optional(),
+    /** Enables a smaller version of the button for use in map controls. */
+    small: z.boolean().optional(),
+    /** Which text to use for the button if it is enabled. */
+    label: z.string().optional(),
+    /** The direction of the search input relative to the button, with the following options:  - `left` - `top` - `right` - `bottom` */
+    direction: z.string().optional(),
+    /** The direction of the results box relative to the input, with the following options:  - `left` - `top` - `right` - `bottom` */
+    resultsDirection: z.string().optional(),
+    /** Render the element without additional styles */
+    unstyled: z.boolean().optional(),
+    /** Svg used as loading indicator */
+    loaderSvg: z.string().optional(),
+    /** Geographic extent to limit search results in the format "minLon,minLat,maxLon,maxLat". This corresponds to OpenCage API\'s bounds parameter. Example: "-0.563160,51.280430,0.278970,51.683979" */
+    extent: z.string().optional(),
+    /** Tooltip text to display on the search button/input (uses BeerCSS tooltip). */
+    tooltip: z.string().optional(),
+    /** Direction of the tooltip relative to the button. Options: "top", "bottom", "left", "right" Default: "left" */
+    tooltipDirection: z.string().optional(),
+    /** Additional parameters to add to the query string as key-value pairs. Example: { language: "en", limit: 10, countrycode: "us" } */
+    params: z.any().optional(),
+    /**  */
+    eoxMap: z.any().optional(),
+  }),
+};
+
+/**
  * The `eox-layout` element provides a flexible grid-based layout system for web applications, based on a 12x12 grid. It consists of two elements:
  * - `eox-layout`: the container holding all layout items
  * - `eox-layout-item`: the individual items placed on the grid, with defined x/y coordinates and w(idth)/h(eight) dimensions
@@ -460,9 +461,15 @@ export const EOxLayercontrol = {
  * - `gap`: spacing between items
  * - `row-height`, `column-width`: control grid slot size
  * - `fill-grid`: automatically fills available space
+ * - `container-type: inline-size` is enabled on `:host` so `eox-layout-item` breakpoints respond to container width
+ *
+ * ## CSS Custom Properties
+ * - `--eox-layout-columns`: override `grid-template-columns` (e.g. for custom clamped sidebar tracks)
+ * - `--eox-layout-rows`: override `grid-template-rows`
  *
  * ## Responsive Layout
- * By providing three values for `x`, `y`, `w`, or `h`, items can be rendered differently on small, medium, and large screens.
+ * By providing three values for `x`, `y`, `w`, or `h`, items can be rendered differently on small, medium, and large container widths.
+ * Setting `h="auto"` on an `eox-layout-item` sizes the item to its content height (`align-self: start`) rather than spanning fixed grid rows.
  *
  * ## Story Examples
  * - Basic grid usage with positioned items
@@ -563,7 +570,7 @@ export const EOxLayoutItem = {
  * - **Sync & Compare:** Synchronize multiple maps using the `sync` property, and compare maps side-by-side with `<eox-map-compare>`.
  * - **Config Object:** Pass a configuration object for advanced map setup and dynamic updates.
  * - **Scroll Prevention:** Prevent scroll/drag interactions for embedded maps using the `preventScroll` property.
- * - **Globe View:** Interactive 3D globe by using "globe" projection property. Configure via the `globeConfig` object.
+ * - **Globe View:** Interactive 3D globe by importing `@eox/map/src/plugins/globe` (or `dist/eox-map-globe.js`) and using the `"globe"` projection property. Configure via the `globeConfig` object.
  *
  * ## Events
  *
@@ -650,80 +657,6 @@ export const EOxMap = {
 };
 
 /**
- * ### Introduction
- * Working with STAC catalogs, collections and items often times requires
- * to fetch a JSON file, parse its contents and display some of its fields
- * in some formatted way. To make these steps reusable, the `eox-stacinfo`
- * element offers a set of functionalities:
- * - **automatically fetch a STAC file** as soon as the element loads
- * - offer a **property whitelist** functionality to choose which properties to display
- * - display the properties in **configurable sections** (header, body, featured, footer)
- * - allow to **override** any property display for application-specific custom needs
- *
- * The use case for this element is alongside a map which displays STAC files
- * or in a catalog browsing scenario where a quick look at the most important properties
- * is needed.
- *
- * #### Technology
- * Under the hood, this element uses [stac-fields](https://github.com/stac-utils/stac-fields) for parsing and pre-formatting properties.
- *
- * #### Usage
- * Place `<eox-stacinfo></eox-stacinfo>` in your application and set the `for` property to a valid STAC resource URL. The element will fetch the file and display its properties in configurable sections.
- *
- * Each section (`header`, `tags`, `body`, `featured`, `footer`) accepts an array of strings (property keys) or `Filter` objects. These can be passed as properties or stringified JSON attributes.
- *
- * A `Filter` object has the following structure:
- * ```javascript
- * {
- *   key: "links",
- *   filter: (link) => {
- *     // Return true/false to include/exclude items from a list (e.g. assets, links)
- *     return link.rel === "example";
- *   }
- * }
- * ```
- *
- * Sections:
- * - `header`: Array of property keys or Filters to display at the top
- * - `tags`: Array of property keys or Filters to display as tags
- * - `body`: Array of property keys or Filters for the main content
- * - `featured`: Array of property keys or Filters for prominent display
- * - `footer`: Array of property keys or Filters for the bottom section
- *
- * #### Customization
- * - **Slots**: You can override the default rendering of any property by providing a slot with the property name. This enables advanced customization and integration with application-specific UI.
- * - **Unstyled mode**: By setting the `unstyled` property, only minimal styles are applied, allowing for full custom styling and integration into different design systems.
- */
-export const EOxStacinfo = {
-  name: "EOxStacinfo",
-  tagName: "eox-a2ui-element",
-  targetTagName: "eox-stacinfo",
-  events: ["loaded", "click:link", "eox:activity"],
-  schema: z.object({
-    /** Whether to allow HTML in the property display */
-    allowHtml: z.boolean().optional(),
-    /** Whether to use unstyled mode */
-    unstyled: z.boolean().optional(),
-    /** The identifier for the STAC resource to fetch */
-    for: z.string().optional(),
-    /** Keys of properties to display in the header */
-    header: z.array(z.any()).optional(),
-    /** Keys of properties to display to display as tags */
-    tags: z.array(z.any()).optional(),
-    /** Keys of properties to display to display in the main body */
-    body: z.array(z.any()).optional(),
-    /** Keys of properties to display in the featured section */
-    featured: z.array(z.any()).optional(),
-    /** Keys of properties to display in the footer */
-    footer: z.array(z.any()).optional(),
-    /** The state object containing the fetched STAC information */
-    stacInfo: z.array(z.any()).optional(),
-    /** The state object containing the parsed STAC properties */
-    stacProperties: z.array(z.any()).optional(),
-  }),
-};
-
-/**
  * The `eox-storytelling` element enables the creation of interactive, multimedia-rich stories using Markdown and custom sections. It supports advanced features such as slot-based content, remote Markdown loading, and custom initialization logic via events.
  *
  * ## Usage
@@ -775,6 +708,82 @@ export const EOxStorytelling = {
     selectedCustomElement: z.any().optional(),
     /** List of items in navigation */
     nav: z.array(z.any()).optional(),
+  }),
+};
+
+/**
+ * ### Introduction
+ * Working with STAC catalogs, collections and items often times requires
+ * to fetch a JSON file, parse its contents and display some of its fields
+ * in some formatted way. To make these steps reusable, the `eox-stacinfo`
+ * element offers a set of functionalities:
+ * - **automatically fetch a STAC file** as soon as the element loads
+ * - offer a **property whitelist** functionality to choose which properties to display
+ * - display the properties in **configurable sections** (header, body, featured, footer)
+ * - allow to **override** any property display for application-specific custom needs
+ *
+ * The use case for this element is alongside a map which displays STAC files
+ * or in a catalog browsing scenario where a quick look at the most important properties
+ * is needed.
+ *
+ * #### Technology
+ * Under the hood, this element uses [stac-fields](https://github.com/stac-utils/stac-fields) for parsing and pre-formatting properties.
+ *
+ * #### Usage
+ * Place `<eox-stacinfo></eox-stacinfo>` in your application and set the `for` property to a valid STAC resource URL, or pass an already-fetched STAC JSON record directly via the `data` property/stringified JSON attribute (or as an object to `for`) to avoid client-side `fetch()`. The element will parse the STAC resource and display its properties in configurable sections.
+ *
+ * Each section (`header`, `tags`, `body`, `featured`, `footer`) accepts an array of strings (property keys) or `Filter` objects. These can be passed as properties or stringified JSON attributes.
+ *
+ * A `Filter` object has the following structure:
+ * ```javascript
+ * {
+ *   key: "links",
+ *   filter: (link) => {
+ *     // Return true/false to include/exclude items from a list (e.g. assets, links)
+ *     return link.rel === "example";
+ *   }
+ * }
+ * ```
+ *
+ * Sections:
+ * - `header`: Array of property keys or Filters to display at the top
+ * - `tags`: Array of property keys or Filters to display as tags
+ * - `body`: Array of property keys or Filters for the main content
+ * - `featured`: Array of property keys or Filters for prominent display
+ * - `footer`: Array of property keys or Filters for the bottom section
+ *
+ * #### Customization
+ * - **Slots**: You can override the default rendering of any property by providing a slot with the property name. This enables advanced customization and integration with application-specific UI.
+ * - **Unstyled mode**: By setting the `unstyled` property, only minimal styles are applied, allowing for full custom styling and integration into different design systems.
+ */
+export const EOxStacinfo = {
+  name: "EOxStacinfo",
+  tagName: "eox-a2ui-element",
+  targetTagName: "eox-stacinfo",
+  events: ["loaded", "click:link", "eox:activity"],
+  schema: z.object({
+    /** Whether to allow HTML in the property display */
+    allowHtml: z.boolean().optional(),
+    /** Whether to use unstyled mode */
+    unstyled: z.boolean().optional(),
+    /** The identifier (URL) for the STAC resource to fetch, or a STAC record object directly */
+    for: z.any().optional(),
+    /** An already-fetched STAC JSON object/record (or stringified JSON attribute) to parse and display directly without fetching */
+    data: z.any().optional(),
+    /** Keys of properties to display in the header */
+    header: z.array(z.any()).optional(),
+    /** Keys of properties to display to display as tags */
+    tags: z.array(z.any()).optional(),
+    /** Keys of properties to display to display in the main body */
+    body: z.array(z.any()).optional(),
+    /** Keys of properties to display in the featured section */
+    featured: z.array(z.any()).optional(),
+    /** Keys of properties to display in the footer */
+    footer: z.array(z.any()).optional(),
+    /** The state object containing the fetched STAC information */
+    stacInfo: z.array(z.any()).optional(),
+    /** The state object containing the parsed STAC properties */
+    stacProperties: z.array(z.any()).optional(),
   }),
 };
 
@@ -919,6 +928,16 @@ export const EOxA2uiElement = {
   events: ["eventName"],
   schema: z.object({
     /**  */
+    componentType: z.any().optional(),
+    /**  */
+    componentId: z.any().optional(),
+    /**  */
+    componentModel: z.any().optional(),
+    /**  */
+    surfaceModel: z.any().optional(),
+    /**  */
+    surfaceComponents: z.any().optional(),
+    /**  */
     controller: z.any().optional(),
     /**  */
     map: z.any().optional(),
@@ -952,18 +971,18 @@ export const EOxA2uiWrapper = {
 };
 
 export const eoxComponents = [
-  EOxChart,
   EOxDrawtools,
-  EOxFeedback,
-  EOxGeosearch,
   EOxItemfilter,
   EOxJsonform,
+  EOxChart,
+  EOxFeedback,
   EOxLayercontrol,
+  EOxGeosearch,
   EOxLayout,
   EOxLayoutItem,
   EOxMap,
-  EOxStacinfo,
   EOxStorytelling,
+  EOxStacinfo,
   EOxTimecontrol,
   EOxTour,
   EOxA2uiElement,
