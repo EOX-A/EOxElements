@@ -55,7 +55,7 @@
   "author": "EOX",
   "license": "MIT",
   "dependencies": {
-    "@modelcontextprotocol/ext-apps": "^1.7.0",
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
     "lit": "^3.0.0"
   },
   "peerDependencies": {
