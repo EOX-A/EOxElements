@@ -59,6 +59,14 @@ export class EOxLayerControlLayerConfig extends LitElement {
    */
   #originalTileUrlFunction;
 
+  /**
+   * Prevents `willUpdate` from overwriting `#data` with `getStartVals`
+   * immediately after `#layerPropertyChangeListener` already synced it.
+   *
+   * @type {boolean}
+   */
+  #skipWillUpdateLayerConfigSync = false;
+
   constructor() {
     super();
 
@@ -130,6 +138,7 @@ export class EOxLayerControlLayerConfig extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     this.throttleDataChange?.cancel?.();
+    this.#skipWillUpdateLayerConfigSync = false;
     if (this.layer?.un) {
       this.layer.un("propertychange", this.#layerPropertyChangeListener);
     }
@@ -142,6 +151,7 @@ export class EOxLayerControlLayerConfig extends LitElement {
       this.#originalTileUrlFunction = undefined;
     }
     if (propEvent.key === "layerConfig") {
+      this.#skipWillUpdateLayerConfigSync = true;
       this.layerConfig = this.layer.get("layerConfig");
       const freshStartVals = getStartVals(this.layer, this.layerConfig) || {};
       const schemaProps = this.layerConfig?.schema?.properties;
@@ -219,6 +229,8 @@ export class EOxLayerControlLayerConfig extends LitElement {
    * @param {import("lit").PropertyValues} changedProperties
    */
   willUpdate(changedProperties) {
+    const skipLayerConfigSync = this.#skipWillUpdateLayerConfigSync;
+    this.#skipWillUpdateLayerConfigSync = false;
     if (
       changedProperties.has("layer") &&
       changedProperties.get("layer") !== undefined
@@ -226,7 +238,11 @@ export class EOxLayerControlLayerConfig extends LitElement {
       this.#data = {};
       this.#startVals = null;
     }
-    if (changedProperties.has("layerConfig") && this.layer) {
+    if (
+      !skipLayerConfigSync &&
+      changedProperties.has("layerConfig") &&
+      this.layer
+    ) {
       const freshStartVals = getStartVals(this.layer, this.layerConfig) || {};
       const schemaProps = this.layerConfig?.schema?.properties;
       const isAutofill =

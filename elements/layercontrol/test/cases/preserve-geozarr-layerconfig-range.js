@@ -42,7 +42,7 @@ export const preserveGeoZarrLayerConfigRangeTest = () => {
     layerConfig: initialConfig,
   });
   const layerAny = /** @type {any} */ (mockLayer);
-  layerAny.styleVariables_ = { min: -25, max: 5 };
+  layerAny.styleVariables_ = {};
   layerAny.updateStyleVariables = (vars) => {
     Object.assign(layerAny.styleVariables_, vars);
   };
@@ -68,7 +68,9 @@ export const preserveGeoZarrLayerConfigRangeTest = () => {
     });
 
   // Simulate async GeoZarr metadata setup updating schema bounds on the layer
+  // while stale styleVariables_ still hold the full valid_range
   cy.then(() => {
+    layerAny.styleVariables_ = { min: -25, max: 5 };
     mockLayer.set("layerConfig", {
       ...initialConfig,
       schema: {
