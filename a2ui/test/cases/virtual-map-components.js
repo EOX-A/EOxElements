@@ -145,12 +145,21 @@ export const eoxA2uiWrapperCustomStylesTest = () => {
     </eox-a2ui-wrapper>
   `);
 
+  cy.get("eox-a2ui-wrapper").should(($wrapper) => {
+    expect($wrapper[0].style.pointerEvents).to.not.eq("none");
+  });
+
   cy.get("test-host-child")
     .shadow()
     .find("style#custom-a2ui-style")
     .should("exist")
     .and(($style) => {
-      expect($style.text()).to.include("eox-map-workspace");
-      expect($style.text()).to.include("a2ui-card");
+      const cssText = $style.text();
+      expect(cssText).to.include("eox-map-workspace");
+      expect(cssText).to.include("a2ui-card");
+      expect(cssText).to.include("var(--surface, #ffffffee)");
+      expect(cssText).to.include("var(--on-surface, #0f172a)");
+      expect(cssText).to.include("var(--on-surface-variant, #475569)");
+      expect(cssText).to.not.include("color-scheme: light");
     });
 };
