@@ -112,7 +112,8 @@ function guardA2uiWrapperUpdated(wrapper) {
       visited.add(node);
 
       const el = /** @type {Element} */ (node);
-      if (el.tagName?.toLowerCase() === "eox-map-workspace") {
+      const tag = el.tagName?.toLowerCase();
+      if (tag === "eox-map-workspace") {
         const ws = /** @type {HTMLElement} */ (el);
         if (ws.shadowRoot) {
           enhanceMapWorkspaceMethod(ws);
@@ -132,6 +133,29 @@ function guardA2uiWrapperUpdated(wrapper) {
           style.id = styleId;
           style.textContent = css;
           el.shadowRoot.appendChild(style);
+        }
+        if (
+          typeof document !== "undefined" &&
+          tag === "eox-layercontrol" &&
+          el.closest("eox-map-workspace") &&
+          !el.shadowRoot.querySelector("#eox-mcp-lc-hide-title")
+        ) {
+          const lcStyle = document.createElement("style");
+          lcStyle.id = "eox-mcp-lc-hide-title";
+          lcStyle.textContent = ".layerstitle { display: none !important; }";
+          el.shadowRoot.appendChild(lcStyle);
+        }
+        if (
+          typeof document !== "undefined" &&
+          (tag === "a2ui-card" || tag === "a2ui-basic-card") &&
+          el.closest("eox-map-workspace") &&
+          !el.shadowRoot.querySelector("#eox-mcp-card-flat")
+        ) {
+          const cardStyle = document.createElement("style");
+          cardStyle.id = "eox-mcp-card-flat";
+          cardStyle.textContent =
+            ":host, section, .card, .a2ui-card, [part='card'] { background: transparent !important; border: none !important; box-shadow: none !important; }";
+          el.shadowRoot.appendChild(cardStyle);
         }
         if (
           typeof MutationObserver === "function" &&

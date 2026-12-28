@@ -678,7 +678,9 @@ export class EOxMcpApp extends LitElement {
                   <eox-layercontrol
                     class="eox-mcp-layercontrol"
                     ?hidden=${!this.layerControlOpen}
-                  ></eox-layercontrol>
+                  >
+                    <span slot="layerstitle"></span>
+                  </eox-layercontrol>
                 </div>
               `
             : nothing}
@@ -840,6 +842,9 @@ export class EOxMcpApp extends LitElement {
             eox-a2ui-wrapper eox-map-workspace a2ui-card,
             eox-a2ui-wrapper eox-map-workspace a2ui-basic-card {
               pointer-events: auto !important;
+              background: transparent !important;
+              border: none !important;
+              box-shadow: none !important;
             }
             eox-a2ui-wrapper eox-map-workspace eox-layercontrol,
             eox-a2ui-wrapper
