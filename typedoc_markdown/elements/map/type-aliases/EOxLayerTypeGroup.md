@@ -8,7 +8,7 @@
 
 > **EOxLayerTypeGroup** = `Omit`\<[`EOxLayerType`](EOxLayerType.md)\<`"Group"`\>, `"layers"`\> & `object`
 
-Defined in: [elements/map/src/layers.ts:163](https://github.com/EOX-A/EOxElements/blob/8cd0a6ff1befd72d1b7937dcefe2777b43e828a1/elements/map/src/layers.ts#L163)
+Defined in: [elements/map/src/layers.ts:163](https://github.com/EOX-A/EOxElements/blob/621bd4310992040e579f4776eb04976bf82e3b31/elements/map/src/layers.ts#L163)
 
 ## Type Declaration
 

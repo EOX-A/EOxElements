@@ -8,4 +8,4 @@
 
 > **ProjectionLike** = `ProjectionLike`
 
-Defined in: [elements/map/src/types.ts:236](https://github.com/EOX-A/EOxElements/blob/8cd0a6ff1befd72d1b7937dcefe2777b43e828a1/elements/map/src/types.ts#L236)
+Defined in: [elements/map/src/types.ts:236](https://github.com/EOX-A/EOxElements/blob/621bd4310992040e579f4776eb04976bf82e3b31/elements/map/src/types.ts#L236)
