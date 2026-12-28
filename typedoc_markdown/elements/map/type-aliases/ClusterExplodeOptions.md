@@ -8,7 +8,7 @@
 
 > **ClusterExplodeOptions** = `InteractionOptions` & `object`
 
-Defined in: [elements/map/src/types.ts:97](https://github.com/EOX-A/EOxElements/blob/c5859766728d3da074982814194599c59b45723c/elements/map/src/types.ts#L97)
+Defined in: [elements/map/src/types.ts:97](https://github.com/EOX-A/EOxElements/blob/5cdcd3ac08ec8e4ae330955590fe5ce471fc2c24/elements/map/src/types.ts#L97)
 
 ## Type Declaration
 

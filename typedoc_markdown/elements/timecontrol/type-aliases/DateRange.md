@@ -8,6 +8,6 @@
 
 > **DateRange** = \[`string`, `string`\]
 
-Defined in: [elements/timecontrol/src/types.ts:86](https://github.com/EOX-A/EOxElements/blob/c5859766728d3da074982814194599c59b45723c/elements/timecontrol/src/types.ts#L86)
+Defined in: [elements/timecontrol/src/types.ts:86](https://github.com/EOX-A/EOxElements/blob/5cdcd3ac08ec8e4ae330955590fe5ce471fc2c24/elements/timecontrol/src/types.ts#L86)
 
 Represents a date range as an array of two ISO date strings.
