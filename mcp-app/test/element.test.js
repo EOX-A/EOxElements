@@ -471,4 +471,171 @@ describe("<eox-mcp-app> custom element", () => {
 
     el.remove();
   });
+
+  it("toggles <eox-layercontrol> in map mode and defaults to collapsed on narrow viewports", async () => {
+    const prevInnerWidth = globalThis.window.innerWidth;
+
+    try {
+      // Desktop width: expanded by default, toggleable
+      globalThis.window.innerWidth = 1024;
+      const desktopEl = /** @type {any} */ (
+        document.createElement("eox-mcp-app")
+      );
+      desktopEl.autoConnect = false;
+      desktopEl.showLayerControl = true;
+      document.body.appendChild(desktopEl);
+
+      desktopEl.payload = {
+        center: [16.37, 48.21],
+        zoom: 9,
+      };
+      await desktopEl.updateComplete;
+
+      const desktopToggle = /** @type {HTMLButtonElement} */ (
+        desktopEl.shadowRoot.querySelector(".eox-mcp-lc-toggle")
+      );
+      const desktopLc = /** @type {HTMLElement} */ (
+        desktopEl.shadowRoot.querySelector("eox-layercontrol")
+      );
+      assert.ok(desktopToggle);
+      assert.ok(desktopLc);
+      assert.equal(desktopToggle.getAttribute("aria-expanded"), "true");
+      assert.equal(desktopLc.hidden, false);
+
+      desktopToggle.click();
+      await desktopEl.updateComplete;
+      assert.equal(desktopToggle.getAttribute("aria-expanded"), "false");
+      assert.equal(desktopLc.hidden, true);
+
+      desktopToggle.click();
+      await desktopEl.updateComplete;
+      assert.equal(desktopToggle.getAttribute("aria-expanded"), "true");
+      assert.equal(desktopLc.hidden, false);
+      desktopEl.remove();
+
+      // Mobile / narrow viewport: collapsed by default, one-click expandable
+      globalThis.window.innerWidth = 375;
+      const mobileEl = /** @type {any} */ (
+        document.createElement("eox-mcp-app")
+      );
+      mobileEl.autoConnect = false;
+      mobileEl.showLayerControl = true;
+      document.body.appendChild(mobileEl);
+
+      mobileEl.payload = {
+        center: [16.37, 48.21],
+        zoom: 9,
+      };
+      await mobileEl.updateComplete;
+
+      const mobileToggle = /** @type {HTMLButtonElement} */ (
+        mobileEl.shadowRoot.querySelector(".eox-mcp-lc-toggle")
+      );
+      const mobileLc = /** @type {HTMLElement} */ (
+        mobileEl.shadowRoot.querySelector("eox-layercontrol")
+      );
+      assert.ok(mobileToggle);
+      assert.ok(mobileLc);
+      assert.equal(mobileToggle.getAttribute("aria-expanded"), "false");
+      assert.equal(mobileLc.hidden, true);
+
+      mobileToggle.click();
+      await mobileEl.updateComplete;
+      assert.equal(mobileToggle.getAttribute("aria-expanded"), "true");
+      assert.equal(mobileLc.hidden, false);
+      mobileEl.remove();
+    } finally {
+      globalThis.window.innerWidth = prevInnerWidth;
+    }
+  });
+
+  it("enhances <eox-map-workspace> with mobile stacked styles and collapsible sidebars", async () => {
+    const prevInnerWidth = globalThis.window.innerWidth;
+
+    try {
+      globalThis.window.innerWidth = 375;
+      const el = /** @type {any} */ (document.createElement("eox-mcp-app"));
+      el.autoConnect = false;
+      const wrapper = /** @type {any} */ (
+        document.createElement("eox-a2ui-wrapper")
+      );
+      wrapper.updated = () => {};
+
+      const workspace = document.createElement("eox-map-workspace");
+      const wsShadow = workspace.attachShadow({ mode: "open" });
+      wsShadow.innerHTML = `
+        <slot name="map"></slot>
+        <div class="sidebar sidebar-left">
+          <slot name="sidebar"></slot>
+          <slot name="sidebar-left"></slot>
+        </div>
+        <div class="sidebar-right">
+          <slot name="sidebar-right"></slot>
+          <slot name="right"></slot>
+        </div>
+      `;
+      const mapChild = document.createElement("eox-map");
+      mapChild.setAttribute("slot", "map");
+      const lcChild = document.createElement("eox-layercontrol");
+      lcChild.setAttribute("slot", "sidebar");
+      const chartChild = document.createElement("eox-chart");
+      chartChild.setAttribute("slot", "sidebar-right");
+      workspace.append(mapChild, lcChild, chartChild);
+
+      wrapper.appendChild(workspace);
+      el.appendChild(wrapper);
+      document.body.appendChild(el);
+
+      el.payload = {
+        components: [
+          {
+            id: "root",
+            component: "EOxMapWorkspace",
+            children: ["m", "lc", "ch"],
+          },
+        ],
+      };
+      await el.updateComplete;
+      wrapper.updated(new Map());
+
+      const responsiveStyle = wsShadow.querySelector(
+        "#eox-mcp-workspace-responsive",
+      );
+      assert.ok(responsiveStyle);
+      assert.ok(
+        responsiveStyle.textContent?.includes("@container (max-width: 640px)"),
+      );
+
+      const leftSidebar = wsShadow.querySelector(".sidebar-left");
+      const rightSidebar = wsShadow.querySelector(".sidebar-right");
+      const leftToggle = /** @type {HTMLButtonElement} */ (
+        wsShadow.querySelector(".eox-mcp-ws-toggle-left")
+      );
+      const rightToggle = /** @type {HTMLButtonElement} */ (
+        wsShadow.querySelector(".eox-mcp-ws-toggle-right")
+      );
+      assert.ok(leftSidebar);
+      assert.ok(rightSidebar);
+      assert.ok(leftToggle);
+      assert.ok(rightToggle);
+
+      // Left sidebar defaults to collapsed on <= 600px
+      assert.equal(leftSidebar.classList.contains("is-collapsed"), true);
+      assert.equal(leftToggle.getAttribute("aria-expanded"), "false");
+
+      leftToggle.click();
+      assert.equal(leftSidebar.classList.contains("is-collapsed"), false);
+      assert.equal(leftToggle.getAttribute("aria-expanded"), "true");
+
+      // Right sidebar is toggleable too
+      assert.equal(rightSidebar.classList.contains("is-collapsed"), false);
+      rightToggle.click();
+      assert.equal(rightSidebar.classList.contains("is-collapsed"), true);
+      assert.equal(rightToggle.getAttribute("aria-expanded"), "false");
+
+      el.remove();
+    } finally {
+      globalThis.window.innerWidth = prevInnerWidth;
+    }
+  });
 });
