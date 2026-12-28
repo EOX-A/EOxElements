@@ -277,3 +277,4 @@ Open `http://localhost:5173` to test:
 5. **`@eox/elements-mcp-server` `ui://eox-elements/preview`**
 
 The preview host uses the official `@modelcontextprotocol/ext-apps/app-bridge` `AppBridge` and serves the view iframe with an enforced HTTP `Content-Security-Policy` header derived from `buildEoxCspMeta()` (no `'unsafe-eval'`).
+
