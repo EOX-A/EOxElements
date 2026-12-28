@@ -8,4 +8,4 @@
 
 > **EOxControlPosition** = `"top-left"` \| `"top-center"` \| `"top-right"` \| `"center-left"` \| `"center-right"` \| `"bottom-left"` \| `"bottom-center"` \| `"bottom-right"`
 
-Defined in: [elements/map/src/types.ts:167](https://github.com/EOX-A/EOxElements/blob/b13cbedc6b34523715d41a5d69c5f3d9bc61933b/elements/map/src/types.ts#L167)
+Defined in: [elements/map/src/types.ts:167](https://github.com/EOX-A/EOxElements/blob/860b5ec62f9015cd7da1fe45a7456314ed26fe04/elements/map/src/types.ts#L167)
