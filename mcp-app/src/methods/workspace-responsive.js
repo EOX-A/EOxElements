@@ -83,15 +83,13 @@ const WORKSPACE_RESPONSIVE_CSS = `
     align-items: center;
     gap: 6px;
   }
-  .eox-mcp-ws-action-icon {
+  .eox-mcp-ws-chevron {
     opacity: 0.75;
     flex-shrink: 0;
+    transition: transform 0.15s ease;
   }
-  .eox-mcp-ws-toggle[aria-expanded="true"] .eox-mcp-ws-icon-open {
-    display: none;
-  }
-  .eox-mcp-ws-toggle[aria-expanded="false"] .eox-mcp-ws-icon-close {
-    display: none;
+  .eox-mcp-ws-toggle[aria-expanded="true"] .eox-mcp-ws-chevron {
+    transform: rotate(180deg);
   }
   .sidebar-left.is-collapsed slot,
   .sidebar-right.is-collapsed slot {
@@ -230,20 +228,12 @@ function createSidebarToggleButton(label, extraClass, iconKind) {
   main.appendChild(icon);
   main.appendChild(text);
 
-  const chevron = createSvgIcon("eox-mcp-ws-action-icon eox-mcp-ws-icon-open", [
+  const chevron = createSvgIcon("eox-mcp-ws-chevron", [
     { tag: "polyline", attrs: { points: "6 9 12 15 18 9" } },
   ]);
-  const closeIcon = createSvgIcon(
-    "eox-mcp-ws-action-icon eox-mcp-ws-icon-close",
-    [
-      { tag: "line", attrs: { x1: "18", y1: "6", x2: "6", y2: "18" } },
-      { tag: "line", attrs: { x1: "6", y1: "6", x2: "18", y2: "18" } },
-    ],
-  );
 
   btn.appendChild(main);
   btn.appendChild(chevron);
-  btn.appendChild(closeIcon);
   return btn;
 }
 

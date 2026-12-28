@@ -660,40 +660,20 @@ export class EOxMcpApp extends LitElement {
                       </svg>
                       <span class="eox-mcp-lc-label">Layers</span>
                     </span>
-                    ${this.layerControlOpen
-                      ? html`
-                          <svg
-                            class="eox-mcp-lc-action-icon"
-                            viewBox="0 0 24 24"
-                            width="14"
-                            height="14"
-                            aria-hidden="true"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                          >
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                          </svg>
-                        `
-                      : html`
-                          <svg
-                            class="eox-mcp-lc-action-icon"
-                            viewBox="0 0 24 24"
-                            width="14"
-                            height="14"
-                            aria-hidden="true"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                          >
-                            <polyline points="6 9 12 15 18 9"></polyline>
-                          </svg>
-                        `}
+                    <svg
+                      class="eox-mcp-lc-chevron"
+                      viewBox="0 0 24 24"
+                      width="14"
+                      height="14"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
                   </button>
                   <eox-layercontrol
                     class="eox-mcp-layercontrol"
@@ -819,9 +799,13 @@ export class EOxMcpApp extends LitElement {
               align-items: center;
               gap: 6px;
             }
-            .eox-mcp-lc-action-icon {
+            .eox-mcp-lc-chevron {
               opacity: 0.75;
               flex-shrink: 0;
+              transition: transform 0.15s ease;
+            }
+            .eox-mcp-lc-card.is-open .eox-mcp-lc-chevron {
+              transform: rotate(180deg);
             }
             .eox-mcp-layercontrol {
               width: 100%;
