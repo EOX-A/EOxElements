@@ -14,7 +14,7 @@
     "lit": "^3.3.3",
     "ol": "^10.11.0",
     "ol-mapbox-style": "^13.11.0",
-    "ol-stac": "^1.9.0",
+    "ol-stac": "^1.9.1",
     "proj4": "^2.23.0",
     "serialize-javascript": "^7.0.1"
   },
