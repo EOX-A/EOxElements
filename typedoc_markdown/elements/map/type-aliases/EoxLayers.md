@@ -8,4 +8,4 @@
 
 > **EoxLayers** = [`EoxLayer`](EoxLayer.md)[]
 
-Defined in: [elements/map/src/types.ts:44](https://github.com/EOX-A/EOxElements/blob/dc826f7ac6316fa313d73b7bc6c34e17da3820d4/elements/map/src/types.ts#L44)
+Defined in: [elements/map/src/types.ts:44](https://github.com/EOX-A/EOxElements/blob/45feb1b6f790777208994591130dff2a39c293e3/elements/map/src/types.ts#L44)
