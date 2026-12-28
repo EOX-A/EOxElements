@@ -89,6 +89,70 @@ describe("mcp-server interactive EOxElements MCP App (render_eox_ui)", () => {
     });
     assert.equal(a2uiCall.structuredContent.components.length, 3);
 
+    // Canonical EOxMaps tile_url passes strict-CSP validation
+    const canonicalTileCall = await client.callTool({
+      name: "render_eox_ui",
+      arguments: {
+        tile_url:
+          "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg",
+        center: [16.37, 48.21],
+        zoom: 7,
+      },
+    });
+    assert.equal(canonicalTileCall.isError, undefined);
+
+    // Empty payload returns isError: true with fix hint
+    const emptyCall = await client.callTool({
+      name: "render_eox_ui",
+      arguments: {},
+    });
+    assert.equal(emptyCall.isError, true);
+    assert.ok(
+      emptyCall.content[0].text.includes("Could not determine UI mode"),
+    );
+
+    // Non-allowlisted tile origin returns isError: true with CSP hint
+    const blockedTileCall = await client.callTool({
+      name: "render_eox_ui",
+      arguments: {
+        tile_url: "https://untrusted.tiles.example.org/{z}/{y}/{x}.png",
+      },
+    });
+    assert.equal(blockedTileCall.isError, true);
+    assert.ok(
+      blockedTileCall.content[0].text.includes("Blocked by strict CSP"),
+    );
+
+    // Dangling A2UI child reference returns isError: true
+    const badA2uiCall = await client.callTool({
+      name: "render_eox_ui",
+      arguments: {
+        components: [{ id: "root", component: "Card", child: "missing_child" }],
+      },
+    });
+    assert.equal(badA2uiCall.isError, true);
+    assert.ok(badA2uiCall.content[0].text.includes("missing_child"));
+
+    // 3D globe projection returns isError: true
+    const globeCall = await client.callTool({
+      name: "render_eox_ui",
+      arguments: {
+        projection: "globe",
+        center: [16.37, 48.21],
+        zoom: 4,
+      },
+    });
+    assert.equal(globeCall.isError, true);
+    assert.ok(globeCall.content[0].text.includes("globe"));
+
+    // Verify mcp-server/index.js keeps ui://eox-elements/app.html as sole ui:// resource
+    const indexSrc = fs.readFileSync(
+      fileURLToPath(new URL("../index.js", import.meta.url)),
+      "utf8",
+    );
+    assert.ok(!indexSrc.includes("EOX_PREVIEW_RESOURCE_URI"));
+    assert.ok(!indexSrc.includes("registerEoxPreviewResource"));
+
     await Promise.all([client.close(), server.close()]);
   });
 

@@ -57,6 +57,7 @@ export class EOxMcpApp extends LitElement {
       mode: { attribute: false, state: true, type: String },
       connected: { attribute: false, state: true, type: Boolean },
       error: { attribute: false, state: true, type: Object },
+      bannerMessage: { attribute: false, state: true, type: String },
     };
   }
 
@@ -71,6 +72,19 @@ export class EOxMcpApp extends LitElement {
     if (this.#handledEvents.has(e)) return;
     this.#handledEvents.add(e);
     handleInteractiveEventMethod(e, this);
+  };
+
+  /** @type {(e: SecurityPolicyViolationEvent) => void} */
+  #cspViolationHandler = (e) => {
+    const blocked = e.blockedURI || "resource";
+    const directive = e.violatedDirective || "CSP";
+    this.bannerMessage = `Blocked by ${directive}: ${blocked}`;
+  };
+
+  /** @type {() => void} */
+  #dismissBanner = () => {
+    this.bannerMessage = "";
+    this.error = null;
   };
 
   /** @type {unknown} */
@@ -202,6 +216,13 @@ export class EOxMcpApp extends LitElement {
      */
     this.error = null;
 
+    /**
+     * Non-intrusive fallback error or tile-loading warning displayed in a dismissible banner.
+     *
+     * @type {string}
+     */
+    this.bannerMessage = "";
+
     /** @type {number} */
     this._payloadGeneration = 0;
     /** @type {Array<Record<string, unknown>> | null} */
@@ -282,6 +303,12 @@ export class EOxMcpApp extends LitElement {
     for (const eventName of INTERACTIVE_EVENTS) {
       this.addEventListener(eventName, this.#eventHandler);
     }
+    if (typeof document !== "undefined") {
+      document.addEventListener(
+        "securitypolicyviolation",
+        /** @type {EventListener} */ (this.#cspViolationHandler),
+      );
+    }
   }
 
   disconnectedCallback() {
@@ -291,6 +318,12 @@ export class EOxMcpApp extends LitElement {
       if (this.renderRoot && this.renderRoot !== this) {
         this.renderRoot.removeEventListener(eventName, this.#eventHandler);
       }
+    }
+    if (typeof document !== "undefined") {
+      document.removeEventListener(
+        "securitypolicyviolation",
+        /** @type {EventListener} */ (this.#cspViolationHandler),
+      );
     }
     this.disconnect();
   }
@@ -702,15 +735,74 @@ export class EOxMcpApp extends LitElement {
               width: 100%;
               height: 320px;
             }
+            .eox-mcp-error-banner {
+              position: fixed;
+              bottom: 10px;
+              left: 10px;
+              right: 10px;
+              z-index: 30;
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 10px;
+              padding: 8px 12px;
+              border-radius: 8px;
+              font-size: 12px;
+              line-height: 1.4;
+              pointer-events: auto;
+              color: var(--on-error-container, #991b1b);
+              background: var(--error-container, rgba(254, 226, 226, 0.96));
+              border: 1px solid rgba(220, 38, 38, 0.35);
+              box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+              box-sizing: border-box;
+            }
+            .eox-mcp-error-text {
+              flex: 1 1 auto;
+              min-width: 0;
+              overflow-wrap: break-word;
+            }
+            .eox-mcp-error-dismiss {
+              flex: 0 0 auto;
+              border: none;
+              background: transparent;
+              color: inherit;
+              font-size: 16px;
+              line-height: 1;
+              cursor: pointer;
+              padding: 0 4px;
+            }
           </style>
         `
       : nothing;
+
+    const errorBannerText =
+      this.bannerMessage ||
+      (this.error instanceof Error
+        ? this.error.message
+        : typeof this.error === "string"
+          ? this.error
+          : "");
 
     return html`
       ${styles}
       <div class="eox-mcp-app-root" data-mode="${this.mode}">
         <slot></slot>
         ${this._renderAutoStage()}
+        ${errorBannerText
+          ? html`
+              <div class="eox-mcp-error-banner" role="alert">
+                <span class="eox-mcp-error-text">${errorBannerText}</span>
+                <button
+                  type="button"
+                  class="eox-mcp-error-dismiss"
+                  aria-label="Dismiss"
+                  @click=${this.#dismissBanner}
+                >
+                  ×
+                </button>
+              </div>
+            `
+          : nothing}
       </div>
     `;
   }

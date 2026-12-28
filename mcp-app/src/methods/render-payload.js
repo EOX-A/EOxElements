@@ -148,6 +148,48 @@ export function resolveTargetElementMethod(eoxMcpApp, selector) {
   return rendered ? /** @type {HTMLElement} */ (rendered) : null;
 }
 
+/** @type {WeakSet<object>} */
+const watchedMapTileErrors = new WeakSet();
+
+/**
+ * Attach a lightweight `tileloaderror` listener to OpenLayers tile sources on `<eox-map>`
+ * so `<eox-mcp-app>` can surface a non-intrusive banner when tiles fail to load.
+ *
+ * @param {HTMLElement} mapEl
+ * @param {import("../eox-mcp-app.js").EOxMcpApp} eoxMcpApp
+ */
+function attachMapTileErrorListener(mapEl, eoxMcpApp) {
+  const anyMapEl = /** @type {any} */ (mapEl);
+  const olMap = anyMapEl?.map;
+  if (!olMap || typeof olMap.getLayers !== "function") return;
+  const attachToLayers = (layers) => {
+    if (!layers || typeof layers.forEach !== "function") return;
+    layers.forEach((layer) => {
+      if (!layer) return;
+      if (typeof layer.getLayers === "function") {
+        attachToLayers(layer.getLayers());
+        return;
+      }
+      const source =
+        typeof layer.getSource === "function" ? layer.getSource() : null;
+      if (
+        source &&
+        typeof source.on === "function" &&
+        !watchedMapTileErrors.has(source)
+      ) {
+        watchedMapTileErrors.add(source);
+        source.on("tileloaderror", () => {
+          if (!eoxMcpApp.bannerMessage) {
+            eoxMcpApp.bannerMessage =
+              "Some map tiles failed to load (possible CSP or network error).";
+          }
+        });
+      }
+    });
+  };
+  attachToLayers(olMap.getLayers());
+}
+
 /**
  * Apply the normalized payload state onto the active slotted or auto-instantiated EOxElements.
  *
@@ -253,6 +295,7 @@ export function syncRenderedElementsMethod(eoxMcpApp) {
       if (mapCfg.zoomExtent) {
         assignElementProp(mapEl, "zoomExtent", mapCfg.zoomExtent, isCurrent);
       }
+      attachMapTileErrorListener(mapEl, eoxMcpApp);
 
       const lcEl = resolveTargetElementMethod(eoxMcpApp, "eox-layercontrol");
       if (lcEl) {
@@ -282,6 +325,7 @@ export function syncRenderedElementsMethod(eoxMcpApp) {
  */
 export function applyPayloadMethod(rawPayload, eoxMcpApp) {
   eoxMcpApp._payloadGeneration = (eoxMcpApp._payloadGeneration || 0) + 1;
+  eoxMcpApp.bannerMessage = "";
 
   const structured = extractStructuredContent(rawPayload);
   const mode = detectPayloadMode(structured);
@@ -314,32 +358,44 @@ export function applyPayloadMethod(rawPayload, eoxMcpApp) {
     }
   }
 
-  if (mode === MCP_APP_MODES.A2UI) {
-    eoxMcpApp._normalizedA2ui = normalizeA2uiStream(structured);
-  } else if (
-    mode === MCP_APP_MODES.STACINFO &&
-    structured &&
-    typeof structured === "object"
-  ) {
-    eoxMcpApp._normalizedStac = normalizeStacPayload(
-      /** @type {Record<string, unknown>} */ (structured),
-    );
-  } else if (
-    mode === MCP_APP_MODES.CHART &&
-    structured &&
-    typeof structured === "object"
-  ) {
-    eoxMcpApp._normalizedChart = normalizeChartPayload(
-      /** @type {Record<string, unknown>} */ (structured),
-    );
-  } else if (
-    mode === MCP_APP_MODES.MAP &&
-    structured &&
-    typeof structured === "object"
-  ) {
-    eoxMcpApp._normalizedMap = normalizeMapPayload(
-      /** @type {Record<string, unknown>} */ (structured),
-    );
+  try {
+    if (mode === MCP_APP_MODES.A2UI) {
+      eoxMcpApp._normalizedA2ui = normalizeA2uiStream(structured);
+    } else if (
+      mode === MCP_APP_MODES.STACINFO &&
+      structured &&
+      typeof structured === "object"
+    ) {
+      eoxMcpApp._normalizedStac = normalizeStacPayload(
+        /** @type {Record<string, unknown>} */ (structured),
+      );
+    } else if (
+      mode === MCP_APP_MODES.CHART &&
+      structured &&
+      typeof structured === "object"
+    ) {
+      eoxMcpApp._normalizedChart = normalizeChartPayload(
+        /** @type {Record<string, unknown>} */ (structured),
+      );
+    } else if (
+      mode === MCP_APP_MODES.MAP &&
+      structured &&
+      typeof structured === "object"
+    ) {
+      eoxMcpApp._normalizedMap = normalizeMapPayload(
+        /** @type {Record<string, unknown>} */ (structured),
+      );
+    } else if (
+      rawPayload !== null &&
+      rawPayload !== undefined &&
+      mode === MCP_APP_MODES.EMPTY
+    ) {
+      eoxMcpApp.bannerMessage =
+        "Could not render payload: no supported map, chart, STAC, or A2UI fields found.";
+    }
+  } catch (err) {
+    eoxMcpApp.bannerMessage =
+      err instanceof Error ? err.message : "Failed to render payload.";
   }
 
   eoxMcpApp.mode = mode;

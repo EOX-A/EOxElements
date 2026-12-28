@@ -8,10 +8,6 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
 import fs from "fs";
-import {
-  EOX_PREVIEW_RESOURCE_URI,
-  registerEoxPreviewResource,
-} from "./preview.js";
 import { registerEoxUiApp } from "./ui-resource.js";
 
 const pkg = JSON.parse(
@@ -139,7 +135,6 @@ async function main() {
       },
     );
 
-    registerEoxPreviewResource(server);
     registerEoxUiApp(server, { cspOrigins: cspOriginsArg });
 
     server.registerTool(
@@ -246,10 +241,6 @@ async function main() {
         inputSchema: z.object({
           tagName: z.string().describe("e.g. 'eox-map'"),
         }),
-        _meta: {
-          ui: { resourceUri: EOX_PREVIEW_RESOURCE_URI },
-          "ui/resourceUri": EOX_PREVIEW_RESOURCE_URI,
-        },
       },
       async ({ tagName }) => {
         const stories = snippetsData.filter((s) => s.element === tagName);

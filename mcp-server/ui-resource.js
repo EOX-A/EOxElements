@@ -118,7 +118,7 @@ export const RENDER_EOX_UI_INPUT_SCHEMA = z
       .array(z.record(z.string(), z.unknown()))
       .optional()
       .describe(
-        "A2UI v0.9 component definitions (must have an entry with id='root'). Supported components: EOxMapWorkspace (children: [mapId, leftSidebarId, rightColId]), EOxMap (slot='map', layers, center, zoom), EOxLayercontrol (note lowercase 'c', slot='sidebar', for='eox-map', tools, toolsAsList, toolsAutoExpand), EOxChart (spec), Column, Row, Card (uses 'child' string, not 'children'), Text (text, variant: h1..h5|body|caption), Button. Note: top-level layers/center/zoom are also automatically forwarded to EOxMap if omitted on the component.",
+        "A2UI v0.9 component definitions (MUST include an entry with id='root'). Supported components: EOxMapWorkspace (children: [mapId, leftSidebarId, rightColId]), EOxMap (slot='map', layers, center, zoom, projection), EOxLayercontrol (exact lowercase 'c', slot='sidebar', for='eox-map', tools, toolsAsList, toolsAutoExpand), EOxChart (spec), Column, Row, Card (MUST use 'child' string ID, NOT 'children' array), Text (text, variant: 'h1'|'h2'|'h3'|'h4'|'h5'|'body'|'caption'), Button (child: '<textId>'). Right-hand workspace panel should use id='right_col'. Top-level layers/center/zoom are automatically forwarded to EOxMap if omitted on the component.",
       ),
     stream: z
       .array(z.record(z.string(), z.unknown()))
@@ -130,7 +130,7 @@ export const RENDER_EOX_UI_INPUT_SCHEMA = z
       .array(z.record(z.string(), z.unknown()))
       .optional()
       .describe(
-        "Array of EOxMap layer objects (Tile/XYZ/OSM/TileWMS/Vector/Group). Supports properties: id, title, description, layerControlHide, layerControlOptional, layerControlExclusive, layerControlExpand, layerControlToolsExpand, layerLegend: { title, domain, range }.",
+        "Array of EOxMap layer objects ({ type: 'Tile'|'Vector'|'Group', properties: { id, title, description, layerControlHide, layerControlOptional, layerControlExclusive, layerControlExpand, layerControlToolsExpand, layerLegend: { title, domain, range } }, source: { type: 'XYZ'|'OSM'|'TileWMS'|'GeoJSON', url } }). Canonical pre-allowlisted EOxMaps XYZ URLs (note {z}/{y}/{x} order): 'https://tiles.maps.eox.at/wmts/1.0.0/terrain-light_3857/default/g/{z}/{y}/{x}.jpg' (terrain-light_3857), 'https://tiles.maps.eox.at/wmts/1.0.0/terrain_3857/default/g/{z}/{y}/{x}.jpg' (terrain_3857), 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg' (s2cloudless-2024_3857), 'https://tiles.maps.eox.at/wmts/1.0.0/osm_3857/default/g/{z}/{y}/{x}.jpg' (osm_3857), 'https://tiles.maps.eox.at/wmts/1.0.0/overlay_base_3857/default/g/{z}/{y}/{x}.png' (overlay_base_3857).",
       ),
     tile_url: z
       .union([
@@ -140,7 +140,7 @@ export const RENDER_EOX_UI_INPUT_SCHEMA = z
       ])
       .optional()
       .describe(
-        "XYZ tile URL template(s) or { id, title, url } layer object(s).",
+        "XYZ tile URL template(s) or { id, title, url } layer object(s). Canonical pre-allowlisted EOxMaps templates: 'https://tiles.maps.eox.at/wmts/1.0.0/terrain-light_3857/default/g/{z}/{y}/{x}.jpg', 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg', 'https://tiles.maps.eox.at/wmts/1.0.0/osm_3857/default/g/{z}/{y}/{x}.jpg'.",
       ),
     geojson: z
       .union([z.string(), z.record(z.string(), z.unknown())])
@@ -207,6 +207,280 @@ export const RENDER_EOX_UI_INPUT_SCHEMA = z
   .passthrough();
 
 /**
+ * Extract the origin from an HTTP(S) URL or tile template string.
+ *
+ * @param {string} urlStr
+ * @returns {string | null}
+ */
+function extractHttpOrigin(urlStr) {
+  if (typeof urlStr !== "string") return null;
+  const trimmed = urlStr.trim();
+  if (!/^https?:\/\//i.test(trimmed)) return null;
+  try {
+    const sanitized = trimmed.replace(/\{[^}]+\}/g, "0");
+    return new URL(sanitized).origin;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Collect HTTP(S) URLs from an EOxMap layer definition recursively.
+ *
+ * @param {unknown} layers
+ * @param {string} fieldPrefix
+ * @param {Array<{ field: string; url: string }>} out
+ */
+function collectLayerUrls(layers, fieldPrefix, out) {
+  if (!Array.isArray(layers)) return;
+  layers.forEach((layer, idx) => {
+    if (!layer || typeof layer !== "object") return;
+    const l = /** @type {Record<string, unknown>} */ (layer);
+    const source =
+      l.source && typeof l.source === "object"
+        ? /** @type {Record<string, unknown>} */ (l.source)
+        : null;
+    if (source) {
+      if (typeof source.url === "string") {
+        out.push({
+          field: `${fieldPrefix}[${idx}].source.url`,
+          url: source.url,
+        });
+      }
+      if (Array.isArray(source.urls)) {
+        source.urls.forEach((u, uIdx) => {
+          if (typeof u === "string") {
+            out.push({
+              field: `${fieldPrefix}[${idx}].source.urls[${uIdx}]`,
+              url: u,
+            });
+          }
+        });
+      }
+    }
+    if (Array.isArray(l.layers)) {
+      collectLayerUrls(l.layers, `${fieldPrefix}[${idx}].layers`, out);
+    }
+  });
+}
+
+/**
+ * Collect HTTP(S) URLs from `tile_url` / `tileUrl` inputs.
+ *
+ * @param {unknown} tileUrlInput
+ * @param {string} fieldName
+ * @param {Array<{ field: string; url: string }>} out
+ */
+function collectTileUrlInput(tileUrlInput, fieldName, out) {
+  if (!tileUrlInput) return;
+  if (typeof tileUrlInput === "string") {
+    out.push({ field: fieldName, url: tileUrlInput });
+    return;
+  }
+  if (Array.isArray(tileUrlInput)) {
+    tileUrlInput.forEach((item, idx) => {
+      if (typeof item === "string") {
+        out.push({ field: `${fieldName}[${idx}]`, url: item });
+      } else if (
+        item &&
+        typeof item === "object" &&
+        typeof item.url === "string"
+      ) {
+        out.push({ field: `${fieldName}[${idx}].url`, url: item.url });
+      }
+    });
+    return;
+  }
+  if (
+    typeof tileUrlInput === "object" &&
+    typeof tileUrlInput.url === "string"
+  ) {
+    out.push({ field: `${fieldName}.url`, url: tileUrlInput.url });
+  }
+}
+
+/**
+ * Validate a `render_eox_ui` payload on the server before returning `structuredContent`.
+ * Checks mode detection, 2D-only projection, A2UI component graph integrity, and
+ * strict-CSP tile/data origin allowlists.
+ *
+ * @param {unknown} rawInput
+ * @param {ReturnType<typeof getEoxAppCspMeta>} cspMeta
+ * @returns {{ valid: true; mode: string; payload: Record<string, unknown> } | { valid: false; errors: string[] }}
+ */
+export function validateRenderEoxUiPayload(rawInput, cspMeta) {
+  const rawPayload =
+    rawInput && typeof rawInput === "object" && !Array.isArray(rawInput)
+      ? /** @type {Record<string, unknown>} */ (rawInput)
+      : {};
+  const mode = detectPayloadMode(rawPayload);
+  /** @type {string[]} */
+  const errors = [];
+
+  if (mode === MCP_APP_MODES.EMPTY) {
+    errors.push(
+      "Could not determine UI mode from payload. Provide map fields (layers, tile_url, geojson, bbox, center+zoom), vega_lite_spec (chart), stac (STAC record), or components/stream (A2UI).",
+    );
+    return { valid: false, errors };
+  }
+
+  if (rawPayload.projection === "globe") {
+    errors.push(
+      "3D 'globe' projection is not supported in strict-CSP MCP App views. Use a 2D projection such as 'EPSG:3857' or 'EPSG:4326'.",
+    );
+  }
+
+  let payload = rawPayload;
+  /** @type {Array<{ field: string; url: string }>} */
+  const urlsToCheck = [];
+  collectLayerUrls(rawPayload.layers, "layers", urlsToCheck);
+  collectTileUrlInput(rawPayload.tile_url, "tile_url", urlsToCheck);
+  collectTileUrlInput(rawPayload.tileUrl, "tileUrl", urlsToCheck);
+  if (typeof rawPayload.geojson === "string") {
+    urlsToCheck.push({ field: "geojson", url: rawPayload.geojson });
+  }
+
+  if (mode === MCP_APP_MODES.A2UI) {
+    const stream = normalizeA2uiStream(rawPayload);
+    if (!Array.isArray(stream) || stream.length === 0) {
+      errors.push(
+        "A2UI payload normalized to an empty stream. Provide a non-empty 'components' array (with id='root') or 'stream'.",
+      );
+    } else {
+      const updateMsgs = stream.filter(
+        (m) =>
+          m &&
+          typeof m === "object" &&
+          m.updateComponents &&
+          typeof m.updateComponents === "object",
+      );
+      if (updateMsgs.length === 0) {
+        errors.push(
+          "A2UI stream must include an 'updateComponents' message with a non-empty 'components' array.",
+        );
+      } else {
+        let hasRoot = false;
+        updateMsgs.forEach((msg, msgIdx) => {
+          const comps = msg.updateComponents?.components;
+          if (!Array.isArray(comps) || comps.length === 0) {
+            errors.push(
+              `A2UI updateComponents[${msgIdx}] has an empty or missing 'components' array.`,
+            );
+            return;
+          }
+          const ids = new Set();
+          comps.forEach((c, cIdx) => {
+            if (!c || typeof c !== "object") {
+              errors.push(`A2UI component[${cIdx}] must be an object.`);
+              return;
+            }
+            if (typeof c.id !== "string" || !c.id.trim()) {
+              errors.push(
+                `A2UI component[${cIdx}] is missing a non-empty string 'id'.`,
+              );
+            } else {
+              ids.add(c.id);
+              if (c.id === "root") hasRoot = true;
+            }
+            if (typeof c.component !== "string" || !c.component.trim()) {
+              errors.push(
+                `A2UI component '${c.id || cIdx}' is missing a 'component' type name (e.g. 'EOxMapWorkspace', 'EOxMap', 'EOxLayercontrol', 'Card', 'Column').`,
+              );
+            }
+          });
+
+          comps.forEach((c) => {
+            if (!c || typeof c !== "object") return;
+            if (typeof c.child === "string" && !ids.has(c.child)) {
+              errors.push(
+                `A2UI component '${c.id}' (${c.component}) references missing child '${c.child}'.`,
+              );
+            }
+            if (Array.isArray(c.children)) {
+              c.children.forEach((childId) => {
+                if (typeof childId === "string" && !ids.has(childId)) {
+                  errors.push(
+                    `A2UI component '${c.id}' (${c.component}) references missing child '${childId}'.`,
+                  );
+                }
+              });
+            }
+            if (c.component === "EOxMap") {
+              if (c.projection === "globe") {
+                errors.push(
+                  `A2UI EOxMap '${c.id}' uses 'globe' projection which is not supported in strict CSP; use 'EPSG:3857' or 'EPSG:4326'.`,
+                );
+              }
+              collectLayerUrls(
+                c.layers,
+                `components[${c.id}].layers`,
+                urlsToCheck,
+              );
+              collectTileUrlInput(
+                c.tile_url,
+                `components[${c.id}].tile_url`,
+                urlsToCheck,
+              );
+              collectTileUrlInput(
+                c.tileUrl,
+                `components[${c.id}].tileUrl`,
+                urlsToCheck,
+              );
+              if (typeof c.geojson === "string") {
+                urlsToCheck.push({
+                  field: `components[${c.id}].geojson`,
+                  url: c.geojson,
+                });
+              }
+            }
+          });
+        });
+
+        if (!hasRoot) {
+          errors.push(
+            "A2UI components must include a root component with id='root'.",
+          );
+        }
+      }
+    }
+    payload = { ...rawPayload, stream };
+  }
+
+  const allowedOrigins = new Set();
+  for (const list of [
+    cspMeta?.ui?.csp?.resourceDomains,
+    cspMeta?.ui?.csp?.connectDomains,
+  ]) {
+    if (!Array.isArray(list)) continue;
+    for (const entry of list) {
+      if (typeof entry === "string" && /^https?:\/\//i.test(entry)) {
+        const origin = extractHttpOrigin(entry);
+        if (origin) allowedOrigins.add(origin);
+      } else if (entry === "*") {
+        allowedOrigins.add("*");
+      }
+    }
+  }
+
+  if (!allowedOrigins.has("*")) {
+    const allowedList = Array.from(allowedOrigins).join(", ");
+    for (const { field, url } of urlsToCheck) {
+      const origin = extractHttpOrigin(url);
+      if (origin && !allowedOrigins.has(origin)) {
+        errors.push(
+          `Blocked by strict CSP: origin '${origin}' in '${field}' is not allowlisted (${allowedList}). Use a canonical EOxMaps URL (e.g. 'https://tiles.maps.eox.at/wmts/1.0.0/terrain-light_3857/default/g/{z}/{y}/{x}.jpg') or configure --csp-origins ${origin}.`,
+        );
+      }
+    }
+  }
+
+  if (errors.length > 0) {
+    return { valid: false, errors };
+  }
+  return { valid: true, mode, payload };
+}
+
+/**
  * Register the interactive `ui://eox-elements/app.html` MCP App resource and `render_eox_ui` tool.
  *
  * @param {import("@modelcontextprotocol/sdk/server/mcp.js").McpServer} server
@@ -256,15 +530,19 @@ export function registerEoxUiApp(server, options = {}) {
       },
     },
     async (args) => {
-      const rawPayload = args && typeof args === "object" ? args : {};
-      const mode = detectPayloadMode(rawPayload);
-      const payload =
-        mode === MCP_APP_MODES.A2UI
-          ? {
-              ...rawPayload,
-              stream: normalizeA2uiStream(rawPayload),
-            }
-          : rawPayload;
+      const validation = validateRenderEoxUiPayload(args, cspMeta);
+      if (!validation.valid) {
+        return {
+          isError: true,
+          content: [
+            {
+              type: "text",
+              text: `render_eox_ui validation failed:\n- ${validation.errors.join("\n- ")}`,
+            },
+          ],
+        };
+      }
+      const { mode, payload } = validation;
       const label =
         typeof payload.title === "string" && payload.title.trim()
           ? `"${payload.title.trim()}" `

@@ -9,6 +9,37 @@
   "description": "MCP Apps (io.modelcontextprotocol/ui) adapter and <eox-mcp-app> web component for EOxElements",
   "main": "./src/index.js",
   "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./src/index.js"
+    },
+    "./map": {
+      "types": "./types/map.d.ts",
+      "import": "./src/map.js"
+    },
+    "./chart": {
+      "types": "./types/chart.d.ts",
+      "import": "./src/chart.js"
+    },
+    "./stacinfo": {
+      "types": "./types/stacinfo.d.ts",
+      "import": "./src/stacinfo.js"
+    },
+    "./a2ui": {
+      "types": "./types/a2ui.d.ts",
+      "import": "./src/a2ui.js"
+    },
+    "./csp": {
+      "types": "./types/helpers/csp.d.ts",
+      "import": "./src/helpers/csp.js"
+    },
+    "./bridge": {
+      "types": "./types/helpers/bridge.d.ts",
+      "import": "./src/helpers/bridge.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist",
     "src",

@@ -436,4 +436,39 @@ describe("<eox-mcp-app> custom element", () => {
 
     el.remove();
   });
+
+  it("renders a dismissible fallback error banner for invalid payloads and supports modular subpath imports", async () => {
+    const el = /** @type {any} */ (document.createElement("eox-mcp-app"));
+    el.autoConnect = false;
+    document.body.appendChild(el);
+
+    el.payload = { unknownKey: true };
+    await el.updateComplete;
+
+    const banner = el.shadowRoot.querySelector(".eox-mcp-error-banner");
+    assert.ok(
+      banner,
+      "error banner should be rendered for unsupported payload",
+    );
+    assert.ok(banner.textContent.includes("Could not render payload"));
+
+    const dismissBtn = banner.querySelector(".eox-mcp-error-dismiss");
+    assert.ok(dismissBtn);
+    dismissBtn.click();
+    await el.updateComplete;
+    assert.equal(el.shadowRoot.querySelector(".eox-mcp-error-banner"), null);
+
+    const [mapMod, chartMod, stacMod, a2uiMod] = await Promise.all([
+      import("@eox/elements-mcp-app/map"),
+      import("@eox/elements-mcp-app/chart"),
+      import("@eox/elements-mcp-app/stacinfo"),
+      import("@eox/elements-mcp-app/a2ui"),
+    ]);
+    assert.equal(typeof mapMod.normalizeMapPayload, "function");
+    assert.equal(typeof chartMod.normalizeChartPayload, "function");
+    assert.equal(typeof stacMod.normalizeStacPayload, "function");
+    assert.equal(typeof a2uiMod.normalizeA2uiStream, "function");
+
+    el.remove();
+  });
 });

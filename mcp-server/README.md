@@ -28,34 +28,24 @@ eox-elements-mcp-server
 
 The server will fetch the latest `custom-elements.json` from the EOxElements GitHub repository and start on `http://localhost:3000`.
 
-### For Developers
+### For Developers & Sysadmins (Building from Source)
 
-If you are working on the EOxElements project itself, you will want to run the server with a local `custom-elements.json` file.
-
-1.  **Installation:**
-    From the root of the `EOxElements` project, install all dependencies:
+Because `.npmrc` sets `ignore-scripts=true`, `postinstall` / `prepack` scripts are skipped during `npm ci`. Run the following commands from the repository root before starting the server:
 
 ```bash
-npm install
-```
-
-2.  **Generate the manifest & build the MCP App UI bundle:**
-    Make sure `custom-elements.json` and `mcp-server/dist/index.html` are built:
-
-```bash
+npm ci
 npm run styles
-npm run generate-manifest
+npm run build -w @eox/elements-mcp-app
 npm run build -w @eox/elements-mcp-server
 ```
 
-3.  **Run the server:**
-    Run the server with the `--manifest` flag, pointing to the generated `custom-elements.json` file:
+Optionally generate the local `custom-elements.json` manifest if you want to serve local element metadata:
 
 ```bash
-node mcp-server/index.js --manifest ./custom-elements.json
+npm run generate-manifest
 ```
 
-You can also provide a local path to the story snippets file using the `--snippets` flag:
+Then run the server (pointing to the generated `custom-elements.json` and/or `story-snippets.json` if desired):
 
 ```bash
 node mcp-server/index.js --manifest ./custom-elements.json --snippets ./story-snippets.json
@@ -65,9 +55,8 @@ The server will start on `http://localhost:3000` by default (override via `--por
 
 ## MCP Apps Resources & Tools
 
-The server exposes two MCP Apps (`text/html;profile=mcp-app`) integrations while preserving standard text responses for all MCP clients:
+The server exposes a single MCP Apps (`text/html;profile=mcp-app`) resource (`ui://eox-elements/app.html`) while preserving standard text responses for all MCP tools:
 
-1. **`render_eox_ui` (`ui://eox-elements/app.html`)**: Bundles `<eox-mcp-app>`, `<eox-map>`, `<eox-layercontrol>`, `<eox-chart>`, `<eox-stacinfo>`, `<eox-drawtools>`, `<eox-map-workspace>`, and `<eox-a2ui-wrapper>` into a self-contained strict-CSP single-file view (`npm run build -w @eox/elements-mcp-server`). Allows MCP Apps hosts (Claude, ChatGPT, VS Code, Goose) to render interactive 2D maps, configurable layer controls, Vega-Lite charts, STAC metadata, and A2UI workspaces inline. Pass additional allowed tile/API origins via `--csp-origins https://stac.example.com,https://titiler.example.com` or `EOX_MCP_CSP_ORIGINS`.
-2. **`get_element_stories` (`ui://eox-elements/preview`)**: Renders interactive component story snippet cards for `<tagName>`.
+- **`render_eox_ui` (`ui://eox-elements/app.html`)**: Bundles `<eox-mcp-app>`, `<eox-map>`, `<eox-layercontrol>`, `<eox-chart>`, `<eox-stacinfo>`, `<eox-drawtools>`, `<eox-map-workspace>`, and `<eox-a2ui-wrapper>` into a self-contained strict-CSP single-file view (`mcp-server/dist/index.html`). Allows MCP Apps hosts (Claude, ChatGPT, VS Code, Goose) to render interactive 2D maps, configurable layer controls, Vega-Lite charts, STAC metadata, and A2UI workspaces inline. Payloads are validated server-side (A2UI structure, 2D-only projection, and CSP tile/data origin allowlists) before rendering. Pass additional allowed tile/API origins via `--csp-origins https://stac.example.com,https://titiler.example.com` or `EOX_MCP_CSP_ORIGINS`.
 
-For building custom EOxElements MCP App views, see `@eox/elements-mcp-app`.
+For building custom EOxElements MCP App views (including modular subpath imports `@eox/elements-mcp-app/map`, `/chart`, `/stacinfo`, `/a2ui`), see `@eox/elements-mcp-app`.
