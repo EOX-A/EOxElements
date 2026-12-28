@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/EOX-A/EOxElements/compare/elements-a2ui-v1.4.0...elements-a2ui-v1.4.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* Make a2ui wrapper style injection linear, theme-aware, and non-blocking ([#2798](https://github.com/EOX-A/EOxElements/issues/2798)) ([df8f2df](https://github.com/EOX-A/EOxElements/commit/df8f2df1f1ced7e7c2de3cbc9bc788d471e99908))
+
 ## [1.4.0](https://github.com/EOX-A/EOxElements/compare/elements-a2ui-v1.3.0...elements-a2ui-v1.4.0) (2026-10-12)
 
 
