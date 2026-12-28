@@ -4,270 +4,6 @@
   "modules": [
     {
       "kind": "javascript-module",
-      "path": "elements/chart/src/main.js",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "Chart component based on [Vega-Lite](https://vega.github.io/vega-lite/)/[Vega-Embed](https://github.com/vega/vega-embed).\nPass a valid Vega spec as `spec` property or attribute in order to render a chart.\nOptionally for transfer of chart definitions with both single and double quote as attribute, use the `spec` as base64 encoded string.\n\nThe `eox-chart` provides some default `spec` settings (merged with the provided `spec` property/attribute) and helper functionalities on top of Vega-Lite.\n\nDefault `spec` settings (see the file `src/enums/default-spec.js`):\n- `width`: \"container\" (make the chart width responsive to the parent)\n- `height`: \"container\" (make the chart height responsive to the parent)\n- `autosize`: \"fit\" (automatically adjust the layout in an attempt to force the total visualization size to fit within the given width, height and padding values)\n- `resize`: true (autosize layout is re-calculated on every view update)\n- `padding`: 16 (the padding in pixels to add around the visualization)\n\nThese default `spec` settings can be overwritten by setting them to a differnt value in the `spec` property/attribute passed to `eox-chart`. Also, there are default\nVega-Embed options (see the file `src/enums/default-opt.js`), which can also be overwritten in the passed `opt` property/attribute.\n\nHelper functionalities:\n\nThe `eox-chart` automatically emits mouse/pointer events from the Vega-Lite chart. See below for the emitted events.\nFor working with base64 encoded `spec` or `dataValues` attributes, `eox-chart` exports two helper methods: `base64EncodeSpec` (encoding), `parseSpec` (decoding).",
-          "name": "EOxChart",
-          "members": [
-            {
-              "kind": "method",
-              "name": "_dispatchItemPointerMoveEvent",
-              "parameters": [
-                {
-                  "name": "detail"
-                }
-              ],
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "_dispatchItemClickEvent",
-              "parameters": [
-                {
-                  "name": "detail"
-                }
-              ],
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "_disposeChart",
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "_observeResize",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "spec",
-              "privacy": "public",
-              "type": {
-                "text": "VisualizationSpec | string"
-              },
-              "description": "[Vega-Lite spec](https://vega.github.io/vega-lite/docs/spec.html) either as an object or base64 encoded string.",
-              "default": "undefined",
-              "attribute": "spec"
-            },
-            {
-              "kind": "field",
-              "name": "opt",
-              "privacy": "public",
-              "type": {
-                "text": "EmbedOptions"
-              },
-              "description": "[Vega-Embed options](https://github.com/vega/vega-embed?tab=readme-ov-file#options)",
-              "default": "undefined",
-              "attribute": "opt"
-            },
-            {
-              "kind": "field",
-              "name": "dataValues",
-              "privacy": "public",
-              "type": {
-                "text": "{[dataSourceName: string]: InlineData} | string"
-              },
-              "description": "Data values passed on runtime. Requires a [named data source](https://vega.github.io/vega-lite/docs/data.html#named) in the provided `spec`. Either passed as a base64 encoded string or as an object.",
-              "default": "undefined",
-              "attribute": "dataValues"
-            },
-            {
-              "kind": "field",
-              "name": "noShadow",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Renders the element without a shadow root",
-              "default": "false",
-              "attribute": "no-shadow"
-            },
-            {
-              "kind": "field",
-              "name": "unstyled",
-              "privacy": "public",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Render the element without additional styles",
-              "default": "false",
-              "attribute": "unstyled"
-            },
-            {
-              "kind": "field",
-              "name": "_resizeObserver",
-              "type": {
-                "text": "ResizeObserver | null"
-              },
-              "description": "ResizeObserver instance to handle auto-resizing",
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "_vegaView",
-              "type": {
-                "text": "View | null"
-              },
-              "description": "Vega view instance",
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "_embedResult",
-              "type": {
-                "text": "Result | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "_renderRequest",
-              "type": {
-                "text": "object | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "_lastObservedWidth",
-              "type": {
-                "text": "number"
-              },
-              "privacy": "private",
-              "default": "-1"
-            },
-            {
-              "kind": "field",
-              "name": "_lastObservedHeight",
-              "type": {
-                "text": "number"
-              },
-              "privacy": "private",
-              "default": "-1"
-            }
-          ],
-          "events": [
-            {
-              "name": "pointermove:item",
-              "type": {
-                "text": "CustomEvent<{ event: PointerEvent, item: any }>"
-              },
-              "description": "Chart item is hovered"
-            },
-            {
-              "type": {
-                "text": "CustomEvent<{ event: MouseEvent, item: any }>"
-              },
-              "description": "Chart item is clicked",
-              "name": "click:item"
-            },
-            {
-              "type": {
-                "text": "CustomEvent<EOxActivityDetail>"
-              },
-              "description": "Fires on genuine user interactions, wrapping the original event for analytics tracking (excludes mouse/pointer movements).",
-              "name": "eox:activity"
-            }
-          ],
-          "attributes": [
-            {
-              "name": "dataValues",
-              "type": {
-                "text": "{[dataSourceName: string]: InlineData} | string"
-              },
-              "description": "Data values passed on runtime. Requires a [named data source](https://vega.github.io/vega-lite/docs/data.html#named) in the provided `spec`. Either passed as a base64 encoded string or as an object.",
-              "default": "undefined",
-              "fieldName": "dataValues"
-            },
-            {
-              "name": "spec",
-              "type": {
-                "text": "VisualizationSpec | string"
-              },
-              "description": "[Vega-Lite spec](https://vega.github.io/vega-lite/docs/spec.html) either as an object or base64 encoded string.",
-              "default": "undefined",
-              "fieldName": "spec"
-            },
-            {
-              "name": "opt",
-              "type": {
-                "text": "EmbedOptions"
-              },
-              "description": "[Vega-Embed options](https://github.com/vega/vega-embed?tab=readme-ov-file#options)",
-              "default": "undefined",
-              "fieldName": "opt"
-            },
-            {
-              "name": "no-shadow",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Renders the element without a shadow root",
-              "default": "false",
-              "fieldName": "noShadow"
-            },
-            {
-              "name": "unstyled",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Render the element without additional styles",
-              "default": "false",
-              "fieldName": "unstyled"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "eox-chart",
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "EOxChart",
-          "declaration": {
-            "name": "EOxChart",
-            "module": "elements/chart/src/main.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "base64EncodeSpec",
-          "declaration": {
-            "name": "base64EncodeSpec",
-            "module": "elements/chart/src/main.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "parseSpec",
-          "declaration": {
-            "name": "parseSpec",
-            "module": "elements/chart/src/main.js"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "eox-chart",
-          "declaration": {
-            "name": "EOxChart",
-            "module": "elements/chart/src/main.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "elements/drawtools/src/main.js",
       "declarations": [
         {
@@ -861,6 +597,270 @@
           "declaration": {
             "name": "EOxDrawTools",
             "module": "elements/drawtools/src/main.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "elements/chart/src/main.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Chart component based on [Vega-Lite](https://vega.github.io/vega-lite/)/[Vega-Embed](https://github.com/vega/vega-embed).\nPass a valid Vega spec as `spec` property or attribute in order to render a chart.\nOptionally for transfer of chart definitions with both single and double quote as attribute, use the `spec` as base64 encoded string.\n\nThe `eox-chart` provides some default `spec` settings (merged with the provided `spec` property/attribute) and helper functionalities on top of Vega-Lite.\n\nDefault `spec` settings (see the file `src/enums/default-spec.js`):\n- `width`: \"container\" (make the chart width responsive to the parent)\n- `height`: \"container\" (make the chart height responsive to the parent)\n- `autosize`: \"fit\" (automatically adjust the layout in an attempt to force the total visualization size to fit within the given width, height and padding values)\n- `resize`: true (autosize layout is re-calculated on every view update)\n- `padding`: 16 (the padding in pixels to add around the visualization)\n\nThese default `spec` settings can be overwritten by setting them to a differnt value in the `spec` property/attribute passed to `eox-chart`. Also, there are default\nVega-Embed options (see the file `src/enums/default-opt.js`), which can also be overwritten in the passed `opt` property/attribute.\n\nHelper functionalities:\n\nThe `eox-chart` automatically emits mouse/pointer events from the Vega-Lite chart. See below for the emitted events.\nFor working with base64 encoded `spec` or `dataValues` attributes, `eox-chart` exports two helper methods: `base64EncodeSpec` (encoding), `parseSpec` (decoding).",
+          "name": "EOxChart",
+          "members": [
+            {
+              "kind": "method",
+              "name": "_dispatchItemPointerMoveEvent",
+              "parameters": [
+                {
+                  "name": "detail"
+                }
+              ],
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "_dispatchItemClickEvent",
+              "parameters": [
+                {
+                  "name": "detail"
+                }
+              ],
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "_disposeChart",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "_observeResize",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "spec",
+              "privacy": "public",
+              "type": {
+                "text": "VisualizationSpec | string"
+              },
+              "description": "[Vega-Lite spec](https://vega.github.io/vega-lite/docs/spec.html) either as an object or base64 encoded string.",
+              "default": "undefined",
+              "attribute": "spec"
+            },
+            {
+              "kind": "field",
+              "name": "opt",
+              "privacy": "public",
+              "type": {
+                "text": "EmbedOptions"
+              },
+              "description": "[Vega-Embed options](https://github.com/vega/vega-embed?tab=readme-ov-file#options)",
+              "default": "undefined",
+              "attribute": "opt"
+            },
+            {
+              "kind": "field",
+              "name": "dataValues",
+              "privacy": "public",
+              "type": {
+                "text": "{[dataSourceName: string]: InlineData} | string"
+              },
+              "description": "Data values passed on runtime. Requires a [named data source](https://vega.github.io/vega-lite/docs/data.html#named) in the provided `spec`. Either passed as a base64 encoded string or as an object.",
+              "default": "undefined",
+              "attribute": "dataValues"
+            },
+            {
+              "kind": "field",
+              "name": "noShadow",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Renders the element without a shadow root",
+              "default": "false",
+              "attribute": "no-shadow"
+            },
+            {
+              "kind": "field",
+              "name": "unstyled",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Render the element without additional styles",
+              "default": "false",
+              "attribute": "unstyled"
+            },
+            {
+              "kind": "field",
+              "name": "_resizeObserver",
+              "type": {
+                "text": "ResizeObserver | null"
+              },
+              "description": "ResizeObserver instance to handle auto-resizing",
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_vegaView",
+              "type": {
+                "text": "View | null"
+              },
+              "description": "Vega view instance",
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_embedResult",
+              "type": {
+                "text": "Result | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_renderRequest",
+              "type": {
+                "text": "object | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_lastObservedWidth",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "default": "-1"
+            },
+            {
+              "kind": "field",
+              "name": "_lastObservedHeight",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "default": "-1"
+            }
+          ],
+          "events": [
+            {
+              "name": "pointermove:item",
+              "type": {
+                "text": "CustomEvent<{ event: PointerEvent, item: any }>"
+              },
+              "description": "Chart item is hovered"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<{ event: MouseEvent, item: any }>"
+              },
+              "description": "Chart item is clicked",
+              "name": "click:item"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<EOxActivityDetail>"
+              },
+              "description": "Fires on genuine user interactions, wrapping the original event for analytics tracking (excludes mouse/pointer movements).",
+              "name": "eox:activity"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "dataValues",
+              "type": {
+                "text": "{[dataSourceName: string]: InlineData} | string"
+              },
+              "description": "Data values passed on runtime. Requires a [named data source](https://vega.github.io/vega-lite/docs/data.html#named) in the provided `spec`. Either passed as a base64 encoded string or as an object.",
+              "default": "undefined",
+              "fieldName": "dataValues"
+            },
+            {
+              "name": "spec",
+              "type": {
+                "text": "VisualizationSpec | string"
+              },
+              "description": "[Vega-Lite spec](https://vega.github.io/vega-lite/docs/spec.html) either as an object or base64 encoded string.",
+              "default": "undefined",
+              "fieldName": "spec"
+            },
+            {
+              "name": "opt",
+              "type": {
+                "text": "EmbedOptions"
+              },
+              "description": "[Vega-Embed options](https://github.com/vega/vega-embed?tab=readme-ov-file#options)",
+              "default": "undefined",
+              "fieldName": "opt"
+            },
+            {
+              "name": "no-shadow",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Renders the element without a shadow root",
+              "default": "false",
+              "fieldName": "noShadow"
+            },
+            {
+              "name": "unstyled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Render the element without additional styles",
+              "default": "false",
+              "fieldName": "unstyled"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "eox-chart",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "EOxChart",
+          "declaration": {
+            "name": "EOxChart",
+            "module": "elements/chart/src/main.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "base64EncodeSpec",
+          "declaration": {
+            "name": "base64EncodeSpec",
+            "module": "elements/chart/src/main.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "parseSpec",
+          "declaration": {
+            "name": "parseSpec",
+            "module": "elements/chart/src/main.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "eox-chart",
+          "declaration": {
+            "name": "EOxChart",
+            "module": "elements/chart/src/main.js"
           }
         }
       ]
@@ -6091,39 +6091,12 @@
         },
         {
           "kind": "variable",
-          "name": "EOxChart",
-          "type": {
-            "text": "object"
-          },
-          "default": "{ name: \"EOxChart\", tagName: \"eox-a2ui-element\", targetTagName: \"eox-chart\", events: [\"pointermove:item\", \"click:item\", \"eox:activity\"], schema: z.object({ /** Data values passed on runtime. Requires a [named data source](https://vega.github.io/vega-lite/docs/data.html#named) in the provided `spec`. Either passed as a base64 encoded string or as an object. */ dataValues: z.any().optional(), /** [Vega-Lite spec](https://vega.github.io/vega-lite/docs/spec.html) either as an object or base64 encoded string. */ spec: z.any().optional(), /** [Vega-Embed options](https://github.com/vega/vega-embed?tab=readme-ov-file#options) */ opt: z.any().optional(), /** Renders the element without a shadow root */ noShadow: z.boolean().optional(), /** Render the element without additional styles */ unstyled: z.boolean().optional(), }), }",
-          "description": "Chart component based on [Vega-Lite](https://vega.github.io/vega-lite/)/[Vega-Embed](https://github.com/vega/vega-embed).\nPass a valid Vega spec as `spec` property or attribute in order to render a chart.\nOptionally for transfer of chart definitions with both single and double quote as attribute, use the `spec` as base64 encoded string.\n\nThe `eox-chart` provides some default `spec` settings (merged with the provided `spec` property/attribute) and helper functionalities on top of Vega-Lite.\n\nDefault `spec` settings (see the file `src/enums/default-spec.js`):\n- `width`: \"container\" (make the chart width responsive to the parent)\n- `height`: \"container\" (make the chart height responsive to the parent)\n- `autosize`: \"fit\" (automatically adjust the layout in an attempt to force the total visualization size to fit within the given width, height and padding values)\n- `resize`: true (autosize layout is re-calculated on every view update)\n- `padding`: 16 (the padding in pixels to add around the visualization)\n\nThese default `spec` settings can be overwritten by setting them to a differnt value in the `spec` property/attribute passed to `eox-chart`. Also, there are default\nVega-Embed options (see the file `src/enums/default-opt.js`), which can also be overwritten in the passed `opt` property/attribute.\n\nHelper functionalities:\n\nThe `eox-chart` automatically emits mouse/pointer events from the Vega-Lite chart. See below for the emitted events.\nFor working with base64 encoded `spec` or `dataValues` attributes, `eox-chart` exports two helper methods: `base64EncodeSpec` (encoding), `parseSpec` (decoding)."
-        },
-        {
-          "kind": "variable",
           "name": "EOxDrawtools",
           "type": {
             "text": "object"
           },
           "default": "{ name: \"EOxDrawtools\", tagName: \"eox-a2ui-element\", targetTagName: \"eox-drawtools\", events: [\"drawupdate\", \"eox:activity\"], schema: z.object({ /** Allow modifying the drawn feature(s) */ allowModify: z.boolean().optional(), /** Query selector of an `eox-map` (`String`, passed as an attribute or property) or an `eox-map` DOM element (`HTMLElement`, passed as property) */ for: z.any().optional(), /** Enables the user to draw continuously one feature after another without having to discard previous ones manually */ continuous: z.boolean().optional(), /** The display name of drawn features, shown e.g. in the feature list. */ featureName: z.string().optional(), /** The key of the property to display in the feature list. */ featureNameKey: z.any().optional(), /** The ID of the Vector/Vector Tile Layer that contains features to be selected */ layerId: z.string().optional(), /** Flat styles for the drawn/selected features */ featureStyles: z.any().optional(), /** Allow adding more than one feature at a time */ multipleFeatures: z.boolean().optional(), /** Display area/line measurement for the drawn features. When enabled, a \"measure\" property is added to each drawn feature\\'s properties, containing the calculated area (for Polygons and Circles) or length (for LineStrings). This measurement is also displayed as a text label on the map using OpenLayers flat styles. */ measure: z.boolean().optional(), /** Allow import features using drag-drop and upload button */ importFeatures: z.boolean().optional(), /** Show geo-json editor for draw tool */ showEditor: z.boolean().optional(), /** Show list of features */ showList: z.boolean().optional(), /** Projection of the emitted drawn features */ projection: z.string().optional(), /** Renders the element without a shadow root */ noShadow: z.boolean().optional(), /** The format in which the drawn features should be emitted */ format: z.any().optional(), /** Type of the drawn feature */ type: z.any().optional(), /** Render the element without additional styles */ unstyled: z.boolean().optional(), /** The array of drawn native OpenLayers features. Normally includes only one feature, until multiple feature drawing is enabled. Pass features to be drawn on the map by setting this property. The features should be in the same projection as the map, or a projection should be specified via the `projection` property for proper transformation. */ drawnFeatures: z.array(z.any()).optional(), /** The eox-map instance associated with the draw tools */ eoxMap: z.any().optional(), /** Whether the user is currently in the process of drawing or not */ currentlyDrawing: z.boolean().optional(), /** The current native OpenLayers `draw` interaction */ draw: z.any().optional(), /** The current native OpenLayers draw `layer` (initialized with a `zIndex` of 100) */ drawLayer: z.any().optional(), /** The current native OpenLayers `modify` interaction */ modify: z.any().optional(), /** */ selectionEvents: z.any().optional(), }), }",
-          "description": "The `eox-drawtools` element provides a comprehensive set of drawing, editing, selection, and import tools for vector features on an `eox-map`. It supports drawing multiple feature types (Polygon, Box, Point, Circle, LineString), continuous drawing, feature modification, selection from existing layers, and import/export in various formats (GeoJSON, WKT, native OL feature).\n\nKey features:\n- Draw polygons, boxes, points, circles, and lines on the map\n- Draw multiple features at once (set `multiple-features`)\n- Continuous drawing mode (set `continuous`)\n- Modify drawn features (set `allow-modify`)\n- Select features from a specified layer (`layer-id`)\n- Display a list of drawn/selected features (`show-list`)\n- Edit features as GeoJSON in a text editor (`show-editor`)\n- Import features via drag-and-drop or file upload (`import-features`)\n- Emit drawn features in different formats (`format`: `feature`, `geojson`, `wkt`)\n- Emit features in a specified projection (`projection`)\n- Customizable feature styles (`featureStyles`)\n- Unstyled and no-shadow variants for easy integration\n\nUsage examples and visual demos are available in Storybook stories, including scenarios for multi-feature drawing, feature modification, selection, import/export, continuous drawing, format and projection control, and style customization.\n\n## Methods\n\n- `startDrawing`: Triggers starting the drawing interaction on the map.\n- `stopDrawing`: Triggers stopping the drawing interaction on the map (same as pressing the Escape key).\n- `discardDrawing`: Triggers discarding/stopping the drawing interaction and deleting the drawn shapes.\n- `removeFeature`: Removes a feature from the drawn features.\n- `removeFeatureByIndex`: Removes a feature from the drawn features by its index.\n\nUsage: `document.querySelector(\"eox-drawtools\").startDrawing();`"
-        },
-        {
-          "kind": "variable",
-          "name": "EOxFeedback",
-          "type": {
-            "text": "object"
-          },
-          "default": "{ name: \"EOxFeedback\", tagName: \"eox-a2ui-element\", targetTagName: \"eox-feedback\", events: [\"close\", \"submit\", \"eox:activity\"], schema: z.object({ /** The endpoint to send the feedback to as POST message. */ endpoint: z.string().optional(), /** If provided, the element will not be styled with EOX styles. */ unstyled: z.string().optional(), /** The JSON schema for the feedback form (option). Requires `eox-jsonform` to be imported. */ schema: z.any().optional(), }), }",
-          "description": "The `eox-feedback` element provides a modal dialog for collecting user feedback.\nIt supports screenshot capture, customizable endpoint, and flexible styling.\nThe feedback modal (`<eox-feedback></eox-feedback>`) can be included in the DOM\ndirectly or via a floating button (`<eox-feedback-button></eox-feedback-button>`),\nwhich can be positioned in any corner of the viewport.\n\nOn submit, the element sends a `POST` request with `FormData` to the configured\n`endpoint`. The payload includes the feedback message (or custom form fields when\nusing a `schema`), the current page URL, the browser's user agent, screen resolution and optionally\na screenshot file. This makes it straightforward to connect to any backend — for\nexample a service that creates issues in a Git platform (GitLab, GitHub, …), sends\nnotifications, or stores feedback in a database.\n\nThe backend only needs to accept a `multipart/form-data` POST request, extract the\nfields and the optional file attachment, and then forward them to whatever system\nyou use for tracking or processing feedback. Because all authentication and API\ntokens live on the server side, the browser never sees sensitive credentials.\nTypical backend responsibilities include input sanitization, CORS configuration to\nrestrict which origins may submit feedback, and mapping the received fields into the\nformat expected by the target system (e.g. composing an issue title and body, or\nbuilding an email)."
-        },
-        {
-          "kind": "variable",
-          "name": "EOxGeosearch",
-          "type": {
-            "text": "object"
-          },
-          "default": "{ name: \"EOxGeosearch\", tagName: \"eox-a2ui-element\", targetTagName: \"eox-geosearch\", events: [\"geosearchSelect\", \"eox:activity\"], schema: z.object({ /** The OpenCage API endpoint to use for the search, including the key but without the query parameter. */ endpoint: z.string().optional(), /** Query selector of an `eox-map` (`String`, passed as an attribute or property) or an `eox-map` DOM element (`HTMLElement`, passed as property) */ for: z.any().optional(), /** The name of the query parameter to use for the search query in the endpoint URI. */ queryParameter: z.string().optional(), /** Whether or not to enable button mode, which hides and shows the input field similar to how a modal works. */ button: z.boolean().optional(), /** Set a custom interval for the debounce function. */ interval: z.number().optional(), /** Enables a smaller version of the button for use in map controls. */ small: z.boolean().optional(), /** Which text to use for the button if it is enabled. */ label: z.string().optional(), /** The direction of the search input relative to the button, with the following options: - `left` - `top` - `right` - `bottom` */ direction: z.string().optional(), /** The direction of the results box relative to the input, with the following options: - `left` - `top` - `right` - `bottom` */ resultsDirection: z.string().optional(), /** Render the element without additional styles */ unstyled: z.boolean().optional(), /** Svg used as loading indicator */ loaderSvg: z.string().optional(), /** Geographic extent to limit search results in the format \"minLon,minLat,maxLon,maxLat\". This corresponds to OpenCage API\\'s bounds parameter. Example: \"-0.563160,51.280430,0.278970,51.683979\" */ extent: z.string().optional(), /** Tooltip text to display on the search button/input (uses BeerCSS tooltip). */ tooltip: z.string().optional(), /** Direction of the tooltip relative to the button. Options: \"top\", \"bottom\", \"left\", \"right\" Default: \"left\" */ tooltipDirection: z.string().optional(), /** Additional parameters to add to the query string as key-value pairs. Example: { language: \"en\", limit: 10, countrycode: \"us\" } */ params: z.any().optional(), /** */ eoxMap: z.any().optional(), }), }",
-          "description": "`eox-geosearch` provides a flexible geocoding and location search interface using the OpenCage API.\nIt can be used standalone or integrated with `eox-map` for interactive map zooming and result visualization.\n\nMain features:\n- Search for locations using OpenCage API\n- Integrate with `eox-map` for zooming to results\n- Customizable loader SVG\n- Geographic extent limiting\n- Tooltip support\n- Additional OpenCage API parameters via args\n- Button mode for compact UI\n- Flexible alignment and direction options"
+          "description": "The `eox-drawtools` element provides a comprehensive set of drawing, editing, selection, and import tools for vector features on an `eox-map`. It supports drawing multiple feature types (Polygon, Box, Point, Circle, LineString), continuous drawing, feature modification, selection from existing layers, and import/export in various formats (GeoJSON, WKT, native OL feature).\n\nKey features:\n- Draw polygons, boxes, points, circles, and lines on the map\n- Draw multiple features at once (set `multiple-features`)\n- Continuous drawing mode (set `continuous`)\n- Modify drawn features (set `allow-modify`)\n- Select features from a specified layer (`layer-id`)\n- Display a list of drawn/selected features (`show-list`)\n- Edit features as GeoJSON in a text editor (`show-editor`)\n- Import features via drag-and-drop or file upload (`import-features`)\n- Emit drawn features in different formats (`format`: `feature`, `geojson`, `wkt`)\n- Emit features in a specified projection (`projection`)\n- Customizable feature styles (`featureStyles`)\n- Unstyled and no-shadow variants for easy integration\n\nUsage examples and visual demos are available in Storybook stories, including scenarios for multi-feature drawing, feature modification, selection, import/export, continuous drawing, format and projection control, and style customization.\n\n## Methods\n\n- `startDrawing`: Triggers starting the drawing interaction on the map.\n- `stopDrawing`: Triggers stopping the drawing interaction on the map (same as pressing the Escape key).\n- `discardDrawing`: Triggers discarding/stopping the drawing interaction and deleting the drawn shapes.\n- `removeFeature`: Removes a feature from the drawn features.\n- `removeFeatureByIndex`: Removes a feature from the drawn features by its index.\n- `selectFeatures`: Programmatically selects features on the configured selection layer.\n\nUsage: `document.querySelector(\"eox-drawtools\").startDrawing();`"
         },
         {
           "kind": "variable",
@@ -6141,7 +6114,25 @@
             "text": "object"
           },
           "default": "{ name: \"EOxJsonform\", tagName: \"eox-a2ui-element\", targetTagName: \"eox-jsonform\", events: [\"ready\", \"change\", \"submit\", \"eox:activity\"], schema: z.object({ /** Schema for the form editor. Supports full JSON Schema draft-04/07 specs plus JSON-Editor extensions (e.g., `options`, `watch`, `template`, `format: \"minmax\"`). */ schema: z.any().optional(), /** JSON value of the form editor */ value: z.any().optional(), /** Default values for the JSONEditor instance */ defaults: z.any().optional(), /** Configuration options for the JSONEditor instance (e.g., `keep_oneof_values: false`, `no_additional_properties: true`, `removeProperties: [...]`). See JSON-Editor options: https://raw.githubusercontent.com/json-editor/json-editor/refs/heads/master/README.md */ options: z.any().optional(), /** List of custom editor interface Read more about the implementation of custom editor interfaces here: https://github.com/json-editor/json-editor/blob/master/docs/custom-editor.html */ customEditorInterfaces: z.array(z.any()).optional(), /** Renders the element without a shadow root */ noShadow: z.boolean().optional(), /** Shows a toggle for showing/hiding object properties editing buttons To be used in combination with `options.disable_properties = false` */ propertiesToggle: z.boolean().optional(), /** Render the element without additional styles */ unstyled: z.boolean().optional(), /** Getter for the JSONEditor instance */ editor: z.any().optional(), }), }",
-          "description": "`eox-jsonform` is a flexible and extensible web component for rendering dynamic forms based on JSON schema definitions.\nIt is based on [JSON Editor](https://github.com/json-editor/json-editor) and extends its functionality to support various advanced features.\nAlso check out the [JSON Editor Documentation](https://raw.githubusercontent.com/json-editor/json-editor/refs/heads/master/README.md) for full details on schema syntax, options, and built-in editors.\n\nCore JSON-Editor Features & Options Reference:\n- **Branching (`anyOf` / `oneOf`)**:\n  - Use `\"keep_oneof_values\": false` in `options` when variants define different defaults, types (e.g., string vs array), or numeric ranges/steps. By default, JSON-Editor carries over values (`keep_oneof_values: true`), corrupting branch defaults and slider ranges.\n  - Example: `\"options\": { \"no_additional_properties\": true, \"keep_oneof_values\": false }`\n- **Dynamic Field Dependencies & Templates**:\n  - `watch`: Watch other form fields (e.g. `\"watch\": { \"vminmax\": \"vminmax\" }`).\n  - `template`: Interpolate watched values into string templates (e.g. `\"template\": \"{{vminmax.vmin}},{{vminmax.vmax}}\"`).\n- **Custom & Advanced Inputs**:\n  - `format: \"minmax\"`: Dual-handle range slider (via `tc-range-slider`) for selecting min/max bounds with automatic precision detection based on `step`.\n  - `format: \"range\"`: Single range slider with `minimum`, `maximum`, and `step`.\n  - `format: \"markdown\"` / `format: \"ace\"`: Markdown and Ace code editor integration. Supports `options.markdownToolbar` with optional file upload (`options.markdownToolbar.upload` / `options.uploadEndpoint`) and custom buttons.\n  - `format: \"spatial\"`: Bounding box, polygon, point, and line drawing integrated with `eox-map` / `eox-drawtools`.\n- **URL Parameter Filtering (`removeProperties`)**:\n  - Use `options.removeProperties: [\"vminmax\"]` to drop intermediate form/slider properties from consumers and tile URL updates.\n- **Configuration Options**:\n  - `no_additional_properties: true`: Restrict output strictly to defined schema properties.\n  - `disable_collapse`, `disable_edit_json`, `disable_properties`: Standard JSON-Editor UI toggles.\n\nFeatures:\n- Renders forms from JSON schema, supporting complex nested structures, branching (`anyOf`/`oneOf`), and custom validation.\n- All properties and event handlers are passed via args, enabling dynamic configuration and integration. Properties can also be passed as stringified JSON attributes (e.g. `schema`, `value`, `options`).\n- Supports custom editor interfaces for advanced input types and external editor integration (e.g., Ace, Markdown, spatial drawtools).\n- Handles spatial inputs (bounding box, polygons, points, lines) and outputs in various formats (GeoJSON, WKT).\n- Allows toggling and opt-in/optional properties, with dynamic visibility and value updates.\n- Can load schema and values from external URLs, supporting async loading and ready events.\n- Integrates with `eox-map` for spatial feature selection when required.\n- Supports unstyled rendering for custom design integration.\n\nSee the stories for usage examples covering validation, custom editors, branching variants, spatial inputs, opt-in/optional properties, external loading, and more."
+          "description": "`eox-jsonform` is a flexible and extensible web component for rendering dynamic forms based on JSON schema definitions.\nIt is based on [JSON Editor](https://github.com/json-editor/json-editor) and extends its functionality to support various advanced features.\nAlso check out the [JSON Editor Documentation](https://raw.githubusercontent.com/json-editor/json-editor/refs/heads/master/README.md) for full details on schema syntax, options, and built-in editors.\n\nCore JSON-Editor Features & Options Reference:\n- **Branching (`anyOf` / `oneOf`)**:\n  - Use `\"keep_oneof_values\": false` in `options` when variants define different defaults, types (e.g., string vs array), or numeric ranges/steps. By default, JSON-Editor carries over values (`keep_oneof_values: true`), corrupting branch defaults and slider ranges.\n  - Example: `\"options\": { \"no_additional_properties\": true, \"keep_oneof_values\": false }`\n- **Dynamic Field Dependencies & Templates**:\n  - `watch`: Watch other form fields (e.g. `\"watch\": { \"vminmax\": \"vminmax\" }`).\n  - `template`: Interpolate watched values into string templates (e.g. `\"template\": \"{{vminmax.vmin}},{{vminmax.vmax}}\"`).\n- **Custom & Advanced Inputs**:\n  - `format: \"minmax\"`: Dual-handle slider that retains raw form values. Set `options.displayUnitMultiplier` to a finite positive number to multiply visible labels only.\n  - `format: \"range\"`: Single range slider with `minimum`, `maximum`, and `step`.\n  - `format: \"markdown\"` / `format: \"ace\"`: Markdown and Ace code editor integration. Supports `options.markdownToolbar` with optional file upload (`options.markdownToolbar.upload` / `options.uploadEndpoint`) and custom buttons.\n  - `format: \"spatial\"`: Bounding box, polygon, point, and line drawing integrated with `eox-map` / `eox-drawtools`.\n- **URL Parameter Filtering (`removeProperties`)**:\n  - Use `options.removeProperties: [\"vminmax\"]` to drop intermediate form/slider properties from consumers and tile URL updates.\n- **Configuration Options**:\n  - `no_additional_properties: true`: Restrict output strictly to defined schema properties.\n  - `disable_collapse`, `disable_edit_json`, `disable_properties`: Standard JSON-Editor UI toggles.\n\nFeatures:\n- Renders forms from JSON schema, supporting complex nested structures, branching (`anyOf`/`oneOf`), and custom validation.\n- All properties and event handlers are passed via args, enabling dynamic configuration and integration. Properties can also be passed as stringified JSON attributes (e.g. `schema`, `value`, `options`).\n- Supports custom editor interfaces for advanced input types and external editor integration (e.g., Ace, Markdown, spatial drawtools).\n- Handles spatial inputs (bounding box, polygons, points, lines) and outputs in various formats (GeoJSON, WKT).\n- Allows toggling and opt-in/optional properties, with dynamic visibility and value updates.\n- Can load schema and values from external URLs, supporting async loading and ready events.\n- Integrates with `eox-map` for spatial feature selection when required.\n- Supports unstyled rendering for custom design integration.\n\nSee the stories for usage examples covering validation, custom editors, branching variants, spatial inputs, opt-in/optional properties, external loading, and more."
+        },
+        {
+          "kind": "variable",
+          "name": "EOxChart",
+          "type": {
+            "text": "object"
+          },
+          "default": "{ name: \"EOxChart\", tagName: \"eox-a2ui-element\", targetTagName: \"eox-chart\", events: [\"pointermove:item\", \"click:item\", \"eox:activity\"], schema: z.object({ /** Data values passed on runtime. Requires a [named data source](https://vega.github.io/vega-lite/docs/data.html#named) in the provided `spec`. Either passed as a base64 encoded string or as an object. */ dataValues: z.any().optional(), /** [Vega-Lite spec](https://vega.github.io/vega-lite/docs/spec.html) either as an object or base64 encoded string. */ spec: z.any().optional(), /** [Vega-Embed options](https://github.com/vega/vega-embed?tab=readme-ov-file#options) */ opt: z.any().optional(), /** Renders the element without a shadow root */ noShadow: z.boolean().optional(), /** Render the element without additional styles */ unstyled: z.boolean().optional(), }), }",
+          "description": "Chart component based on [Vega-Lite](https://vega.github.io/vega-lite/)/[Vega-Embed](https://github.com/vega/vega-embed).\nPass a valid Vega spec as `spec` property or attribute in order to render a chart.\nOptionally for transfer of chart definitions with both single and double quote as attribute, use the `spec` as base64 encoded string.\n\nThe `eox-chart` provides some default `spec` settings (merged with the provided `spec` property/attribute) and helper functionalities on top of Vega-Lite.\n\nDefault `spec` settings (see the file `src/enums/default-spec.js`):\n- `width`: \"container\" (make the chart width responsive to the parent)\n- `height`: \"container\" (make the chart height responsive to the parent)\n- `autosize`: \"fit\" (automatically adjust the layout in an attempt to force the total visualization size to fit within the given width, height and padding values)\n- `resize`: true (autosize layout is re-calculated on every view update)\n- `padding`: 16 (the padding in pixels to add around the visualization)\n\nThese default `spec` settings can be overwritten by setting them to a differnt value in the `spec` property/attribute passed to `eox-chart`. Also, there are default\nVega-Embed options (see the file `src/enums/default-opt.js`), which can also be overwritten in the passed `opt` property/attribute.\n\nHelper functionalities:\n\nThe `eox-chart` automatically emits mouse/pointer events from the Vega-Lite chart. See below for the emitted events.\nFor working with base64 encoded `spec` or `dataValues` attributes, `eox-chart` exports two helper methods: `base64EncodeSpec` (encoding), `parseSpec` (decoding)."
+        },
+        {
+          "kind": "variable",
+          "name": "EOxFeedback",
+          "type": {
+            "text": "object"
+          },
+          "default": "{ name: \"EOxFeedback\", tagName: \"eox-a2ui-element\", targetTagName: \"eox-feedback\", events: [\"close\", \"submit\", \"eox:activity\"], schema: z.object({ /** The endpoint to send the feedback to as POST message. */ endpoint: z.string().optional(), /** If provided, the element will not be styled with EOX styles. */ unstyled: z.string().optional(), /** The JSON schema for the feedback form (option). Requires `eox-jsonform` to be imported. */ schema: z.any().optional(), }), }",
+          "description": "The `eox-feedback` element provides a modal dialog for collecting user feedback.\nIt supports screenshot capture, customizable endpoint, and flexible styling.\nThe feedback modal (`<eox-feedback></eox-feedback>`) can be included in the DOM\ndirectly or via a floating button (`<eox-feedback-button></eox-feedback-button>`),\nwhich can be positioned in any corner of the viewport.\n\nOn submit, the element sends a `POST` request with `FormData` to the configured\n`endpoint`. The payload includes the feedback message (or custom form fields when\nusing a `schema`), the current page URL, the browser's user agent, screen resolution and optionally\na screenshot file. This makes it straightforward to connect to any backend — for\nexample a service that creates issues in a Git platform (GitLab, GitHub, …), sends\nnotifications, or stores feedback in a database.\n\nThe backend only needs to accept a `multipart/form-data` POST request, extract the\nfields and the optional file attachment, and then forward them to whatever system\nyou use for tracking or processing feedback. Because all authentication and API\ntokens live on the server side, the browser never sees sensitive credentials.\nTypical backend responsibilities include input sanitization, CORS configuration to\nrestrict which origins may submit feedback, and mapping the received fields into the\nformat expected by the target system (e.g. composing an issue title and body, or\nbuilding an email)."
         },
         {
           "kind": "variable",
@@ -6154,12 +6145,21 @@
         },
         {
           "kind": "variable",
+          "name": "EOxGeosearch",
+          "type": {
+            "text": "object"
+          },
+          "default": "{ name: \"EOxGeosearch\", tagName: \"eox-a2ui-element\", targetTagName: \"eox-geosearch\", events: [\"geosearchSelect\", \"eox:activity\"], schema: z.object({ /** The OpenCage API endpoint to use for the search, including the key but without the query parameter. */ endpoint: z.string().optional(), /** Query selector of an `eox-map` (`String`, passed as an attribute or property) or an `eox-map` DOM element (`HTMLElement`, passed as property) */ for: z.any().optional(), /** The name of the query parameter to use for the search query in the endpoint URI. */ queryParameter: z.string().optional(), /** Whether or not to enable button mode, which hides and shows the input field similar to how a modal works. */ button: z.boolean().optional(), /** Set a custom interval for the debounce function. */ interval: z.number().optional(), /** Enables a smaller version of the button for use in map controls. */ small: z.boolean().optional(), /** Which text to use for the button if it is enabled. */ label: z.string().optional(), /** The direction of the search input relative to the button, with the following options: - `left` - `top` - `right` - `bottom` */ direction: z.string().optional(), /** The direction of the results box relative to the input, with the following options: - `left` - `top` - `right` - `bottom` */ resultsDirection: z.string().optional(), /** Render the element without additional styles */ unstyled: z.boolean().optional(), /** Svg used as loading indicator */ loaderSvg: z.string().optional(), /** Geographic extent to limit search results in the format \"minLon,minLat,maxLon,maxLat\". This corresponds to OpenCage API\\'s bounds parameter. Example: \"-0.563160,51.280430,0.278970,51.683979\" */ extent: z.string().optional(), /** Tooltip text to display on the search button/input (uses BeerCSS tooltip). */ tooltip: z.string().optional(), /** Direction of the tooltip relative to the button. Options: \"top\", \"bottom\", \"left\", \"right\" Default: \"left\" */ tooltipDirection: z.string().optional(), /** Additional parameters to add to the query string as key-value pairs. Example: { language: \"en\", limit: 10, countrycode: \"us\" } */ params: z.any().optional(), /** */ eoxMap: z.any().optional(), }), }",
+          "description": "`eox-geosearch` provides a flexible geocoding and location search interface using the OpenCage API.\nIt can be used standalone or integrated with `eox-map` for interactive map zooming and result visualization.\n\nMain features:\n- Search for locations using OpenCage API\n- Integrate with `eox-map` for zooming to results\n- Customizable loader SVG\n- Geographic extent limiting\n- Tooltip support\n- Additional OpenCage API parameters via args\n- Button mode for compact UI\n- Flexible alignment and direction options"
+        },
+        {
+          "kind": "variable",
           "name": "EOxLayout",
           "type": {
             "text": "object"
           },
           "default": "{ name: \"EOxLayout\", tagName: \"eox-a2ui-element\", targetTagName: \"eox-layout\", events: [], schema: z.object({ /** Width of each grid column (e.g., \"200px\", \"1fr\"). */ \"column-width\": z.string().optional(), /** If present, the layout will automatically fill available space. */ \"fill-grid\": z.boolean().optional(), /** Gap between layout items in pixels. */ gap: z.string().optional(), /** Height of each grid row (e.g., \"100px\", \"1fr\"). */ \"row-height\": z.string().optional(), /** The breakpoints for small/medium/large screens (in pixel). */ mediaBreakpoints: z.array(z.any()).optional(), }), }",
-          "description": "The `eox-layout` element provides a flexible grid-based layout system for web applications, based on a 12x12 grid. It consists of two elements:\n- `eox-layout`: the container holding all layout items\n- `eox-layout-item`: the individual items placed on the grid, with defined x/y coordinates and w(idth)/h(eight) dimensions\n\n## Usage\nPlace `<eox-layout></eox-layout>` in your application and add `<eox-layout-item></eox-layout-item>` children to define grid items.\n\n- `x`, `y`: zero-indexed coordinates for grid placement\n- `w`, `h`: width and height (can be single value or three values for small/medium/large screens, separated by `/`)\n- `gap`: spacing between items\n- `row-height`, `column-width`: control grid slot size\n- `fill-grid`: automatically fills available space\n\n## Responsive Layout\nBy providing three values for `x`, `y`, `w`, or `h`, items can be rendered differently on small, medium, and large screens.\n\n## Story Examples\n- Basic grid usage with positioned items\n- Full 12x12 grid visualization\n- Gap and padding demonstration\n- Overflow and scroll behavior\n- Fill-grid for auto layout\n- Responsive layouts for different screen sizes"
+          "description": "The `eox-layout` element provides a flexible grid-based layout system for web applications, based on a 12x12 grid. It consists of two elements:\n- `eox-layout`: the container holding all layout items\n- `eox-layout-item`: the individual items placed on the grid, with defined x/y coordinates and w(idth)/h(eight) dimensions\n\n## Usage\nPlace `<eox-layout></eox-layout>` in your application and add `<eox-layout-item></eox-layout-item>` children to define grid items.\n\n- `x`, `y`: zero-indexed coordinates for grid placement\n- `w`, `h`: width and height (can be single value or three values for small/medium/large screens, separated by `/`)\n- `gap`: spacing between items\n- `row-height`, `column-width`: control grid slot size\n- `fill-grid`: automatically fills available space\n- `container-type: inline-size` is enabled on `:host` so `eox-layout-item` breakpoints respond to container width\n\n## CSS Custom Properties\n- `--eox-layout-columns`: override `grid-template-columns` (e.g. for custom clamped sidebar tracks)\n- `--eox-layout-rows`: override `grid-template-rows`\n\n## Responsive Layout\nBy providing three values for `x`, `y`, `w`, or `h`, items can be rendered differently on small, medium, and large container widths.\nSetting `h=\"auto\"` on an `eox-layout-item` sizes the item to its content height (`align-self: start`) rather than spanning fixed grid rows.\n\n## Story Examples\n- Basic grid usage with positioned items\n- Full 12x12 grid visualization\n- Gap and padding demonstration\n- Overflow and scroll behavior\n- Fill-grid for auto layout\n- Responsive layouts for different screen sizes"
         },
         {
           "kind": "variable",
@@ -6177,16 +6177,7 @@
             "text": "object"
           },
           "default": "{ name: \"EOxMap\", tagName: \"eox-a2ui-element\", targetTagName: \"eox-map\", events: [ \"clusterSelect\", \"loadend\", \"mapmounted\", \"resize\", \"select\", \"layerschanged\", \"eox:activity\", ], schema: z.object({ /** Gets the current configuration of the map. */ config: z.any().optional(), /** Gets the current center coordinates of the map. */ center: z.array(z.any()).optional(), /** Gets the current layers of the map */ layers: z.array(z.any()).optional(), /** Gets the current zoom level of the map. */ zoom: z.number().optional(), /** Gets the current animation options. */ animationOptions: z.any().optional(), /** Gets the current map controls. */ controls: z.any().optional(), /** Object to store various map interactions (e.g., drag, zoom). */ interactions: z.any().optional(), /** Gets the current center of the map in longitude and latitude. */ lonLatCenter: z.array(z.any()).optional(), /** Gets the current extent of the map in longitude and latitude. */ lonLatExtent: z.array(z.any()).optional(), /** Gets the current scroll interaction state. */ preventScroll: z.boolean().optional(), /** Gets the current map projection. */ projection: z.any().optional(), /** Gets the current sync state of the map. */ sync: z.string().optional(), /** Gets the current extent of the map. */ zoomExtent: z.array(z.any()).optional(), /** Gets the current globe configuration properties. */ globeConfig: z.any().optional(), /** Stores the last 2D projection to switch back from globe view. */ last2dProjection: z.any().optional(), /** Gets the openlayer map projection. */ OLprojection: z.any().optional(), /** Sets the Whether the globe is enabled. */ globeEnabled: z.boolean().optional(), /** The OpenLayers map instance. */ map: z.any().optional(), /** Object to store selection interactions for the map. */ selectInteractions: z.any().optional(), /** Object to store map controls (e.g., custom buttons, geolocation). */ mapControls: z.any().optional(), /** The globe instance when using globe projection. todo: define proper type */ globe: z.any().optional(), }), }",
-          "description": "The `eox-map` element is a powerful wrapper around [OpenLayers](https://openlayers.org/) that provides a declarative, highly configurable map element for web applications. It supports a wide range of layer types, sources, controls, and advanced features, making it suitable for interactive mapping, data visualization, and geospatial analysis.\n\n## Basic usage:\n\n```\nimport \"@eox/map\"\n\n<eox-map [...]></eox-map>\n```\n\nSome basic layers, sources and formats are included in the default bundle, for advanced usage it is\nrequired to import the `advancedLayersAndSources` plugin.\n\nIncluded in the base bundle:\n- Formats: `GeoJSON`, `MVT`\n- Layers: `Group`, `Image`, `Tile`, `Vector`, `VectorTile`\n- Sources: `ImageWMS`, `OSM`, `Tile`, `TileWMS`, `Vector`, `VectorTile`, `WMTS`, `XYZ`\n\nIn order to use the rest of the layers and sources provided by OpenLayers, import the plugin as well:\n\n```\nimport \"@eox/map/src/plugins/advancedLayersAndSources\"\nimport \"@eox/map\"\n\n<eox-map [...]></eox-map>\n```\nIncluded in the advanced plugin bundle:\n- Layers:\n  - All OpenLayers layer types\n  - [`STAC`](https://github.com/m-mohr/ol-stac)\n- Sources:\n  - All OpenLayers source types\n  - [`WMTSCapabilities`](https://github.com/EOX-A/EOxElements/tree/main/elements/map/src/custom/sources/WMTSCapabilities.ts)\n- Reprojection through [proj4](https://github.com/proj4js/proj4js)\n\nFor usage and story examples, see the Storybook stories in `/elements/map/stories`.\n\n## Features\n\n- **Layer Support:** Easily add and configure layers such as Tile, Vector, VectorTile, Image, Group, and advanced types like STAC, GeoTIFF, MapboxStyle, and FlatGeoBuf. Layers are passed via the `layers` property as an array of configuration objects.\n- **Source Formats:** Supports GeoJSON, MVT, OSM, TileWMS, WMTS, XYZ, ImageWMS, and more. Advanced sources (e.g., WMTSCapabilities) are available via plugin import.\n- **Controls:** Add built-in or custom controls (Zoom, Geolocation, LoadingIndicator, etc.) using the `controls` property. Controls can be configured with `position`, `target`, and `orientation` for flexible UI layouts. Developers can also inject custom HTML tools via Shadow DOM `<slot>`s mapped to specific regions.\n- **Responsive Design:** The map emits a `resize` event providing current dimensions and a mobile breakpoint flag (`isSmall`), allowing dynamic adjustment of control layouts and map properties.\n- **Interactions:** Enable feature selection, hover, click, cluster-explode, and highlight interactions. Interactions are configured per layer and can trigger custom events.\n- **Tooltips:** Built-in tooltip support via `<eox-map-tooltip></eox-map-tooltip>`, with options for property transformation, custom tooltips, and pixel/band value display for raster layers.\n- **Layer Groups:** Organize layers into groups for complex compositions and hierarchical management.\n- **Animations:** Animate view changes (zoom, center, extent) using the `animationOptions` property.\n- **Projection & Transformation:** Change map projection, register custom projections, and transform coordinates/extents using helper methods.\n- **Sync & Compare:** Synchronize multiple maps using the `sync` property, and compare maps side-by-side with `<eox-map-compare>`.\n- **Config Object:** Pass a configuration object for advanced map setup and dynamic updates.\n- **Scroll Prevention:** Prevent scroll/drag interactions for embedded maps using the `preventScroll` property.\n- **Globe View:** Interactive 3D globe by using \"globe\" projection property. Configure via the `globeConfig` object.\n\n## Events\n\n- `clusterSelect`: Fired when a cluster is selected.\n- `loadend`: Fired when the map has finished loading.\n- `mapmounted`: Fired when the map is successfully mounted.\n- `select`: Fired when a feature is selected.\n- `layerschanged`: Fired when the layers have been changed.\n\n## Methods\n\n- `registerProjection`, `registerProjectionFromCode`: Register custom or EPSG projections.\n- `getLayerById`, `getFlatLayersArray`: Retrieve layers by ID or as a flat array.\n- `addOrUpdateLayer`, `removeInteraction`, `removeSelect`, `removeControl`: Manage layers and interactions programmatically.\n- `parseFeature`: Parses a feature from the input data.\n- `parseTextToFeature`: Parses text into a feature.\n\nUsage: `document.querySelector(\"eox-map\").registerProjection([...]);`\n\n## Additional Helper Methods\n\n- `buffer`: Applies a buffer around an extent\n- `transform`, `transformExtent`: Transform coordinates and extents between projections.\n\nUsage: `import { buffer, transform, transformExtent } from \"@eox/map\";`"
-        },
-        {
-          "kind": "variable",
-          "name": "EOxStacinfo",
-          "type": {
-            "text": "object"
-          },
-          "default": "{ name: \"EOxStacinfo\", tagName: \"eox-a2ui-element\", targetTagName: \"eox-stacinfo\", events: [\"loaded\", \"click:link\", \"eox:activity\"], schema: z.object({ /** Whether to allow HTML in the property display */ allowHtml: z.boolean().optional(), /** Whether to use unstyled mode */ unstyled: z.boolean().optional(), /** The identifier for the STAC resource to fetch */ for: z.string().optional(), /** Keys of properties to display in the header */ header: z.array(z.any()).optional(), /** Keys of properties to display to display as tags */ tags: z.array(z.any()).optional(), /** Keys of properties to display to display in the main body */ body: z.array(z.any()).optional(), /** Keys of properties to display in the featured section */ featured: z.array(z.any()).optional(), /** Keys of properties to display in the footer */ footer: z.array(z.any()).optional(), /** The state object containing the fetched STAC information */ stacInfo: z.array(z.any()).optional(), /** The state object containing the parsed STAC properties */ stacProperties: z.array(z.any()).optional(), }), }",
-          "description": "### Introduction\nWorking with STAC catalogs, collections and items often times requires\nto fetch a JSON file, parse its contents and display some of its fields\nin some formatted way. To make these steps reusable, the `eox-stacinfo`\nelement offers a set of functionalities:\n- **automatically fetch a STAC file** as soon as the element loads\n- offer a **property whitelist** functionality to choose which properties to display\n- display the properties in **configurable sections** (header, body, featured, footer)\n- allow to **override** any property display for application-specific custom needs\n\nThe use case for this element is alongside a map which displays STAC files\nor in a catalog browsing scenario where a quick look at the most important properties\nis needed.\n\n#### Technology\nUnder the hood, this element uses [stac-fields](https://github.com/stac-utils/stac-fields) for parsing and pre-formatting properties.\n\n#### Usage\nPlace `<eox-stacinfo></eox-stacinfo>` in your application and set the `for` property to a valid STAC resource URL. The element will fetch the file and display its properties in configurable sections.\n\nEach section (`header`, `tags`, `body`, `featured`, `footer`) accepts an array of strings (property keys) or `Filter` objects. These can be passed as properties or stringified JSON attributes.\n\nA `Filter` object has the following structure:\n```javascript\n{\n  key: \"links\",\n  filter: (link) => {\n    // Return true/false to include/exclude items from a list (e.g. assets, links)\n    return link.rel === \"example\";\n  }\n}\n```\n\nSections:\n- `header`: Array of property keys or Filters to display at the top\n- `tags`: Array of property keys or Filters to display as tags\n- `body`: Array of property keys or Filters for the main content\n- `featured`: Array of property keys or Filters for prominent display\n- `footer`: Array of property keys or Filters for the bottom section\n\n#### Customization\n- **Slots**: You can override the default rendering of any property by providing a slot with the property name. This enables advanced customization and integration with application-specific UI.\n- **Unstyled mode**: By setting the `unstyled` property, only minimal styles are applied, allowing for full custom styling and integration into different design systems."
+          "description": "The `eox-map` element is a powerful wrapper around [OpenLayers](https://openlayers.org/) that provides a declarative, highly configurable map element for web applications. It supports a wide range of layer types, sources, controls, and advanced features, making it suitable for interactive mapping, data visualization, and geospatial analysis.\n\n## Basic usage:\n\n```\nimport \"@eox/map\"\n\n<eox-map [...]></eox-map>\n```\n\nSome basic layers, sources and formats are included in the default bundle, for advanced usage it is\nrequired to import the `advancedLayersAndSources` plugin.\n\nIncluded in the base bundle:\n- Formats: `GeoJSON`, `MVT`\n- Layers: `Group`, `Image`, `Tile`, `Vector`, `VectorTile`\n- Sources: `ImageWMS`, `OSM`, `Tile`, `TileWMS`, `Vector`, `VectorTile`, `WMTS`, `XYZ`\n\nIn order to use the rest of the layers and sources provided by OpenLayers, import the plugin as well:\n\n```\nimport \"@eox/map/src/plugins/advancedLayersAndSources\"\nimport \"@eox/map\"\n\n<eox-map [...]></eox-map>\n```\nIncluded in the advanced plugin bundle:\n- Layers:\n  - All OpenLayers layer types\n  - [`STAC`](https://github.com/m-mohr/ol-stac)\n- Sources:\n  - All OpenLayers source types\n  - [`WMTSCapabilities`](https://github.com/EOX-A/EOxElements/tree/main/elements/map/src/custom/sources/WMTSCapabilities.ts)\n- Reprojection through [proj4](https://github.com/proj4js/proj4js)\n\nFor usage and story examples, see the Storybook stories in `/elements/map/stories`.\n\n## Features\n\n- **Layer Support:** Easily add and configure layers such as Tile, Vector, VectorTile, Image, Group, and advanced types like STAC, GeoTIFF, MapboxStyle, and FlatGeoBuf. Layers are passed via the `layers` property as an array of configuration objects.\n- **Source Formats:** Supports GeoJSON, MVT, OSM, TileWMS, WMTS, XYZ, ImageWMS, and more. Advanced sources (e.g., WMTSCapabilities) are available via plugin import.\n- **Controls:** Add built-in or custom controls (Zoom, Geolocation, LoadingIndicator, etc.) using the `controls` property. Controls can be configured with `position`, `target`, and `orientation` for flexible UI layouts. Developers can also inject custom HTML tools via Shadow DOM `<slot>`s mapped to specific regions.\n- **Responsive Design:** The map emits a `resize` event providing current dimensions and a mobile breakpoint flag (`isSmall`), allowing dynamic adjustment of control layouts and map properties.\n- **Interactions:** Enable feature selection, hover, click, cluster-explode, and highlight interactions. Interactions are configured per layer and can trigger custom events.\n- **Tooltips:** Built-in tooltip support via `<eox-map-tooltip></eox-map-tooltip>`, with options for property transformation, custom tooltips, and pixel/band value display for raster layers.\n- **Layer Groups:** Organize layers into groups for complex compositions and hierarchical management.\n- **Animations:** Animate view changes (zoom, center, extent) using the `animationOptions` property.\n- **Projection & Transformation:** Change map projection, register custom projections, and transform coordinates/extents using helper methods.\n- **Sync & Compare:** Synchronize multiple maps using the `sync` property, and compare maps side-by-side with `<eox-map-compare>`.\n- **Config Object:** Pass a configuration object for advanced map setup and dynamic updates.\n- **Scroll Prevention:** Prevent scroll/drag interactions for embedded maps using the `preventScroll` property.\n- **Globe View:** Interactive 3D globe by importing `@eox/map/src/plugins/globe` (or `dist/eox-map-globe.js`) and using the `\"globe\"` projection property. Configure via the `globeConfig` object.\n\n## Events\n\n- `clusterSelect`: Fired when a cluster is selected.\n- `loadend`: Fired when the map has finished loading.\n- `mapmounted`: Fired when the map is successfully mounted.\n- `select`: Fired when a feature is selected.\n- `layerschanged`: Fired when the layers have been changed.\n\n## Methods\n\n- `registerProjection`, `registerProjectionFromCode`: Register custom or EPSG projections.\n- `getLayerById`, `getFlatLayersArray`: Retrieve layers by ID or as a flat array.\n- `addOrUpdateLayer`, `removeInteraction`, `removeSelect`, `removeControl`: Manage layers and interactions programmatically.\n- `parseFeature`: Parses a feature from the input data.\n- `parseTextToFeature`: Parses text into a feature.\n\nUsage: `document.querySelector(\"eox-map\").registerProjection([...]);`\n\n## Additional Helper Methods\n\n- `buffer`: Applies a buffer around an extent\n- `transform`, `transformExtent`: Transform coordinates and extents between projections.\n\nUsage: `import { buffer, transform, transformExtent } from \"@eox/map\";`"
         },
         {
           "kind": "variable",
@@ -6196,6 +6187,15 @@
           },
           "default": "{ name: \"EOxStorytelling\", tagName: \"eox-a2ui-element\", targetTagName: \"eox-storytelling\", events: [\"init\", \"changed\", \"upload:file\", \"eox:activity\"], schema: z.object({ /** Markdown Content */ markdown: z.string().optional(), /** Markdown Content URL */ markdownURL: z.string().optional(), /** Enable or disable navigation */ showNav: z.boolean().optional(), /** Enable or disable editor */ showEditor: z.any().optional(), /** Enable or disable hero scroll indicator */ showHeroScrollIndicator: z.boolean().optional(), /** Enable or disable map loading indicator by default */ showMapLoadingIndicator: z.boolean().optional(), /** Renders the element without a shadow root */ noShadow: z.boolean().optional(), /** Disable auto save */ disableAutosave: z.boolean().optional(), /** Render the element without additional styles */ unstyled: z.boolean().optional(), /** custom section index */ addCustomSectionIndex: z.number().optional(), /** Selected custom element object */ selectedCustomElement: z.any().optional(), /** List of items in navigation */ nav: z.array(z.any()).optional(), }), }",
           "description": "The `eox-storytelling` element enables the creation of interactive, multimedia-rich stories using Markdown and custom sections. It supports advanced features such as slot-based content, remote Markdown loading, and custom initialization logic via events.\n\n## Usage\nPlace `<eox-storytelling></eox-storytelling>` in your application and pass Markdown content via the `markdown` property, slot, or a remote URL using the `markdown-url` property. The component automatically renders the story, including custom sections such as maps, images, and videos, using extended Markdown syntax and HTML comments for configuration.\n\n## Features\n- **Markdown Rendering:** Supports standard and extended Markdown syntax for rich story content.\n- **Slot Content:** Accepts Markdown via slot for flexible content injection.\n- **Remote Markdown:** Loads Markdown from external URLs for dynamic stories.\n- **Custom Sections:** Add maps, images, videos, and more using HTML comment configuration.\n- **Events:** Emits events such as `init` for custom initialization logic (e.g., map projection setup).\n\n## Custom Markdown Extensions\nIn order to add custom functionality to the Markdown rendering, include HTML comments with a specific syntax: `<!--{ key=\"value\" }-->`. Here are some of the supported extensions:\n- **Section Configuration:** Define sections with attributes like `as`, `id`, `class`, `style`, and more.\n- **Hero Section:** Create a full-screen hero section using `#` (Header 1) with additional attributes for images or videos.\n- **Navigation Control:** Use the `nav` attribute to control the visibility of the navigation menu.\n- **Custom Attributes:** Use HTML comments to define attributes for sections, such as `as`, `class`, `style`, and more.\n\nRead the [Markdown with Tour story](./?path=/story/elements-eox-storytelling--markdown-tour) for a comprehensive guide on using Markdown extensions."
+        },
+        {
+          "kind": "variable",
+          "name": "EOxStacinfo",
+          "type": {
+            "text": "object"
+          },
+          "default": "{ name: \"EOxStacinfo\", tagName: \"eox-a2ui-element\", targetTagName: \"eox-stacinfo\", events: [\"loaded\", \"click:link\", \"eox:activity\"], schema: z.object({ /** Whether to allow HTML in the property display */ allowHtml: z.boolean().optional(), /** Whether to use unstyled mode */ unstyled: z.boolean().optional(), /** The identifier (URL) for the STAC resource to fetch, or a STAC record object directly */ for: z.any().optional(), /** An already-fetched STAC JSON object/record (or stringified JSON attribute) to parse and display directly without fetching */ data: z.any().optional(), /** Keys of properties to display in the header */ header: z.array(z.any()).optional(), /** Keys of properties to display to display as tags */ tags: z.array(z.any()).optional(), /** Keys of properties to display to display in the main body */ body: z.array(z.any()).optional(), /** Keys of properties to display in the featured section */ featured: z.array(z.any()).optional(), /** Keys of properties to display in the footer */ footer: z.array(z.any()).optional(), /** The state object containing the fetched STAC information */ stacInfo: z.array(z.any()).optional(), /** The state object containing the parsed STAC properties */ stacProperties: z.array(z.any()).optional(), }), }",
+          "description": "### Introduction\nWorking with STAC catalogs, collections and items often times requires\nto fetch a JSON file, parse its contents and display some of its fields\nin some formatted way. To make these steps reusable, the `eox-stacinfo`\nelement offers a set of functionalities:\n- **automatically fetch a STAC file** as soon as the element loads\n- offer a **property whitelist** functionality to choose which properties to display\n- display the properties in **configurable sections** (header, body, featured, footer)\n- allow to **override** any property display for application-specific custom needs\n\nThe use case for this element is alongside a map which displays STAC files\nor in a catalog browsing scenario where a quick look at the most important properties\nis needed.\n\n#### Technology\nUnder the hood, this element uses [stac-fields](https://github.com/stac-utils/stac-fields) for parsing and pre-formatting properties.\n\n#### Usage\nPlace `<eox-stacinfo></eox-stacinfo>` in your application and set the `for` property to a valid STAC resource URL, or pass an already-fetched STAC JSON record directly via the `data` property/stringified JSON attribute (or as an object to `for`) to avoid client-side `fetch()`. The element will parse the STAC resource and display its properties in configurable sections.\n\nEach section (`header`, `tags`, `body`, `featured`, `footer`) accepts an array of strings (property keys) or `Filter` objects. These can be passed as properties or stringified JSON attributes.\n\nA `Filter` object has the following structure:\n```javascript\n{\n  key: \"links\",\n  filter: (link) => {\n    // Return true/false to include/exclude items from a list (e.g. assets, links)\n    return link.rel === \"example\";\n  }\n}\n```\n\nSections:\n- `header`: Array of property keys or Filters to display at the top\n- `tags`: Array of property keys or Filters to display as tags\n- `body`: Array of property keys or Filters for the main content\n- `featured`: Array of property keys or Filters for prominent display\n- `footer`: Array of property keys or Filters for the bottom section\n\n#### Customization\n- **Slots**: You can override the default rendering of any property by providing a slot with the property name. This enables advanced customization and integration with application-specific UI.\n- **Unstyled mode**: By setting the `unstyled` property, only minimal styles are applied, allowing for full custom styling and integration into different design systems."
         },
         {
           "kind": "variable",
@@ -6221,7 +6221,7 @@
           "type": {
             "text": "object"
           },
-          "default": "{ name: \"EOxA2uiElement\", tagName: \"eox-a2ui-element\", targetTagName: \"eox-a2ui-element\", events: [\"eventName\"], schema: z.object({ /** */ controller: z.any().optional(), /** */ map: z.any().optional(), /** */ _elementRef: z.any().optional(), /** */ _appliedProps: z.any().optional(), }), }",
+          "default": "{ name: \"EOxA2uiElement\", tagName: \"eox-a2ui-element\", targetTagName: \"eox-a2ui-element\", events: [\"eventName\"], schema: z.object({ /** */ componentType: z.any().optional(), /** */ componentId: z.any().optional(), /** */ componentModel: z.any().optional(), /** */ surfaceModel: z.any().optional(), /** */ surfaceComponents: z.any().optional(), /** */ controller: z.any().optional(), /** */ map: z.any().optional(), /** */ _elementRef: z.any().optional(), /** */ _appliedProps: z.any().optional(), }), }",
           "description": "A2UI wrapper for eox-a2ui-element"
         },
         {
@@ -6239,7 +6239,7 @@
           "type": {
             "text": "array"
           },
-          "default": "[ EOxChart, EOxDrawtools, EOxFeedback, EOxGeosearch, EOxItemfilter, EOxJsonform, EOxLayercontrol, EOxLayout, EOxLayoutItem, EOxMap, EOxStacinfo, EOxStorytelling, EOxTimecontrol, EOxTour, EOxA2uiElement, EOxA2uiWrapper, ]"
+          "default": "[ EOxDrawtools, EOxItemfilter, EOxJsonform, EOxChart, EOxFeedback, EOxLayercontrol, EOxGeosearch, EOxLayout, EOxLayoutItem, EOxMap, EOxStorytelling, EOxStacinfo, EOxTimecontrol, EOxTour, EOxA2uiElement, EOxA2uiWrapper, ]"
         }
       ],
       "exports": [
@@ -6253,33 +6253,9 @@
         },
         {
           "kind": "js",
-          "name": "EOxChart",
-          "declaration": {
-            "name": "EOxChart",
-            "module": "a2ui/src/generated-catalog.js"
-          }
-        },
-        {
-          "kind": "js",
           "name": "EOxDrawtools",
           "declaration": {
             "name": "EOxDrawtools",
-            "module": "a2ui/src/generated-catalog.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "EOxFeedback",
-          "declaration": {
-            "name": "EOxFeedback",
-            "module": "a2ui/src/generated-catalog.js"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "EOxGeosearch",
-          "declaration": {
-            "name": "EOxGeosearch",
             "module": "a2ui/src/generated-catalog.js"
           }
         },
@@ -6301,9 +6277,33 @@
         },
         {
           "kind": "js",
+          "name": "EOxChart",
+          "declaration": {
+            "name": "EOxChart",
+            "module": "a2ui/src/generated-catalog.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "EOxFeedback",
+          "declaration": {
+            "name": "EOxFeedback",
+            "module": "a2ui/src/generated-catalog.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "EOxLayercontrol",
           "declaration": {
             "name": "EOxLayercontrol",
+            "module": "a2ui/src/generated-catalog.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "EOxGeosearch",
+          "declaration": {
+            "name": "EOxGeosearch",
             "module": "a2ui/src/generated-catalog.js"
           }
         },
@@ -6333,17 +6333,17 @@
         },
         {
           "kind": "js",
-          "name": "EOxStacinfo",
+          "name": "EOxStorytelling",
           "declaration": {
-            "name": "EOxStacinfo",
+            "name": "EOxStorytelling",
             "module": "a2ui/src/generated-catalog.js"
           }
         },
         {
           "kind": "js",
-          "name": "EOxStorytelling",
+          "name": "EOxStacinfo",
           "declaration": {
-            "name": "EOxStorytelling",
+            "name": "EOxStacinfo",
             "module": "a2ui/src/generated-catalog.js"
           }
         },
