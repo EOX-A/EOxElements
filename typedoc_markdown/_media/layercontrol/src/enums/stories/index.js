@@ -695,7 +695,7 @@ export const STORIES_LAYER_SEE = {
   type: "WebGLTile",
   style: STYLES_LAYER_SEE,
   properties: {
-    id: Symbol(),
+    id: "solar-energy-cog-example",
     title: "Solar Energy COG Example",
     layerConfig: LAYERCONFIG_LAYER_SEE,
   },

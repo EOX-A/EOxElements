@@ -163,7 +163,7 @@ export class EOxLayerControlLayerList extends LitElement {
               (layer) => layer,
               (layer) => html`
                 <li
-                  data-layer="${layer.get(this.idProperty)}"
+                  data-layer="${String(layer.get(this.idProperty) ?? "")}"
                   data-type="${getLayerType(layer, this.map)}"
                   class="square"
                 >
