@@ -754,7 +754,7 @@ export class EOxMcpApp extends LitElement {
                     --surface-container-lowest,
                     var(--surface, var(--color-background-primary, #ffffff))
                   )
-                  82%,
+                  88%,
                 transparent
               );
               backdrop-filter: blur(12px);
@@ -776,13 +776,13 @@ export class EOxMcpApp extends LitElement {
               display: flex;
               align-items: center;
               justify-content: space-between;
-              gap: 8px;
+              gap: 6px;
               width: 100%;
-              padding: 7px 10px;
+              padding: 5px 8px;
               border: none;
               background: transparent;
               color: inherit;
-              font-size: 12px;
+              font-size: 11px;
               font-weight: 600;
               font-family: inherit;
               line-height: 1.2;
@@ -812,9 +812,10 @@ export class EOxMcpApp extends LitElement {
             .eox-mcp-layercontrol {
               --item-hover-color: transparent;
               width: 100%;
-              max-height: calc(100% - 34px);
+              max-height: calc(100% - 28px);
               overflow: auto;
-              padding: 6px 8px;
+              padding: 4px 6px;
+              font-size: 12px;
               color: inherit;
               background: transparent;
               box-sizing: border-box;
@@ -832,7 +833,7 @@ export class EOxMcpApp extends LitElement {
               --a2ui-card-background: transparent;
               --a2ui-card-box-shadow: none;
               --a2ui-card-margin: 0;
-              --a2ui-card-padding: 12px;
+              --a2ui-card-padding: 8px 10px;
             }
             eox-a2ui-wrapper a2ui-surface,
             eox-a2ui-wrapper eox-a2ui-element,
@@ -876,7 +877,8 @@ export class EOxMcpApp extends LitElement {
             }
             eox-a2ui-wrapper eox-map-workspace eox-layercontrol {
               --item-hover-color: transparent;
-              padding: 8px;
+              padding: 4px 6px;
+              font-size: 12px;
             }
             eox-a2ui-wrapper
               eox-map-workspace

@@ -15,7 +15,7 @@ const WORKSPACE_RESPONSIVE_CSS = `
       var(
         --surface-container-lowest,
         var(--surface, var(--color-background-primary, #ffffff))
-      ) 82%,
+      ) 88%,
       transparent
     );
     backdrop-filter: blur(12px);
@@ -40,13 +40,13 @@ const WORKSPACE_RESPONSIVE_CSS = `
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
     width: 100%;
-    padding: 7px 10px;
+    padding: 5px 8px;
     border: none;
     border-bottom: 1px solid var(--outline-variant, rgba(148, 163, 184, 0.25));
     border-radius: 0;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     font-family: inherit;
     line-height: 1.2;
@@ -67,7 +67,7 @@ const WORKSPACE_RESPONSIVE_CSS = `
       var(
         --surface-container-lowest,
         var(--surface, var(--color-background-primary, #ffffff))
-      ) 82%,
+      ) 88%,
       transparent
     );
     backdrop-filter: blur(12px);
