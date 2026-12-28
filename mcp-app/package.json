@@ -50,12 +50,12 @@
     "prepack": "npm run types:generate",
     "preview": "vite --config vite.preview.config.js",
     "test": "node --test test/*.test.js",
-    "types:generate": "tsc --project tsconfig.build.json || true"
+    "types:generate": "tsc --project tsconfig.build.json"
   },
   "author": "EOX",
   "license": "MIT",
   "dependencies": {
-    "@modelcontextprotocol/ext-apps": "^1.7.0",
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
     "lit": "^3.0.0"
   },
   "peerDependencies": {
@@ -64,6 +64,7 @@
     "@eox/layercontrol": "*",
     "@eox/map": "*",
     "@eox/stacinfo": "*",
+    "@modelcontextprotocol/client": "^2.0.0",
     "lit": "^3.0.0"
   },
   "peerDependenciesMeta": {

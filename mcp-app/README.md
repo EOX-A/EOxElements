@@ -200,7 +200,7 @@ export default defineConfig({
 MCP servers serving `ui://` resources must declare allowed origins in `_meta.ui.csp`. Use `buildEoxCspMeta(extraOrigins?)` on your server:
 
 ```javascript
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpServer } from "@modelcontextprotocol/server";
 import { registerAppResource } from "@modelcontextprotocol/ext-apps/server";
 import {
   buildEoxCspMeta,
@@ -277,4 +277,3 @@ Open `http://localhost:5173` to test:
 5. **`@eox/elements-mcp-server` `ui://eox-elements/preview`**
 
 The preview host uses the official `@modelcontextprotocol/ext-apps/app-bridge` `AppBridge` and serves the view iframe with an enforced HTTP `Content-Security-Policy` header derived from `buildEoxCspMeta()` (no `'unsafe-eval'`).
-
