@@ -8,7 +8,7 @@
 
 > **CustomMarkdownItState** = `StateCore` & `object`
 
-Defined in: [elements/storytelling/src/types.ts:10](https://github.com/EOX-A/EOxElements/blob/477d5f321f91bbfdaef1964bbd149a98def9ff1e/elements/storytelling/src/types.ts#L10)
+Defined in: [elements/storytelling/src/types.ts:10](https://github.com/EOX-A/EOxElements/blob/1aee1e7a5905e3950ccf0ec2bb5171af6b2d3390/elements/storytelling/src/types.ts#L10)
 
 ## Type Declaration
 
