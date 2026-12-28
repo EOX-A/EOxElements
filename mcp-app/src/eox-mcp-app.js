@@ -669,9 +669,11 @@ export class EOxMcpApp extends LitElement {
             eox-a2ui-wrapper eox-map {
               pointer-events: auto !important;
             }
-            eox-a2ui-wrapper eox-map-workspace eox-layercontrol,
             eox-a2ui-wrapper eox-map-workspace a2ui-card,
-            eox-a2ui-wrapper eox-map-workspace a2ui-basic-card,
+            eox-a2ui-wrapper eox-map-workspace a2ui-basic-card {
+              pointer-events: auto !important;
+            }
+            eox-a2ui-wrapper eox-map-workspace eox-layercontrol,
             eox-a2ui-wrapper
               eox-map-workspace
               > [slot="sidebar"]:not(:has(a2ui-card, a2ui-basic-card)),
@@ -733,7 +735,9 @@ export class EOxMcpApp extends LitElement {
             eox-a2ui-wrapper eox-chart {
               display: block;
               width: 100%;
-              height: 320px;
+              height: auto;
+              min-height: 200px;
+              overflow: hidden;
             }
             .eox-mcp-error-banner {
               position: fixed;

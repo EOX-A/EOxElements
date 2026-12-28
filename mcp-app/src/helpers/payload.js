@@ -413,6 +413,81 @@ export function normalizeA2uiComponents(rawComponents) {
 }
 
 /**
+ * Make a Vega-Lite spec fit cleanly inside a narrow `<eox-map-workspace>` sidebar card
+ * without clipping long titles or colliding X-axis labels.
+ *
+ * @param {unknown} rawSpec
+ * @returns {unknown}
+ */
+function makeSidebarChartSpec(rawSpec) {
+  if (!rawSpec || typeof rawSpec !== "object" || Array.isArray(rawSpec)) {
+    return rawSpec;
+  }
+  const spec = cloneValue(/** @type {Record<string, unknown>} */ (rawSpec));
+  spec.width = "container";
+  if (spec.height === undefined) {
+    spec.height = 180;
+  }
+  if (!spec.autosize) {
+    spec.autosize = { type: "fit", contains: "padding" };
+  }
+  if (typeof spec.title === "string") {
+    spec.title = {
+      text: spec.title,
+      anchor: "start",
+      fontSize: 12,
+      limit: 220,
+    };
+  } else if (
+    spec.title &&
+    typeof spec.title === "object" &&
+    !Array.isArray(spec.title)
+  ) {
+    const titleObj = /** @type {Record<string, unknown>} */ (spec.title);
+    spec.title = {
+      anchor: "start",
+      fontSize: 12,
+      subtitleFontSize: 10,
+      limit: 220,
+      subtitleLimit: 220,
+      ...titleObj,
+    };
+  }
+  if (
+    spec.encoding &&
+    typeof spec.encoding === "object" &&
+    !Array.isArray(spec.encoding)
+  ) {
+    const encoding = /** @type {Record<string, unknown>} */ (spec.encoding);
+    if (
+      encoding.x &&
+      typeof encoding.x === "object" &&
+      !Array.isArray(encoding.x)
+    ) {
+      const xEnc = /** @type {Record<string, unknown>} */ (encoding.x);
+      if (xEnc.axis !== null) {
+        const axisObj =
+          xEnc.axis &&
+          typeof xEnc.axis === "object" &&
+          !Array.isArray(xEnc.axis)
+            ? /** @type {Record<string, unknown>} */ (xEnc.axis)
+            : {};
+        const isCategorical =
+          xEnc.type === "nominal" || xEnc.type === "ordinal";
+        xEnc.axis = {
+          labelOverlap: true,
+          ...(isCategorical && axisObj.labelAngle === undefined
+            ? { labelAngle: -45 }
+            : {}),
+          ...axisObj,
+        };
+      }
+    }
+  }
+  return spec;
+}
+
+/**
  * Normalize an A2UI stream, messages array, or shorthand `components` payload
  * into a standard A2UI v0.9 message stream array.
  *
@@ -539,6 +614,17 @@ export function normalizeA2uiStream(payload) {
       }
     }
 
+    const hasWorkspace = normalizedComponents.some(
+      (c) => c.component === "EOxMapWorkspace",
+    );
+    if (hasWorkspace) {
+      for (const comp of normalizedComponents) {
+        if (comp.component === "EOxChart" && comp.spec !== undefined) {
+          comp.spec = makeSidebarChartSpec(comp.spec);
+        }
+      }
+    }
+
     /** @type {Array<Record<string, unknown>>} */
     const stream = [
       {
@@ -637,7 +723,7 @@ export function normalizeA2uiStream(payload) {
       {
         id: "auto_chart",
         component: "EOxChart",
-        spec: chartCfg.spec,
+        spec: makeSidebarChartSpec(chartCfg.spec),
         ...(chartCfg.dataValues !== undefined
           ? { dataValues: chartCfg.dataValues }
           : {}),
