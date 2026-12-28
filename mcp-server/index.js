@@ -142,6 +142,12 @@ async function main() {
       {
         description: "List available custom element tag names.",
         inputSchema: z.object({}),
+        annotations: {
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false,
+        },
       },
       async () => ({
         content: [
@@ -178,6 +184,12 @@ async function main() {
             .optional()
             .describe("Optional section filter. Default: 'all'"),
         }),
+        annotations: {
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false,
+        },
       },
       async ({ tagName, section = "all" }) => {
         const element = getElementData(tagName);
@@ -241,6 +253,12 @@ async function main() {
         inputSchema: z.object({
           tagName: z.string().describe("e.g. 'eox-map'"),
         }),
+        annotations: {
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false,
+        },
       },
       async ({ tagName }) => {
         const stories = snippetsData.filter((s) => s.element === tagName);

@@ -524,6 +524,12 @@ export function registerEoxUiApp(server, options = {}) {
       description:
         "Render an interactive EOxElements UI inline in the chat (2D OpenLayers map, configurable <eox-layercontrol> with legends/groups/tools, Vega-Lite chart, STAC record card, or A2UI EOxMapWorkspace layout) instead of writing a standalone HTML artifact.",
       inputSchema: RENDER_EOX_UI_INPUT_SCHEMA,
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
       _meta: {
         ui: { resourceUri: EOX_APP_RESOURCE_URI },
         "ui/resourceUri": EOX_APP_RESOURCE_URI,
