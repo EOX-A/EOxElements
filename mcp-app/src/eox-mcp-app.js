@@ -628,7 +628,7 @@ export class EOxMcpApp extends LitElement {
           ${wantsLayerControl && !hasSlottedLc
             ? html`
                 <div
-                  class="eox-mcp-lc-container ${this.layerControlOpen
+                  class="eox-mcp-lc-card ${this.layerControlOpen
                     ? "is-open"
                     : "is-collapsed"}"
                 >
@@ -641,37 +641,59 @@ export class EOxMcpApp extends LitElement {
                       : "Show layer control"}"
                     @click=${this.#toggleLayerControl}
                   >
-                    <svg
-                      class="eox-mcp-lc-icon"
-                      viewBox="0 0 24 24"
-                      width="15"
-                      height="15"
-                      aria-hidden="true"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                      <polyline points="2 17 12 22 22 17"></polyline>
-                      <polyline points="2 12 12 17 22 12"></polyline>
-                    </svg>
-                    <span class="eox-mcp-lc-label">Layers</span>
-                    <svg
-                      class="eox-mcp-lc-chevron"
-                      viewBox="0 0 24 24"
-                      width="14"
-                      height="14"
-                      aria-hidden="true"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <polyline points="6 9 12 15 18 9"></polyline>
-                    </svg>
+                    <span class="eox-mcp-lc-title">
+                      <svg
+                        class="eox-mcp-lc-icon"
+                        viewBox="0 0 24 24"
+                        width="15"
+                        height="15"
+                        aria-hidden="true"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                      </svg>
+                      <span class="eox-mcp-lc-label">Layers</span>
+                    </span>
+                    ${this.layerControlOpen
+                      ? html`
+                          <svg
+                            class="eox-mcp-lc-action-icon"
+                            viewBox="0 0 24 24"
+                            width="14"
+                            height="14"
+                            aria-hidden="true"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                          </svg>
+                        `
+                      : html`
+                          <svg
+                            class="eox-mcp-lc-action-icon"
+                            viewBox="0 0 24 24"
+                            width="14"
+                            height="14"
+                            aria-hidden="true"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                          </svg>
+                        `}
                   </button>
                   <eox-layercontrol
                     class="eox-mcp-layercontrol"
@@ -733,72 +755,81 @@ export class EOxMcpApp extends LitElement {
               width: 100%;
               padding: 8px 0;
             }
-            .eox-mcp-lc-container {
+            .eox-mcp-lc-card {
               position: absolute;
               top: 10px;
               right: 10px;
               z-index: 10;
               display: flex;
               flex-direction: column;
-              align-items: flex-end;
-              gap: 6px;
               max-width: calc(100% - 20px);
               max-height: calc(100% - 20px);
-              pointer-events: none;
+              border-radius: 10px;
+              color: var(--on-surface, var(--color-text-primary, #0f172a));
+              background: color-mix(
+                in srgb,
+                var(
+                    --surface-container-lowest,
+                    var(--surface, var(--color-background-primary, #ffffff))
+                  )
+                  82%,
+                transparent
+              );
+              backdrop-filter: blur(12px);
+              -webkit-backdrop-filter: blur(12px);
+              border: 1px solid
+                var(--outline-variant, rgba(148, 163, 184, 0.35));
+              box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+              box-sizing: border-box;
+              overflow: hidden;
+            }
+            .eox-mcp-lc-card.is-open {
+              width: min(280px, calc(100% - 20px));
+            }
+            .eox-mcp-lc-card.is-collapsed {
+              width: auto;
+              border-radius: 8px;
             }
             .eox-mcp-lc-toggle {
-              pointer-events: auto;
-              display: inline-flex;
+              display: flex;
               align-items: center;
-              gap: 6px;
-              padding: 6px 10px;
-              border-radius: 8px;
+              justify-content: space-between;
+              gap: 8px;
+              width: 100%;
+              padding: 7px 10px;
+              border: none;
+              background: transparent;
+              color: inherit;
               font-size: 12px;
               font-weight: 600;
               font-family: inherit;
               line-height: 1.2;
               cursor: pointer;
-              color: var(--on-surface, var(--color-text-primary, #0f172a));
-              background: var(
-                --surface-container-lowest,
-                var(
-                  --surface,
-                  var(--color-background-primary, rgba(255, 255, 255, 0.94))
-                )
-              );
-              border: 1px solid
-                var(--outline-variant, rgba(148, 163, 184, 0.35));
-              box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
-              transition: border-color 0.15s ease;
+              box-sizing: border-box;
+            }
+            .eox-mcp-lc-card.is-open .eox-mcp-lc-toggle {
+              border-bottom: 1px solid
+                var(--outline-variant, rgba(148, 163, 184, 0.25));
             }
             .eox-mcp-lc-toggle:hover {
-              border-color: var(--outline, rgba(100, 116, 139, 0.6));
+              background: rgba(148, 163, 184, 0.12);
             }
-            .eox-mcp-lc-chevron {
-              transition: transform 0.15s ease;
+            .eox-mcp-lc-title {
+              display: inline-flex;
+              align-items: center;
+              gap: 6px;
             }
-            .eox-mcp-lc-container.is-open .eox-mcp-lc-chevron {
-              transform: rotate(180deg);
+            .eox-mcp-lc-action-icon {
+              opacity: 0.75;
+              flex-shrink: 0;
             }
             .eox-mcp-layercontrol {
-              pointer-events: auto;
-              width: min(280px, calc(100vw - 24px));
-              max-width: 100%;
-              max-height: calc(100% - 40px);
+              width: 100%;
+              max-height: calc(100% - 34px);
               overflow: auto;
-              border-radius: 8px;
               padding: 6px 8px;
-              color: var(--on-surface, var(--color-text-primary, inherit));
-              background: var(
-                --surface-container-lowest,
-                var(
-                  --surface,
-                  var(--color-background-primary, rgba(255, 255, 255, 0.94))
-                )
-              );
-              border: 1px solid
-                var(--outline-variant, rgba(148, 163, 184, 0.35));
-              box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+              color: inherit;
+              background: transparent;
               box-sizing: border-box;
             }
             .eox-mcp-layercontrol[hidden] {
@@ -840,16 +871,12 @@ export class EOxMcpApp extends LitElement {
               eox-map-workspace
               > [slot="right"]:not(:has(a2ui-card, a2ui-basic-card)) {
               pointer-events: auto !important;
-              background: var(
-                --surface-container-lowest,
-                var(--surface, #ffffff)
-              );
+              background: transparent;
               color: var(--on-surface, var(--color-text-primary, #0f172a));
-              border: 1px solid
-                var(--outline-variant, rgba(148, 163, 184, 0.35));
-              border-radius: 10px;
-              padding: 10px;
-              box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+              border: none;
+              border-radius: 0;
+              padding: 8px;
+              box-shadow: none;
               box-sizing: border-box;
             }
             eox-a2ui-wrapper eox-map-workspace eox-layercontrol {

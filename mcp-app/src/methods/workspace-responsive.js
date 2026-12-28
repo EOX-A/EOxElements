@@ -4,52 +4,94 @@ const enhancedWorkspaces = new WeakSet();
 const WORKSPACE_STYLE_ID = "eox-mcp-workspace-responsive";
 
 const WORKSPACE_RESPONSIVE_CSS = `
-  .eox-mcp-ws-toggle {
-    pointer-events: auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 6px 10px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    font-family: inherit;
-    line-height: 1.2;
-    cursor: pointer;
+  .sidebar-left,
+  .sidebar-right {
+    gap: 0 !important;
+    padding: 0 !important;
+    border-radius: 10px;
     color: var(--on-surface, var(--color-text-primary, #0f172a));
-    background: var(
-      --surface-container-lowest,
-      var(--surface, var(--color-background-primary, rgba(255, 255, 255, 0.94)))
+    background: color-mix(
+      in srgb,
+      var(
+        --surface-container-lowest,
+        var(--surface, var(--color-background-primary, #ffffff))
+      ) 82%,
+      transparent
     );
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--outline-variant, rgba(148, 163, 184, 0.35));
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
     box-sizing: border-box;
-    align-self: flex-start;
-    transition: border-color 0.15s ease;
-  }
-  .sidebar-right .eox-mcp-ws-toggle {
-    align-self: flex-end;
-  }
-  .eox-mcp-ws-toggle:hover {
-    border-color: var(--outline, rgba(100, 116, 139, 0.6));
-  }
-  .eox-mcp-ws-toggle-main {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .eox-mcp-ws-chevron {
-    transition: transform 0.15s ease;
-  }
-  .eox-mcp-ws-toggle[aria-expanded="true"] .eox-mcp-ws-chevron {
-    transform: rotate(180deg);
   }
   .sidebar-left.is-collapsed,
   .sidebar-right.is-collapsed {
     width: auto !important;
     max-height: none !important;
     overflow: visible !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .eox-mcp-ws-toggle {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 10px;
+    border: none;
+    border-bottom: 1px solid var(--outline-variant, rgba(148, 163, 184, 0.25));
+    border-radius: 0;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    line-height: 1.2;
+    cursor: pointer;
+    color: var(--on-surface, var(--color-text-primary, #0f172a));
+    background: transparent;
+    box-sizing: border-box;
+    flex-shrink: 0;
+  }
+  .eox-mcp-ws-toggle:hover {
+    background: rgba(148, 163, 184, 0.12);
+  }
+  .is-collapsed .eox-mcp-ws-toggle {
+    width: auto;
+    border-radius: 8px;
+    background: color-mix(
+      in srgb,
+      var(
+        --surface-container-lowest,
+        var(--surface, var(--color-background-primary, #ffffff))
+      ) 82%,
+      transparent
+    );
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--outline-variant, rgba(148, 163, 184, 0.35));
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  }
+  .sidebar-right.is-collapsed .eox-mcp-ws-toggle {
+    align-self: flex-end;
+  }
+  .eox-mcp-ws-toggle-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .eox-mcp-ws-action-icon {
+    opacity: 0.75;
+    flex-shrink: 0;
+  }
+  .eox-mcp-ws-toggle[aria-expanded="true"] .eox-mcp-ws-icon-open {
+    display: none;
+  }
+  .eox-mcp-ws-toggle[aria-expanded="false"] .eox-mcp-ws-icon-close {
+    display: none;
   }
   .sidebar-left.is-collapsed slot,
   .sidebar-right.is-collapsed slot {
@@ -89,17 +131,15 @@ const WORKSPACE_RESPONSIVE_CSS = `
       width: 100% !important;
       max-width: 100% !important;
       max-height: none !important;
-      padding: 0 !important;
       overflow: visible !important;
       pointer-events: auto !important;
-      gap: 8px !important;
     }
     .sidebar-left.is-collapsed,
     .sidebar-right.is-collapsed {
       width: 100% !important;
     }
-    .eox-mcp-ws-toggle,
-    .sidebar-right .eox-mcp-ws-toggle {
+    .is-collapsed .eox-mcp-ws-toggle,
+    .sidebar-right.is-collapsed .eox-mcp-ws-toggle {
       width: 100%;
       align-self: stretch;
     }
@@ -190,12 +230,20 @@ function createSidebarToggleButton(label, extraClass, iconKind) {
   main.appendChild(icon);
   main.appendChild(text);
 
-  const chevron = createSvgIcon("eox-mcp-ws-chevron", [
+  const chevron = createSvgIcon("eox-mcp-ws-action-icon eox-mcp-ws-icon-open", [
     { tag: "polyline", attrs: { points: "6 9 12 15 18 9" } },
   ]);
+  const closeIcon = createSvgIcon(
+    "eox-mcp-ws-action-icon eox-mcp-ws-icon-close",
+    [
+      { tag: "line", attrs: { x1: "18", y1: "6", x2: "6", y2: "18" } },
+      { tag: "line", attrs: { x1: "6", y1: "6", x2: "18", y2: "18" } },
+    ],
+  );
 
   btn.appendChild(main);
   btn.appendChild(chevron);
+  btn.appendChild(closeIcon);
   return btn;
 }
 
