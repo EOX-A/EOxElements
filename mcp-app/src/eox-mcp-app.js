@@ -810,6 +810,7 @@ export class EOxMcpApp extends LitElement {
               transform: rotate(180deg);
             }
             .eox-mcp-layercontrol {
+              --item-hover-color: transparent;
               width: 100%;
               max-height: calc(100% - 34px);
               overflow: auto;
@@ -827,6 +828,11 @@ export class EOxMcpApp extends LitElement {
               height: 540px !important;
               min-height: 540px;
               pointer-events: auto !important;
+              --a2ui-card-border: none;
+              --a2ui-card-background: transparent;
+              --a2ui-card-box-shadow: none;
+              --a2ui-card-margin: 0;
+              --a2ui-card-padding: 12px;
             }
             eox-a2ui-wrapper a2ui-surface,
             eox-a2ui-wrapper eox-a2ui-element,
@@ -869,6 +875,7 @@ export class EOxMcpApp extends LitElement {
               box-sizing: border-box;
             }
             eox-a2ui-wrapper eox-map-workspace eox-layercontrol {
+              --item-hover-color: transparent;
               padding: 8px;
             }
             eox-a2ui-wrapper
