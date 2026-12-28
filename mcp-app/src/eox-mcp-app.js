@@ -58,6 +58,7 @@ export class EOxMcpApp extends LitElement {
       connected: { attribute: false, state: true, type: Boolean },
       error: { attribute: false, state: true, type: Object },
       bannerMessage: { attribute: false, state: true, type: String },
+      layerControlOpen: { attribute: false, state: true, type: Boolean },
     };
   }
 
@@ -86,6 +87,33 @@ export class EOxMcpApp extends LitElement {
     this.bannerMessage = "";
     this.error = null;
   };
+
+  /** @type {boolean} */
+  #userToggledLayerControl = false;
+
+  /** @type {ResizeObserver | null} */
+  #viewportResizeObserver = null;
+
+  /** @type {() => void} */
+  #toggleLayerControl = () => {
+    this.#userToggledLayerControl = true;
+    this.layerControlOpen = !this.layerControlOpen;
+  };
+
+  /**
+   * @returns {boolean}
+   */
+  #isNarrowViewport() {
+    const rectWidth = this.getBoundingClientRect?.().width ?? 0;
+    if (rectWidth > 0) return rectWidth <= 600;
+    if (
+      typeof window !== "undefined" &&
+      typeof window.innerWidth === "number"
+    ) {
+      return window.innerWidth <= 600;
+    }
+    return false;
+  }
 
   /** @type {unknown} */
   #payload = null;
@@ -223,6 +251,13 @@ export class EOxMcpApp extends LitElement {
      */
     this.bannerMessage = "";
 
+    /**
+     * Whether the auto-instantiated `<eox-layercontrol>` panel is expanded in map mode.
+     *
+     * @type {boolean}
+     */
+    this.layerControlOpen = true;
+
     /** @type {number} */
     this._payloadGeneration = 0;
     /** @type {Array<Record<string, unknown>> | null} */
@@ -300,6 +335,9 @@ export class EOxMcpApp extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
+    if (!this.#userToggledLayerControl) {
+      this.layerControlOpen = !this.#isNarrowViewport();
+    }
     for (const eventName of INTERACTIVE_EVENTS) {
       this.addEventListener(eventName, this.#eventHandler);
     }
@@ -325,10 +363,26 @@ export class EOxMcpApp extends LitElement {
         /** @type {EventListener} */ (this.#cspViolationHandler),
       );
     }
+    if (this.#viewportResizeObserver) {
+      this.#viewportResizeObserver.disconnect();
+      this.#viewportResizeObserver = null;
+    }
     this.disconnect();
   }
 
   firstUpdated() {
+    if (!this.#userToggledLayerControl) {
+      this.layerControlOpen = !this.#isNarrowViewport();
+    }
+    if (typeof ResizeObserver === "function" && !this.#viewportResizeObserver) {
+      this.#viewportResizeObserver = new ResizeObserver(() => {
+        if (!this.#userToggledLayerControl) {
+          this.layerControlOpen = !this.#isNarrowViewport();
+        }
+      });
+      this.#viewportResizeObserver.observe(this);
+    }
+
     if (this.renderRoot && this.renderRoot !== this) {
       for (const eventName of INTERACTIVE_EVENTS) {
         this.renderRoot.addEventListener(eventName, this.#eventHandler);
@@ -572,9 +626,63 @@ export class EOxMcpApp extends LitElement {
         <div class="eox-mcp-map-shell">
           <eox-map class="eox-mcp-stage-item eox-mcp-map"></eox-map>
           ${wantsLayerControl && !hasSlottedLc
-            ? html`<eox-layercontrol
-                class="eox-mcp-layercontrol"
-              ></eox-layercontrol>`
+            ? html`
+                <div
+                  class="eox-mcp-lc-card ${this.layerControlOpen
+                    ? "is-open"
+                    : "is-collapsed"}"
+                >
+                  <button
+                    type="button"
+                    class="eox-mcp-lc-toggle"
+                    aria-expanded="${this.layerControlOpen ? "true" : "false"}"
+                    aria-label="${this.layerControlOpen
+                      ? "Hide layer control"
+                      : "Show layer control"}"
+                    @click=${this.#toggleLayerControl}
+                  >
+                    <span class="eox-mcp-lc-title">
+                      <svg
+                        class="eox-mcp-lc-icon"
+                        viewBox="0 0 24 24"
+                        width="15"
+                        height="15"
+                        aria-hidden="true"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                      </svg>
+                      <span class="eox-mcp-lc-label">Layers</span>
+                    </span>
+                    <svg
+                      class="eox-mcp-lc-chevron"
+                      viewBox="0 0 24 24"
+                      width="14"
+                      height="14"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </button>
+                  <eox-layercontrol
+                    class="eox-mcp-layercontrol"
+                    ?hidden=${!this.layerControlOpen}
+                  >
+                    <span slot="layerstitle"></span>
+                  </eox-layercontrol>
+                </div>
+              `
             : nothing}
         </div>
         ${wantsStacInfo && !hasSlottedStac
@@ -606,6 +714,7 @@ export class EOxMcpApp extends LitElement {
               width: 100%;
               height: 100%;
               position: relative;
+              container-type: inline-size;
             }
             .eox-mcp-map-shell {
               position: relative;
@@ -628,28 +737,91 @@ export class EOxMcpApp extends LitElement {
               width: 100%;
               padding: 8px 0;
             }
-            .eox-mcp-layercontrol {
+            .eox-mcp-lc-card {
               position: absolute;
-              top: 12px;
-              right: 12px;
+              top: 10px;
+              right: 10px;
               z-index: 10;
-              width: min(280px, calc(100% - 24px));
-              max-height: calc(100% - 24px);
-              overflow: auto;
-              border-radius: 8px;
-              padding: 6px 8px;
-              color: var(--on-surface, var(--color-text-primary, inherit));
-              background: var(
-                --surface-container-lowest,
+              display: flex;
+              flex-direction: column;
+              max-width: calc(100% - 20px);
+              max-height: calc(100% - 20px);
+              border-radius: 10px;
+              color: var(--on-surface, var(--color-text-primary, #0f172a));
+              background: color-mix(
+                in srgb,
                 var(
-                  --surface,
-                  var(--color-background-primary, rgba(255, 255, 255, 0.94))
-                )
+                    --surface-container-lowest,
+                    var(--surface, var(--color-background-primary, #ffffff))
+                  )
+                  88%,
+                transparent
               );
+              backdrop-filter: blur(12px);
+              -webkit-backdrop-filter: blur(12px);
               border: 1px solid
                 var(--outline-variant, rgba(148, 163, 184, 0.35));
-              box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+              box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
               box-sizing: border-box;
+              overflow: hidden;
+            }
+            .eox-mcp-lc-card.is-open {
+              width: min(280px, calc(100% - 20px));
+            }
+            .eox-mcp-lc-card.is-collapsed {
+              width: auto;
+              border-radius: 8px;
+            }
+            .eox-mcp-lc-toggle {
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 6px;
+              width: 100%;
+              padding: 5px 8px;
+              border: none;
+              background: transparent;
+              color: inherit;
+              font-size: 11px;
+              font-weight: 600;
+              font-family: inherit;
+              line-height: 1.2;
+              cursor: pointer;
+              box-sizing: border-box;
+            }
+            .eox-mcp-lc-card.is-open .eox-mcp-lc-toggle {
+              border-bottom: 1px solid
+                var(--outline-variant, rgba(148, 163, 184, 0.25));
+            }
+            .eox-mcp-lc-toggle:hover {
+              background: rgba(148, 163, 184, 0.12);
+            }
+            .eox-mcp-lc-title {
+              display: inline-flex;
+              align-items: center;
+              gap: 6px;
+            }
+            .eox-mcp-lc-chevron {
+              opacity: 0.75;
+              flex-shrink: 0;
+              transition: transform 0.15s ease;
+            }
+            .eox-mcp-lc-card.is-open .eox-mcp-lc-chevron {
+              transform: rotate(180deg);
+            }
+            .eox-mcp-layercontrol {
+              --item-hover-color: transparent;
+              width: 100%;
+              max-height: calc(100% - 28px);
+              overflow: auto;
+              padding: 4px 6px;
+              font-size: 12px;
+              color: inherit;
+              background: transparent;
+              box-sizing: border-box;
+            }
+            .eox-mcp-layercontrol[hidden] {
+              display: none;
             }
             eox-a2ui-wrapper eox-map-workspace {
               display: block;
@@ -657,6 +829,11 @@ export class EOxMcpApp extends LitElement {
               height: 540px !important;
               min-height: 540px;
               pointer-events: auto !important;
+              --a2ui-card-border: none;
+              --a2ui-card-background: transparent;
+              --a2ui-card-box-shadow: none;
+              --a2ui-card-margin: 0;
+              --a2ui-card-padding: 8px 10px;
             }
             eox-a2ui-wrapper a2ui-surface,
             eox-a2ui-wrapper eox-a2ui-element,
@@ -672,6 +849,9 @@ export class EOxMcpApp extends LitElement {
             eox-a2ui-wrapper eox-map-workspace a2ui-card,
             eox-a2ui-wrapper eox-map-workspace a2ui-basic-card {
               pointer-events: auto !important;
+              background: transparent !important;
+              border: none !important;
+              box-shadow: none !important;
             }
             eox-a2ui-wrapper eox-map-workspace eox-layercontrol,
             eox-a2ui-wrapper
@@ -687,20 +867,18 @@ export class EOxMcpApp extends LitElement {
               eox-map-workspace
               > [slot="right"]:not(:has(a2ui-card, a2ui-basic-card)) {
               pointer-events: auto !important;
-              background: var(
-                --surface-container-lowest,
-                var(--surface, #ffffff)
-              );
+              background: transparent;
               color: var(--on-surface, var(--color-text-primary, #0f172a));
-              border: 1px solid
-                var(--outline-variant, rgba(148, 163, 184, 0.35));
-              border-radius: 10px;
-              padding: 10px;
-              box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+              border: none;
+              border-radius: 0;
+              padding: 8px;
+              box-shadow: none;
               box-sizing: border-box;
             }
             eox-a2ui-wrapper eox-map-workspace eox-layercontrol {
-              padding: 8px;
+              --item-hover-color: transparent;
+              padding: 4px 6px;
+              font-size: 12px;
             }
             eox-a2ui-wrapper
               eox-map-workspace
@@ -738,6 +916,18 @@ export class EOxMcpApp extends LitElement {
               height: auto;
               min-height: 200px;
               overflow: hidden;
+            }
+            @container (max-width: 640px) {
+              .eox-mcp-map-shell {
+                height: 340px;
+              }
+              eox-a2ui-wrapper eox-map-workspace {
+                height: auto !important;
+                min-height: 340px;
+              }
+              eox-a2ui-wrapper a2ui-basic-row > * {
+                flex: 1 1 100%;
+              }
             }
             .eox-mcp-error-banner {
               position: fixed;

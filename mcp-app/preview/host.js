@@ -572,6 +572,7 @@ const cspHeaderDisplayEl = document.getElementById("csp-header-display");
 let currentTheme = "light";
 let currentPreset = PRESETS[0];
 let currentViewUrl = "";
+let currentViewportWidth = "100%";
 /** @type {AppBridge | null} */
 let activeBridge = null;
 let bridgeInitialized = false;
@@ -665,6 +666,7 @@ async function mountSandbox(viewUrl, initialPayload) {
   iframeMountEl.innerHTML = "";
   const iframe = document.createElement("iframe");
   iframe.id = "sandbox-frame";
+  iframe.style.width = currentViewportWidth;
   iframe.setAttribute("sandbox", "allow-scripts allow-same-origin");
   iframeMountEl.appendChild(iframe);
 
@@ -808,6 +810,20 @@ reloadFrameBtn.addEventListener("click", () => {
 themeToggleBtn.addEventListener("click", () => {
   setHostTheme(currentTheme === "light" ? "dark" : "light");
 });
+
+for (const vpBtn of document.querySelectorAll(".vp-btn")) {
+  vpBtn.addEventListener("click", () => {
+    const width = vpBtn.getAttribute("data-width") || "100%";
+    currentViewportWidth = width;
+    for (const b of document.querySelectorAll(".vp-btn")) {
+      b.classList.toggle("active", b === vpBtn);
+    }
+    const iframe = document.getElementById("sandbox-frame");
+    if (iframe) {
+      iframe.style.width = width;
+    }
+  });
+}
 
 loadCspPolicyBanner();
 selectPreset(PRESETS[0]);

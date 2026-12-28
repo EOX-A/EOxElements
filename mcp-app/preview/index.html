@@ -179,6 +179,8 @@
       }
       .iframe-bar {
         display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
         justify-content: space-between;
         align-items: center;
         padding: 8px 14px;
@@ -186,11 +188,40 @@
         font-size: 0.76rem;
         color: var(--muted);
       }
+      .viewport-controls {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .vp-btn {
+        padding: 3px 8px;
+        border-radius: 5px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 0.72rem;
+        cursor: pointer;
+      }
+      .vp-btn.active {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: #fff;
+      }
+      [data-host-theme="dark"] .vp-btn.active {
+        color: #0f172a;
+      }
+      #iframe-mount {
+        display: flex;
+        justify-content: center;
+        background: var(--bg);
+      }
       iframe {
         display: block;
         width: 100%;
+        max-width: 100%;
         height: 460px;
         border: 0;
+        background: var(--panel);
       }
       .csp-box {
         margin-top: 12px;
@@ -267,6 +298,20 @@
         <div class="iframe-shell">
           <div class="iframe-bar">
             <span id="frame-url">ui://eox-elements/view (/view.html)</span>
+            <div class="viewport-controls" aria-label="Preview viewport width">
+              <button type="button" class="vp-btn active" data-width="100%">
+                Full
+              </button>
+              <button type="button" class="vp-btn" data-width="700px">
+                700px
+              </button>
+              <button type="button" class="vp-btn" data-width="540px">
+                540px
+              </button>
+              <button type="button" class="vp-btn" data-width="375px">
+                375px
+              </button>
+            </div>
             <span
               >sandbox="allow-scripts allow-same-origin" | strict HTTP CSP</span
             >

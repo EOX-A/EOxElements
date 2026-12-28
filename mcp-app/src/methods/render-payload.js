@@ -8,6 +8,7 @@ import {
   normalizeMapPayload,
   normalizeStacPayload,
 } from "../helpers/payload.js";
+import { enhanceMapWorkspaceMethod } from "./workspace-responsive.js";
 
 /**
  * Safely assign a property on a custom element, deferring a re-assignment if
@@ -94,6 +95,98 @@ function guardA2uiWrapperUpdated(wrapper) {
     }
   `;
 
+  /** @type {WeakSet<Node>} */
+  const observedRoots = new WeakSet();
+
+  /**
+   * @param {HTMLElement} root
+   */
+  const traverseAndEnhance = (root) => {
+    // Linear O(N) iterative traversal: each element and shadowRoot is visited at most once
+    /** @type {Array<Node>} */
+    const stack = [root];
+    const visited = new Set();
+    while (stack.length > 0) {
+      const node = stack.pop();
+      if (!node || visited.has(node)) continue;
+      visited.add(node);
+
+      const el = /** @type {Element} */ (node);
+      const tag = el.tagName?.toLowerCase();
+      if (tag === "eox-map-workspace") {
+        const ws = /** @type {HTMLElement} */ (el);
+        if (ws.shadowRoot) {
+          enhanceMapWorkspaceMethod(ws);
+        } else if (typeof customElements !== "undefined") {
+          customElements.whenDefined("eox-map-workspace").then(() => {
+            enhanceMapWorkspaceMethod(ws);
+          });
+        }
+      }
+
+      if (el.shadowRoot && !visited.has(el.shadowRoot)) {
+        if (
+          typeof document !== "undefined" &&
+          !el.shadowRoot.querySelector("#" + styleId)
+        ) {
+          const style = document.createElement("style");
+          style.id = styleId;
+          style.textContent = css;
+          el.shadowRoot.appendChild(style);
+        }
+        if (
+          typeof document !== "undefined" &&
+          tag === "eox-layercontrol" &&
+          el.closest("eox-map-workspace") &&
+          !el.shadowRoot.querySelector("#eox-mcp-lc-hide-title")
+        ) {
+          const lcStyle = document.createElement("style");
+          lcStyle.id = "eox-mcp-lc-hide-title";
+          lcStyle.textContent = ".layerstitle { display: none !important; }";
+          el.shadowRoot.appendChild(lcStyle);
+        }
+        if (
+          typeof document !== "undefined" &&
+          (tag === "a2ui-card" || tag === "a2ui-basic-card") &&
+          el.closest("eox-map-workspace") &&
+          !el.shadowRoot.querySelector("#eox-mcp-card-flat")
+        ) {
+          const cardStyle = document.createElement("style");
+          cardStyle.id = "eox-mcp-card-flat";
+          cardStyle.textContent =
+            ":host, section, .card, .a2ui-card, [part='card'] { background: transparent !important; border: none !important; box-shadow: none !important; }";
+          el.shadowRoot.appendChild(cardStyle);
+        }
+        if (
+          typeof MutationObserver === "function" &&
+          !observedRoots.has(el.shadowRoot)
+        ) {
+          observedRoots.add(el.shadowRoot);
+          const srObserver = new MutationObserver(() => {
+            traverseAndEnhance(root);
+          });
+          srObserver.observe(el.shadowRoot, { childList: true, subtree: true });
+        }
+        stack.push(el.shadowRoot);
+      }
+
+      if (node instanceof Element || node instanceof DocumentFragment) {
+        const children = node.children;
+        for (let i = children.length - 1; i >= 0; i--) {
+          stack.push(children[i]);
+        }
+      }
+    }
+  };
+
+  if (typeof MutationObserver === "function" && !observedRoots.has(wrapper)) {
+    observedRoots.add(wrapper);
+    const rootObserver = new MutationObserver(() => {
+      traverseAndEnhance(wrapper);
+    });
+    rootObserver.observe(wrapper, { childList: true, subtree: true });
+  }
+
   anyWrapper.updated = function (
     /** @type {Map<string, unknown>} */ changedProperties,
   ) {
@@ -102,34 +195,7 @@ function guardA2uiWrapperUpdated(wrapper) {
       proto.updated.call(this, changedProperties);
     }
     this.style.pointerEvents = "none";
-
-    // Linear O(N) iterative traversal: each element and shadowRoot is visited at most once
-    const stack = [this];
-    const visited = new Set();
-    while (stack.length > 0) {
-      const node = stack.pop();
-      if (!node || visited.has(node)) continue;
-      visited.add(node);
-
-      if (node.shadowRoot && !visited.has(node.shadowRoot)) {
-        if (
-          typeof document !== "undefined" &&
-          !node.shadowRoot.querySelector("#" + styleId)
-        ) {
-          const style = document.createElement("style");
-          style.id = styleId;
-          style.textContent = css;
-          node.shadowRoot.appendChild(style);
-        }
-        stack.push(node.shadowRoot);
-      }
-
-      if (node.children) {
-        for (let i = node.children.length - 1; i >= 0; i--) {
-          stack.push(node.children[i]);
-        }
-      }
-    }
+    traverseAndEnhance(this);
   };
 }
 
