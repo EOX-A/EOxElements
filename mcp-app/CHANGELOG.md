@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/EOX-A/EOxElements/compare/elements-mcp-app-v0.1.0...elements-mcp-app-v0.2.0) (2026-12-28)
+
+
+### Features
+
+* Add mobile responsive layout and collapsible layer control ([#2804](https://github.com/EOX-A/EOxElements/issues/2804)) ([1aee1e7](https://github.com/EOX-A/EOxElements/commit/1aee1e7a5905e3950ccf0ec2bb5171af6b2d3390))
+
+
+### Bug Fixes
+
+* Update mcp-app for ext-apps 2.2.0 ([#2816](https://github.com/EOX-A/EOxElements/issues/2816)) ([2ad00cb](https://github.com/EOX-A/EOxElements/commit/2ad00cb6c42ba5074b9d709143e647abebc9a41b))
+
 ## 0.1.0 (2026-12-28)
 
 
