@@ -7,7 +7,7 @@
     "type": "git",
     "url": "git@github.com:EOX-A/EOxElements.git"
   },
-  "description": "A server to provide information about EOxElements custom elements for coding agents.",
+  "description": "EOxElements custom element docs and interactive MCP Apps UI (render_eox_ui) for coding agents.",
   "main": "index.js",
   "files": [
     "dist",
