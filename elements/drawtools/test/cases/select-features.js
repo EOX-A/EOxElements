@@ -1,4 +1,5 @@
 import Feature from "ol/Feature";
+import GeometryCollection from "ol/geom/GeometryCollection.js";
 import Point from "ol/geom/Point.js";
 import VectorSource from "ol/source/Vector.js";
 import { TEST_SELECTORS, STORIES_VECTOR_LAYERS } from "../../src/enums";
@@ -58,7 +59,8 @@ export default function selectFeaturesProgrammatically() {
 export function selectFeaturesClearAndGeometryEdgeCases() {
   const geomCollectionFeature = new Feature({
     id: "gc-1",
-    ECO_NAME: "No coordinates method",
+    ECO_NAME: "Geometry collection",
+    geometry: new GeometryCollection([new Point([16, 48])]),
   });
   geomCollectionFeature.setId("gc-1");
   const vectorSource = new VectorSource({ features: [geomCollectionFeature] });

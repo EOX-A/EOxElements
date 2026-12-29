@@ -260,6 +260,11 @@ export function clearSelectionAndAutoDetectProjection() {
       expect(selectDraw.drawnFeatures).to.have.length(1);
     });
 
+  cy.get("eox-jsonform").should(([form]) => {
+    expect(form.editor?.ready).to.equal(true);
+    expect(form.value?.feature).to.deep.equal(["AT13"]);
+  });
+
   cy.get("eox-jsonform").then(([form]) => {
     form.value = { ...form.value, feature: null };
   });
