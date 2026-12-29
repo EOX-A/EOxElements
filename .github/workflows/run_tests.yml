@@ -27,8 +27,51 @@ jobs:
         with:
           fetch-depth: 2
 
+      - name: Detect changed paths 🔍
+        id: changes
+        run: |
+          CHANGED=$(git diff --name-only -r HEAD^1 HEAD || true)
+          echo "Changed files:"
+          echo "$CHANGED"
+
+          has_files="false"
+          all_non_cypress="true"
+          run_mcp_app="false"
+          run_mcp_server="false"
+
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            has_files="true"
+            case "$file" in
+              mcp-app/*)
+                run_mcp_app="true"
+                run_mcp_server="true"
+                ;;
+              mcp-server/*)
+                run_mcp_server="true"
+                ;;
+              docs/*|*.md)
+                ;;
+              *)
+                all_non_cypress="false"
+                ;;
+            esac
+          done <<< "$CHANGED"
+
+          if [ "$has_files" = "true" ] && [ "$all_non_cypress" = "true" ]; then
+            run_cypress="false"
+          else
+            run_cypress="true"
+            run_mcp_app="true"
+            run_mcp_server="true"
+          fi
+
+          echo "run_mcp_app=$run_mcp_app" >> "$GITHUB_OUTPUT"
+          echo "run_mcp_server=$run_mcp_server" >> "$GITHUB_OUTPUT"
+          echo "run_cypress=$run_cypress" >> "$GITHUB_OUTPUT"
+
       - name: Setup node env 🏗
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
         with:
           node-version: ${{ matrix.node }}
           check-latest: true
@@ -42,6 +85,7 @@ jobs:
             ${{ runner.os }}-node-
 
       - name: Cache Cypress binary 📦
+        if: steps.changes.outputs.run_cypress == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/Cypress
@@ -52,23 +96,41 @@ jobs:
       - name: Install dependencies 👨🏻‍💻
         run: npm ci --prefer-offline --no-audit
 
+      - name: Run mcp-app tests 🧪
+        if: steps.changes.outputs.run_mcp_app == 'true'
+        run: |
+          npm run test -w @eox/elements-mcp-app
+          npm run build -w @eox/elements-mcp-app
+
+      - name: Run mcp-server tests 🧪
+        if: steps.changes.outputs.run_mcp_server == 'true'
+        run: |
+          npm run build -w @eox/elements-mcp-app
+          npm run build -w @eox/elements-mcp-server
+          npm run test -w @eox/elements-mcp-server
+
       - name: Install Cypress binary 🏗
+        if: steps.changes.outputs.run_cypress == 'true'
         run: npx cypress install
 
       - name: Run component tests 👀
+        if: steps.changes.outputs.run_cypress == 'true'
         run: |
           export CI_PATHS_CHANGED=$(git diff --name-only -r HEAD^1 HEAD)
           npm run test:component
 
       - name: Run e2e tests 👀
+        if: steps.changes.outputs.run_cypress == 'true'
         run: |
           export CI_PATHS_CHANGED=$(git diff --name-only -r HEAD^1 HEAD) &&npm run test:e2e
 
       - name: Code coverage 📈
+        if: steps.changes.outputs.run_cypress == 'true'
         run: |
           npm run nyc:report
 
       - name: Upload code coverage 📈
+        if: steps.changes.outputs.run_cypress == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: code-coverage
@@ -76,7 +138,7 @@ jobs:
 
       - name: Upload failed test screenshots 📷
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
+        if: failure() && steps.changes.outputs.run_cypress == 'true'
         with:
           name: cypress-screenshots
           path: cypress/screenshots

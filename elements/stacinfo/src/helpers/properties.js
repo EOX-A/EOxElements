@@ -1,4 +1,19 @@
 /**
+ * Escapes HTML special characters so raw HTML is rendered as plain text.
+ *
+ * @param {any} value
+ * @returns {string}
+ */
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
  * Transforms and formats a list of STAC properties.
  *
  * @param {Array<any>} properties - The list of properties to transform.
@@ -108,13 +123,17 @@ export function transformProperties(
 
     // Format assets, links, or providers into HTML, depending on the type.
     if (["assets", "links", "providers", ...filterKeys].includes(key)) {
+      const formatText = (value) =>
+        element.allowHtml ? String(value ?? "") : escapeHtml(value);
+      const formatHref = (value) => escapeHtml(value ?? "");
+
       if (type === "property") {
         property.formatted = `<ul>${filterValues(property.value)
           .map(
             ([itemKey, itemValue]) =>
               `<li>
-                <a target="_blank" href="${itemValue.href || itemValue.url}"
-                  >${itemValue.name || itemValue.title || itemKey}</a
+                <a target="_blank" href="${formatHref(itemValue.href || itemValue.url)}"
+                  >${formatText(itemValue.name || itemValue.title || itemKey)}</a
                 >
               </li>`,
           )
@@ -126,12 +145,12 @@ export function transformProperties(
               `<div class="button-container">
                 ${
                   itemValue.description
-                    ? `<div><p>${itemValue.description}</p></div>`
+                    ? `<div><p>${formatText(itemValue.description)}</p></div>`
                     : ``
                 }
-                <a class="button small responsive border" target="_blank" href="${
-                  itemValue.href || itemValue.url
-                }"
+                <a class="button small responsive border" target="_blank" href="${formatHref(
+                  itemValue.href || itemValue.url,
+                )}"
                   >
                     ${
                       !element.unstyled
@@ -140,7 +159,7 @@ export function transformProperties(
                     </i>`
                         : ""
                     }
-                    <span>${itemValue.name || itemValue.title || itemKey}</span>
+                    <span>${formatText(itemValue.name || itemValue.title || itemKey)}</span>
                   </a>
               </div>`,
           )

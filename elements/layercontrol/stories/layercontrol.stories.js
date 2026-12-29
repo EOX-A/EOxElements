@@ -19,6 +19,7 @@ import {
   geozarrStory,
   geozarrMultibandStory,
 } from ".";
+import { scaledRasterLegendStory } from "./scaled-raster-legend.js";
 
 export default {
   title: "Elements/eox-layercontrol",
@@ -96,6 +97,14 @@ export const LayerLegend = layerLegendStory;
  * Demonstrates dynamic color legends that update when the layer configuration changes. Using `rangeProperty` and `domainProperties`, the legend reacts to slider changes and colormap selection. Also defines the property `colormapRegistry` on the LayerControl with externally supplied ranges for given colormap.
  */
 export const LayerLegendDynamic = layerLegendDynamicStory;
+
+/**
+ * Demonstrates a dynamic legend and value slider with scaled units using the N9_OMI_trno2-COG collection.
+ * The displayUnitMultiplier scales raw scientific values (0 to 3.7e15) down to user-friendly units
+ * (0 to 37 in 10^14 molecules/cm²) on the slider and legend, while the underlying OpenLayers XYZ tile URL
+ * preserves the raw parameters.
+ */
+export const ScaledRasterLegend = scaledRasterLegendStory;
 
 /**
  * Shows how to hide layers from the control. By setting the `layerControlHide` property, layers are excluded from the layer control UI but may still be rendered on the map. Useful for background or technical layers that should not be user-managed.

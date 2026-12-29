@@ -7,7 +7,10 @@ export const HORIZON_BISECT_STEPS = 20;
 
 // Must match the installed @openglobus/og, older font atlases do not load.
 export const OG_FONTS_SRC =
-  "https://cdn.jsdelivr.net/npm/@openglobus/og@1.0.0-rc34/lib/res/fonts";
+  "https://cdn.jsdelivr.net/npm/@openglobus/og@1.0.0-rc46/lib/res/fonts";
+
+// Above this camera altitude (m), terrain relief is negligible and og's async depth buffer can lag camera jumps.
+export const ELLIPSOID_PICK_ALTITUDE = 8e4;
 
 // Served with the docs (elements/map/stories/public/globe/stars); keep the path stable for released versions.
 const STARS_SRC = "https://eox-a.github.io/EOxElements/globe/stars";
@@ -38,6 +41,9 @@ export const TRANSPARENT =
 
 // Stroke colour of OL's default style
 export const DEFAULT_STROKE_COLOR = "#3399CC";
+
+// Lowest fill alpha og picks; it ignores fully transparent pixels when picking.
+export const MIN_PICKABLE_ALPHA = 1 / 255;
 
 // og paints non-finite expression results, so hidden pixels get a finite value below the display range.
 export const HIDDEN_PIXEL_VALUE = -1e30;

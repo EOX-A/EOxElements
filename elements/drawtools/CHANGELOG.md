@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.8.0](https://github.com/EOX-A/EOxElements/compare/drawtools-v1.7.1...drawtools-v1.8.0) (2026-12-28)
+
+
+### Features
+
+* Add programmatic feature selection from target layers ([#2776](https://github.com/EOX-A/EOxElements/issues/2776)) ([9d8e778](https://github.com/EOX-A/EOxElements/commit/9d8e7782de542c0be304c9a002c22256f1979576))
+
+## [1.7.1](https://github.com/EOX-A/EOxElements/compare/drawtools-v1.7.0...drawtools-v1.7.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* Suppress automated view fitting by forwarding fitView ([#2745](https://github.com/EOX-A/EOxElements/issues/2745)) ([5c43248](https://github.com/EOX-A/EOxElements/commit/5c43248cfd949a7792e67097eb576aa77f2e7e87))
+
 ## [1.7.0](https://github.com/EOX-A/EOxElements/compare/drawtools-v1.6.0...drawtools-v1.7.0) (2026-11-24)
 
 

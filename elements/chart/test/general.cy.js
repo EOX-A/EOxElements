@@ -5,7 +5,9 @@ import {
   setDataValuesTest,
   clickChartTest,
   autoResizeTest,
+  resizeStabilityTest,
   base64LargeSpecTest,
+  cspAstModeTest,
 } from "./cases";
 import { TEST_SELECTORS, TEST_VALUES } from "../src/enums";
 
@@ -34,6 +36,12 @@ describe("Chart", () => {
 
   it("auto-resizes when container size changes", () => autoResizeTest());
 
+  it("resizes without dispatching synthetic window resize events or subpixel loops", () =>
+    resizeStabilityTest());
+
   it("encodes and decodes large chart specs without call stack overflow", () =>
     base64LargeSpecTest());
+
+  it("renders expressions in CSP-safe AST mode by default and allows opt.ast override", () =>
+    cspAstModeTest());
 });

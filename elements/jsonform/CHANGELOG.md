@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.16.1](https://github.com/EOX-A/EOxElements/compare/jsonform-v1.16.0...jsonform-v1.16.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* Restore geojson, wkt, and selected features in spatial inputs ([#2777](https://github.com/EOX-A/EOxElements/issues/2777)) ([5ec15b2](https://github.com/EOX-A/EOxElements/commit/5ec15b250d08445ebc9d66cd282885f7881c3bde))
+
+## [1.16.0](https://github.com/EOX-A/EOxElements/compare/jsonform-v1.15.1...jsonform-v1.16.0) (2026-12-10)
+
+
+### Features
+
+* Support display units in minmax sliders ([#2734](https://github.com/EOX-A/EOxElements/issues/2734)) ([3622a9d](https://github.com/EOX-A/EOxElements/commit/3622a9d5bb0953802bdca34e6e1f769e8850ac5c))
+
+
+### Bug Fixes
+
+* **jsonform:** Keep linked map viewport during spatial hydration ([#2747](https://github.com/EOX-A/EOxElements/issues/2747)) ([609c92b](https://github.com/EOX-A/EOxElements/commit/609c92bf95fcbf1453886096a91412b1568f1177))
+
 ## [1.15.1](https://github.com/EOX-A/EOxElements/compare/jsonform-v1.15.0...jsonform-v1.15.1) (2026-12-01)
 
 

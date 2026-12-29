@@ -8,6 +8,7 @@ export { default as DatePickerPopupStory } from "./date-picker-popup"; // Date p
 export { default as DatePickerStandaloneStory } from "./date-picker-standalone"; // Date picker story
 export { default as TimelineStory } from "./timeline"; // Timeline story
 export { default as ExternalMapRenderingStory } from "./external-map-rendering"; // External map rendering mosaic story
+export { default as TimelapseProjectionStory } from "./timelapse-projection.js"; // Timelapse projection story
 export { default as DateFilterStory } from "./date-filter"; // Date filter story
 export { default as ExpertStory } from "./expert"; // Expert story
 export { default as SliderStory } from "./slider"; // Slider story

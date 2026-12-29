@@ -178,7 +178,6 @@ export class EOxA2uiWrapper extends LitElement {
 
   updated(changedProperties) {
     super.updated(changedProperties);
-    this.style.pointerEvents = "none";
 
     const styleId = "custom-a2ui-style";
     const css = `
@@ -186,13 +185,12 @@ export class EOxA2uiWrapper extends LitElement {
         display: block !important;
         width: 100% !important;
         height: 100% !important;
-        color-scheme: light !important;
-        color: #0f172a !important;
-        --a2ui-text-color-text: #0f172a !important;
-        --a2ui-color-on-background: #0f172a !important;
-        --a2ui-color-on-surface: #0f172a !important;
-        --_a2ui-text-color: #0f172a !important;
-        --a2ui-text-caption-color: #475569 !important;
+        color: var(--on-surface, #0f172a) !important;
+        --a2ui-text-color-text: var(--on-surface, #0f172a) !important;
+        --a2ui-color-on-background: var(--on-surface, #0f172a) !important;
+        --a2ui-color-on-surface: var(--on-surface, #0f172a) !important;
+        --_a2ui-text-color: var(--on-surface, #0f172a) !important;
+        --a2ui-text-caption-color: var(--on-surface-variant, #475569) !important;
       }
       a2ui-basic-column {
         position: relative !important;
@@ -207,8 +205,8 @@ export class EOxA2uiWrapper extends LitElement {
         box-sizing: border-box !important;
         overflow-wrap: break-word !important;
         word-break: break-word !important;
-        background: #ffffffee !important;
-        color: #0f172a !important;
+        background: var(--surface, #ffffffee) !important;
+        color: var(--on-surface, #0f172a) !important;
       }
       eox-a2ui-element:has(eox-map-workspace), eox-map-workspace {
         width: 100% !important;
@@ -216,28 +214,41 @@ export class EOxA2uiWrapper extends LitElement {
         flex: 1 1 100% !important;
         display: block !important;
       }
-      eox-a2ui-element {
+      eox-a2ui-element, eox-map {
         pointer-events: auto !important;
       }
     `;
 
-    function injectStyles(root) {
-      if (root.shadowRoot) {
+    const visited = new Set();
+    const stack = [this];
+
+    while (stack.length > 0) {
+      const root = stack.pop();
+      if (!root || visited.has(root)) {
+        continue;
+      }
+      visited.add(root);
+
+      if (root.shadowRoot && !visited.has(root.shadowRoot)) {
         if (!root.shadowRoot.querySelector("#" + styleId)) {
           const style = document.createElement("style");
           style.id = styleId;
           style.textContent = css;
           root.shadowRoot.appendChild(style);
         }
-        injectStyles(root.shadowRoot);
+        stack.push(root.shadowRoot);
       }
-      const children = root.querySelectorAll("*");
-      for (let i = 0; i < children.length; i++) {
-        injectStyles(children[i]);
+
+      const children = root.children;
+      if (children) {
+        for (let i = 0; i < children.length; i++) {
+          const child = children[i];
+          if (!visited.has(child)) {
+            stack.push(child);
+          }
+        }
       }
     }
-
-    injectStyles(this);
   }
 
   render() {

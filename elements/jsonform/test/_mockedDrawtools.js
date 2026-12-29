@@ -24,6 +24,9 @@ class MockedDrawTools extends HTMLElement {
     this.handleFeatureChange = (features) => {
       this._features = features;
     };
+    this.selectFeatures = (values, options) => {
+      this._selectedFeatures = { values, options };
+    };
   }
 
   // Getters and setters for properties

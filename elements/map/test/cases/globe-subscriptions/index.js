@@ -25,6 +25,9 @@ const globeStub = (layer, layers = []) =>
     })
   );
 
+/** The map only matters for vector layers, which these tests do not use. */
+const eoxMapStub = { globe: null, selectInteractions: {} };
+
 /** @returns {GlobeLayerStub} */
 const globeLayerStub = () => ({
   opacity: 1,
@@ -39,10 +42,15 @@ export const testDisposedLayerReplacement = () => {
   const replacement = new TileLayer({ properties: { id: "shared" } });
   const globeLayer = globeLayerStub();
   const globe = globeStub(globeLayer);
-  const disposeOld = setupLayerListeners(oldLayer, globe, []);
+  const disposeOld = setupLayerListeners(oldLayer, globe, [], eoxMapStub);
   disposeOld();
   disposeOld();
-  const disposeReplacement = setupLayerListeners(replacement, globe, []);
+  const disposeReplacement = setupLayerListeners(
+    replacement,
+    globe,
+    [],
+    eoxMapStub,
+  );
   try {
     expect(oldLayer.hasListener("change")).to.equal(false);
     expect(oldLayer.hasListener("propertychange")).to.equal(false);
@@ -74,6 +82,7 @@ export const testDisposedLayerDebounce = () => {
     layer,
     globeStub(globeLayerStub(), [canvas]),
     [],
+    eoxMapStub,
   );
   try {
     Object.assign(layer, { styleVariables_: { brightness: 1 } });
@@ -103,6 +112,7 @@ export const testCapturedGlobeRefresh = () => {
     layer,
     globeStub(globeLayerStub(), [canvas]),
     [],
+    eoxMapStub,
   );
   try {
     Object.assign(layer, { styleVariables_: { brightness: 1 } });

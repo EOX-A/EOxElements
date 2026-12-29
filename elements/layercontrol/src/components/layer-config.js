@@ -10,10 +10,12 @@ import { when } from "lit/directives/when.js";
 import _throttle from "lodash.throttle";
 import "./layer-legend";
 /**
+ * `displayUnitMultiplier` multiplies a legend's numeric domain and tick values for display only.
  * @typedef {Partial<import("./layer-legend").LegendConfig> & {
  *     boundTo?:{key: string;value: string|number|boolean}
  *     domainProperties: string[]
  *     rangeProperty?: string
+ *     displayUnitMultiplier?: number
  *    }} layerConfigLegend
  **/
 
@@ -56,6 +58,14 @@ export class EOxLayerControlLayerConfig extends LitElement {
    * @type {Function}
    */
   #originalTileUrlFunction;
+
+  /**
+   * Prevents `willUpdate` from overwriting `#data` with `getStartVals`
+   * immediately after `#layerPropertyChangeListener` already synced it.
+   *
+   * @type {boolean}
+   */
+  #skipWillUpdateLayerConfigSync = false;
 
   constructor() {
     super();
@@ -128,6 +138,7 @@ export class EOxLayerControlLayerConfig extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     this.throttleDataChange?.cancel?.();
+    this.#skipWillUpdateLayerConfigSync = false;
     if (this.layer?.un) {
       this.layer.un("propertychange", this.#layerPropertyChangeListener);
     }
@@ -140,6 +151,7 @@ export class EOxLayerControlLayerConfig extends LitElement {
       this.#originalTileUrlFunction = undefined;
     }
     if (propEvent.key === "layerConfig") {
+      this.#skipWillUpdateLayerConfigSync = true;
       this.layerConfig = this.layer.get("layerConfig");
       const freshStartVals = getStartVals(this.layer, this.layerConfig) || {};
       const schemaProps = this.layerConfig?.schema?.properties;
@@ -147,12 +159,13 @@ export class EOxLayerControlLayerConfig extends LitElement {
         this.layerConfig?.autofill === true ||
         this.layerConfig?.schema?.autofill === true;
 
+      this.#startVals = { ...this.#data, ...freshStartVals };
       if (
         this.layerConfig?.min !== undefined &&
         this.layerConfig?.max !== undefined
       ) {
         syncMinMaxFormValues(
-          this.#data,
+          this.#startVals,
           schemaProps,
           this.layerConfig.min,
           this.layerConfig.max,
@@ -172,12 +185,11 @@ export class EOxLayerControlLayerConfig extends LitElement {
           schemaProps?.band !== undefined)
       ) {
         if (schemaProps?.band !== undefined) {
-          this.#data.band = activeVar;
+          this.#startVals.band = activeVar;
         } else {
-          this.#data.variable = activeVar;
+          this.#startVals.variable = activeVar;
         }
       }
-      this.#startVals = { ...this.#data, ...freshStartVals };
       if (schemaProps && !isAutofill) {
         const allowedKeys = new Set(Object.keys(schemaProps));
         for (const k of Object.keys(this.#startVals)) {
@@ -185,9 +197,29 @@ export class EOxLayerControlLayerConfig extends LitElement {
             delete this.#startVals[k];
           }
         }
+      } else if (
+        schemaProps?.minmax !== undefined &&
+        schemaProps?.min === undefined &&
+        schemaProps?.max === undefined
+      ) {
+        delete this.#startVals.min;
+        delete this.#startVals.max;
       }
       this.#data = { ...this.#startVals };
       this.requestUpdate();
+      this.updateComplete.then(async () => {
+        const jsonform = /** @type {any} */ (
+          this.renderRoot?.querySelector("eox-jsonform")
+        );
+        await jsonform?.updateComplete;
+        if (
+          jsonform?.editor &&
+          !jsonform.editor.destroyed &&
+          jsonform.editor.ready
+        ) {
+          jsonform.editor.setValue(this.#data);
+        }
+      });
     }
   };
 
@@ -197,6 +229,8 @@ export class EOxLayerControlLayerConfig extends LitElement {
    * @param {import("lit").PropertyValues} changedProperties
    */
   willUpdate(changedProperties) {
+    const skipLayerConfigSync = this.#skipWillUpdateLayerConfigSync;
+    this.#skipWillUpdateLayerConfigSync = false;
     if (
       changedProperties.has("layer") &&
       changedProperties.get("layer") !== undefined
@@ -204,7 +238,11 @@ export class EOxLayerControlLayerConfig extends LitElement {
       this.#data = {};
       this.#startVals = null;
     }
-    if (changedProperties.has("layerConfig") && this.layer) {
+    if (
+      !skipLayerConfigSync &&
+      changedProperties.has("layerConfig") &&
+      this.layer
+    ) {
       const freshStartVals = getStartVals(this.layer, this.layerConfig) || {};
       const schemaProps = this.layerConfig?.schema?.properties;
       const isAutofill =

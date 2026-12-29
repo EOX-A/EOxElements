@@ -1,6 +1,7 @@
 import { LitElement, html, css, nothing } from "lit";
 import { when } from "lit/directives/when.js";
 import { ifDefined } from "lit/directives/if-defined.js";
+import { projectLegendValues } from "../helpers/project-legend-values.js";
 /**
  * Legend configurations
  *
@@ -12,6 +13,7 @@ import { ifDefined } from "lit/directives/if-defined.js";
  *   tickFormat?:import("color-legend-element").ColorLegendElement["tickFormat"]
  *   ticks?:import("color-legend-element").ColorLegendElement["ticks"]
  *   tickValues?:import("color-legend-element").ColorLegendElement["tickValues"]
+ *   displayUnitMultiplier?:number
  *   scaleType?:import("color-legend-element").ColorLegendElement["scaleType"]
  *   markType?:import("color-legend-element").ColorLegendElement["markType"]
  * }} LegendConfig
@@ -70,7 +72,7 @@ export class EOxLayerControlLayerLegend extends LitElement {
     }
   }
   /**
-   * Legend configurations
+   * Legend configurations. `displayUnitMultiplier` scales only the visible domain and ticks.
    * @param {LegendConfig | LegendConfig[]} value
    * @see {@link https://clhenrick.github.io/color-legend-element/}
    **/
@@ -80,13 +82,13 @@ export class EOxLayerControlLayerLegend extends LitElement {
     } else if (Array.isArray(value)) {
       this.#layerLegend = value.map((config, idx) => ({
         id: (this.layer?.get("id") ?? "") + idx,
-        ...config,
+        ...projectLegendValues(config),
       }));
     } else {
       this.#layerLegend = [
         {
           id: (this.layer?.get("id") ?? "") + 0,
-          ...value,
+          ...projectLegendValues(value),
         },
       ];
     }

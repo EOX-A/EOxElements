@@ -5,9 +5,11 @@
  */
 const HoverSelectStory = {
   args: {
+    controls: { GlobeSwitcher: {} },
     layers: [
       {
         type: "Vector",
+        properties: { id: "regions" },
         source: {
           type: "Vector",
           url: "https://openlayers.org/data/vector/ecoregions.json",

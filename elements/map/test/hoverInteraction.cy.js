@@ -1,8 +1,11 @@
 import "../src/main";
+import "../src/plugins/globe/index";
 import {
   addSelectInteraction,
   selectAfterReArrangingLayers,
   clearHoverHighlightOnPointerLeave,
+  testGlobeHoverSelection,
+  testGlobeHoverLayerStyle,
 } from "./cases/hover/index.js";
 
 /**
@@ -25,4 +28,10 @@ describe("select interaction with hover", () => {
    */
   it("clears the hover highlight when the pointer leaves the map", () =>
     clearHoverHighlightOnPointerLeave());
+
+  it("highlights the hovered feature on the globe and clears it on leave", () =>
+    testGlobeHoverSelection());
+
+  it("highlights with the style of a custom select layer on the globe", () =>
+    testGlobeHoverLayerStyle());
 });

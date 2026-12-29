@@ -10,6 +10,7 @@ import {
   TimelineStory,
   TimecontrolWithCompareMapsStory,
   ExternalMapRenderingStory,
+  TimelapseProjectionStory,
   DateFilterStory,
   ExpertStory,
   SliderStory,
@@ -238,6 +239,20 @@ export const TimelineSelectionResizable = TimelineSelectionResizableStory;
  * time step, or when using map rendering services that require special handling.
  */
 export const ExternalMapRendering = ExternalMapRenderingStory;
+
+/**
+ * Timelapse export using the linked map's projection
+ *
+ * This example shows how the `<eox-timecontrol-timelapse>` component preserves the
+ * `EPSG:3035` projection of the linked `<eox-map>` when exporting wind data over Germany.
+ * Each frame inherits the map's center and zoom.
+ *
+ * With `externalMapRendering` enabled, the `export` handler sets the wind layer's WMS
+ * `TIME` parameter for each date and passes the frames to `detail.generate({ mapLayers })`.
+ * Pan or zoom before clicking **Timelapse** to compare the wind patterns on 5 December 2022
+ * and 10 April 2023 while keeping the same area in view.
+ */
+export const TimelapseProjection = TimelapseProjectionStory;
 
 /**
  * Date filtering using eox-itemfilter for filtering timeline items by metadata properties

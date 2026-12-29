@@ -13,6 +13,7 @@ import {
   ImportFeaturesWithEditorStory,
   SelectFeatureStory,
   MultiFeaturesSelectStory,
+  ProgrammaticFeatureSelectStory,
   FeaturesProjectionStory,
   FormatStory,
   ContinuousDrawingStory,
@@ -80,6 +81,21 @@ export const ContinuousDrawing = ContinuousDrawingStory;
  * by setting the `import-features` attribute/property, it allows users to
  * drag-and-drop features in `GeoJSON` format (onto the text editor) or upload (via the upload button)
  * feature files in `GeoJSON`, `TopoJSON` and `KML` format.
+ *
+ * To load geometry programmatically without changing the map center or zoom,
+ * pass `{ fitView: false }` as the last argument to `handleFeatureChange`.
+ * Leave the option unset for the usual fit-on-import behavior.
+ *
+ * ```js
+ * const drawtools = document.querySelector('eox-drawtools[for="eox-map#import"]');
+ * await drawtools.updateComplete;
+ * const geometry = JSON.stringify({
+ *   type: "Feature",
+ *   geometry: { type: "Point", coordinates: [16.37, 48.21] },
+ *   properties: {},
+ * });
+ * drawtools.handleFeatureChange(geometry, true, false, false, { fitView: false });
+ * ```
  */
 export const ImportFeaturesWithEditor = ImportFeaturesWithEditorStory;
 
@@ -92,6 +108,19 @@ export const SelectFeature = SelectFeatureStory;
  * Showcasing the combination of `multiple-features`, `show-list` and `layer-id` attributes or properties, allowing the selection of multiple features.
  */
 export const MultiFeaturesSelect = MultiFeaturesSelectStory;
+
+/**
+ * Use `selectFeatures(values, { featureProperty })` to programmatically select or restore features from the configured `layer-id` layer (waiting automatically if the Vector or VectorTile layer is still loading) without attributing the change as user activity. Pass an empty array or `null` to clear the selection.
+ *
+ * ```js
+ * const drawtools = document.querySelector('eox-drawtools[for="eox-map#programmatic-select"]');
+ * await drawtools.updateComplete;
+ * drawtools.selectFeatures(["East Siberian taiga"], {
+ *   featureProperty: "ECO_NAME",
+ * });
+ * ```
+ */
+export const ProgrammaticFeatureSelect = ProgrammaticFeatureSelectStory;
 
 /**
  * The `projection` attribute/property controls in which projection the drawn features are emitted

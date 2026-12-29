@@ -387,11 +387,14 @@ export const testGlobeVectorLayer = () => {
     const selected = cy.spy();
     eoxMap.addEventListener("select", selected);
     const layer = eoxMap.globe.planet.getLayerByName("vectors");
-    const pointEntity = entities(eoxMap).find((e) => e.billboard);
-    layer.events.dispatch(layer.events.lclick, {
+    const state = {
       pos: { x: 0, y: 0 },
-      pickingObject: pointEntity,
-    });
+      pickingObject: entities(eoxMap).find((e) => e.billboard),
+    };
+    // As og reports a click: on the picked entity's layer, then on the globe.
+    layer.events.dispatch(layer.events.lclick, state);
+    const { events } = eoxMap.globe.renderer;
+    events.dispatch(events.lclick, state);
     expect(selected.firstCall.args[0].detail.feature.getId()).to.equal("p1");
   });
 

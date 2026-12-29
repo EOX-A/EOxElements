@@ -11,6 +11,7 @@ import {
   StaticImageLayerStory,
   STACLayerStory,
   MapboxStyleLayerStory,
+  MapboxStyle4326Story,
   GeoTIFFLayerStory,
   GeoZarrLayerStory,
   GroupLayerStory,
@@ -204,6 +205,12 @@ export const STACLayer = STACLayerStory;
  * (compare https://openlayers.org/ol-mapbox-style/functions/apply.html)
  */
 export const MapboxStyleLayer = MapboxStyleLayerStory;
+
+/**
+ * Renders a `MapboxStyle` vector tile layer in `EPSG:4326` (`WorldCRS84Quad`).
+ * `eox-map` automatically inherits the map projection and aligns tile grids to `WorldCRS84Quad`.
+ */
+export const MapboxStyleLayer4326 = MapboxStyle4326Story;
 
 /**
  * Renders `GeoTIFF` layer as `WebGLTile`

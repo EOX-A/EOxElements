@@ -11,6 +11,7 @@ import {
   openNewCurrentStepOnUpdate,
   skipSetupOnUnrelatedUpdate,
   autofillMinmaxBeforeLayerconfig,
+  preserveConfiguredMinmaxRange,
 } from "./cases/geozarr/index.js";
 
 /**
@@ -84,4 +85,11 @@ describe("GeoZarr time properties", () => {
    */
   it("sets resolved valid_range style variables before firing layerConfig change and builds minmax schema", () =>
     autofillMinmaxBeforeLayerconfig());
+
+  /**
+   * Test case to verify pre-configured layerConfig min/max values are preserved
+   * while valid_range metadata configures slider minimum/maximum bounds
+   */
+  it("preserves pre-configured layerConfig min/max values while adopting valid_range slider bounds", () =>
+    preserveConfiguredMinmaxRange());
 });

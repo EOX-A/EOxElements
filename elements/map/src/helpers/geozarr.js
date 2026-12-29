@@ -690,17 +690,31 @@ async function setupGeoZarrLayerInternal(layer) {
   let min = 0;
   let max = 1;
 
-  if (boundsRange) {
-    min = resolvedDefaultMin;
-    max = resolvedDefaultMax;
-  } else if (
-    layerConfig?.min !== undefined &&
-    typeof layerConfig.min === "number" &&
-    layerConfig?.max !== undefined &&
-    typeof layerConfig.max === "number"
+  const schemaProps = layerConfig?.schema?.properties;
+  const schemaMinDefault =
+    schemaProps?.minmax?.properties?.min?.default ?? schemaProps?.min?.default;
+  const schemaMaxDefault =
+    schemaProps?.minmax?.properties?.max?.default ?? schemaProps?.max?.default;
+
+  if (
+    typeof layerConfig?.min === "number" &&
+    Number.isFinite(layerConfig.min) &&
+    typeof layerConfig?.max === "number" &&
+    Number.isFinite(layerConfig.max)
   ) {
     min = layerConfig.min;
     max = layerConfig.max;
+  } else if (
+    typeof schemaMinDefault === "number" &&
+    Number.isFinite(schemaMinDefault) &&
+    typeof schemaMaxDefault === "number" &&
+    Number.isFinite(schemaMaxDefault)
+  ) {
+    min = schemaMinDefault;
+    max = schemaMaxDefault;
+  } else if (boundsRange) {
+    min = resolvedDefaultMin;
+    max = resolvedDefaultMax;
   } else if (styleVars) {
     if (typeof styleVars.min === "number") min = styleVars.min;
     if (typeof styleVars.max === "number") max = styleVars.max;

@@ -221,6 +221,7 @@ export class EOxTimeControlTimelapse extends LitElement {
 
   /**
    * Generates the export dialog and starts the snapshot generation process.
+   * Frames use the linked map's projection and default to its center and zoom.
    *
    * @param {ExportConfig} config - Export configuration containing map layers and settings.
    * @returns {Promise<void>} Promise that resolves when the export dialog is generated.
@@ -235,6 +236,7 @@ export class EOxTimeControlTimelapse extends LitElement {
       this.#timelapseComponent = document.createElement("div");
       this.#timelapseComponent.classList.add("timelapse-component");
 
+      const view = this.getEOxTimeControl()?.eoxMap?.map.getView();
       render(
         html`
           <style>
@@ -308,15 +310,10 @@ export class EOxTimeControlTimelapse extends LitElement {
                               ? "selected-map"
                               : ""}"
                             data-index=${index}
+                            .projection=${view?.getProjection().getCode()}
                             .layers=${layer.layers}
-                            .center=${layer.center ||
-                            this.getEOxTimeControl()
-                              .eoxMap.map.getView()
-                              .getCenter()}
-                            .zoom=${layer.zoom ||
-                            this.getEOxTimeControl()
-                              .eoxMap.map.getView()
-                              .getZoom()}
+                            .center=${layer.center ?? view?.getCenter()}
+                            .zoom=${layer.zoom ?? view?.getZoom()}
                             prevent-scroll
                           ></eox-map>
                         `,

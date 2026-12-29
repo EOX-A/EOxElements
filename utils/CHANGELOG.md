@@ -1,5 +1,40 @@
 # Changelog
 
+## [1.4.0](https://github.com/EOX-A/EOxElements/compare/elements-utils-v1.3.3...elements-utils-v1.4.0) (2026-12-28)
+
+
+### Features
+
+* Add stripUndefined helper to elements-utils ([#2773](https://github.com/EOX-A/EOxElements/issues/2773)) ([d715b53](https://github.com/EOX-A/EOxElements/commit/d715b53963e31bf03df383d5017a3dd9966f5067))
+* **utils:** Inline Material Symbols subset font and allow opting out of external fonts ([#2790](https://github.com/EOX-A/EOxElements/issues/2790)) ([b4b2bc7](https://github.com/EOX-A/EOxElements/commit/b4b2bc7b77babc9832a7003b36d4d3f3a2498d6c))
+
+
+### Bug Fixes
+
+* Include dark-mode token rules in addCommonStylesheet ([#2796](https://github.com/EOX-A/EOxElements/issues/2796)) ([45feb1b](https://github.com/EOX-A/EOxElements/commit/45feb1b6f790777208994591130dff2a39c293e3))
+
+## [1.3.3](https://github.com/EOX-A/EOxElements/compare/elements-utils-v1.3.2...elements-utils-v1.3.3) (2026-12-10)
+
+
+### Bug Fixes
+
+* Improve legend tick precision for extreme ranges ([#2731](https://github.com/EOX-A/EOxElements/issues/2731)) ([5924a42](https://github.com/EOX-A/EOxElements/commit/5924a42c31252d7b6bccd3b619a7d0c67f94ab7f))
+
+## [1.3.2](https://github.com/EOX-A/EOxElements/compare/elements-utils-v1.3.1...elements-utils-v1.3.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* Explicit files list of utils ([#2728](https://github.com/EOX-A/EOxElements/issues/2728)) ([5e719c5](https://github.com/EOX-A/EOxElements/commit/5e719c55ce302cee0d73e37d2ebb2cf0f8930f79))
+
+## [1.3.1](https://github.com/EOX-A/EOxElements/compare/elements-utils-v1.3.0...elements-utils-v1.3.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* Geozarr non-temporal dimensions (depth) slider creation rework ([#2689](https://github.com/EOX-A/EOxElements/issues/2689)) ([fb71e55](https://github.com/EOX-A/EOxElements/commit/fb71e55480435583a094ef104b5ff0ce8385a4cb))
+* Geozarr use visualization_range for presetting the range default if available, use valid_range for eligible min/max which was available up to now ([#2701](https://github.com/EOX-A/EOxElements/issues/2701)) ([7cd83cb](https://github.com/EOX-A/EOxElements/commit/7cd83cba7d138a01d40d3a54df662327cd4a4cb2))
+
 ## [1.3.0](https://github.com/EOX-A/EOxElements/compare/elements-utils-v1.2.0...elements-utils-v1.3.0) (2026-11-24)
 
 

@@ -147,7 +147,10 @@ export class EOxA2uiElement extends A2uiLitElement {
           LoadingIndicator: { type: "small" },
         };
       }
-    } else if (type === "EOxTimeControl" && element) {
+    } else if (
+      (type === "EOxTimecontrol" || type === "EOxTimeControl") &&
+      element
+    ) {
       if (!element.querySelector("eox-timecontrol-date")) {
         const dateEl = document.createElement("eox-timecontrol-date");
         dateEl.setAttribute("navigation", "");
@@ -168,7 +171,10 @@ export class EOxA2uiElement extends A2uiLitElement {
           element.for = mapEl;
         }
       }
-    } else if (type === "EOxLayerControl" && element) {
+    } else if (
+      (type === "EOxLayercontrol" || type === "EOxLayerControl") &&
+      element
+    ) {
       if (!element.tools || element.tools.length === 0) {
         element.tools = ["legend"];
         element.setAttribute("tools", '["legend"]');
@@ -185,7 +191,10 @@ export class EOxA2uiElement extends A2uiLitElement {
           element.for = mapEl;
         }
       }
-    } else if (type === "EOxDrawTools" && element) {
+    } else if (
+      (type === "EOxDrawtools" || type === "EOxDrawTools") &&
+      element
+    ) {
       if (!element.eoxMap && !element.for) {
         const root = this.closest("eox-a2ui-wrapper, a2ui-surface") || document;
         const mapEl = root.querySelector("eox-map");

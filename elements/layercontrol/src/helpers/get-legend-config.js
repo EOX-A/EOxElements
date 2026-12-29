@@ -1,5 +1,6 @@
 import { flattenObject } from "../methods/layer-config";
 import { computeLegendTickFormat } from "@eox/elements-utils";
+import { projectLegendValues } from "./project-legend-values.js";
 /**
  * extracts legend configurations from `LayerConfig`
  *
@@ -71,31 +72,34 @@ const getLegendConfig = (legendConfig, data, colormapRegistry) => {
           }
         }
 
-        if (!("domainProperties" in activeLegend) || "domain" in activeLegend) {
-          return activeLegend;
+        const { domainProperties, ...legend } = activeLegend;
+        const dynamic =
+          Array.isArray(domainProperties) && !("domain" in legend);
+        if (dynamic) {
+          legend.domain = /** @type {typeof legend.domain} */ (
+            domainProperties.map((key) => flatData[key])
+          );
         }
-        return Object.keys(activeLegend)?.reduce((legend, key) => {
-          if (key === "domainProperties") {
-            const domain = activeLegend[key].map((k) => flatData[k]);
-            legend["domain"] = domain;
-            if (
-              activeLegend.tickFormat === undefined &&
-              domain.length === 2 &&
-              typeof domain[0] === "number" &&
-              typeof domain[1] === "number" &&
-              Number.isFinite(domain[0]) &&
-              Number.isFinite(domain[1])
-            ) {
-              legend["tickFormat"] = computeLegendTickFormat([
-                domain[0],
-                domain[1],
-              ]);
-            }
-          } else {
-            legend[key] = activeLegend[key];
-          }
-          return legend;
-        }, /** @type {import("../components/layer-legend").LegendConfig} */ ({}));
+        const displayed = projectLegendValues(
+          /** @type {import("../components/layer-legend").LegendConfig & {displayUnitMultiplier?: number}} */ (
+            legend
+          ),
+        );
+        if (
+          dynamic &&
+          displayed.tickFormat === undefined &&
+          Array.isArray(displayed.domain) &&
+          displayed.domain.length === 2 &&
+          displayed.domain.every(
+            (value) => typeof value === "number" && Number.isFinite(value),
+          )
+        ) {
+          displayed.tickFormat = computeLegendTickFormat([
+            displayed.domain[0],
+            displayed.domain[1],
+          ]);
+        }
+        return displayed;
       })
       .filter(Boolean)
   );

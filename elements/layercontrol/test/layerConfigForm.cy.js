@@ -10,6 +10,7 @@ import {
 } from "@eox/elements-utils";
 import { updateGeoZarrBand } from "../src/helpers/update-geozarr-band.js";
 import { applyUpdatedStyles } from "../src/methods/layer-config";
+import { preserveGeoZarrLayerConfigRangeTest } from "./cases";
 
 describe("LayerControl: LayerConfig form", () => {
   it("keeps the fields of the first anyOf branch after a re-render", () => {
@@ -517,5 +518,9 @@ describe("LayerControl: LayerConfig form", () => {
 
     cy.get("@layerConfigChangeSpy").should("have.been.called");
     cy.get("@updateStyleSpy").should("not.have.been.called");
+  });
+
+  it("preserves pre-configured GeoZarr layerConfig min/max values across async metadata schema updates", () => {
+    preserveGeoZarrLayerConfigRangeTest();
   });
 });

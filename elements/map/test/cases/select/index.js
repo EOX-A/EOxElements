@@ -14,3 +14,10 @@ export { default as removeSelectInteraction } from "./remove-select-interaction"
 export { default as removeSelectInteractionLayer } from "./remove-select-interaction-layer";
 export { default as removeSelectInteractionCleansUp } from "./remove-select-interaction-cleanup";
 export { default as noDuplicateVectorLoad } from "./no-duplicate-vector-load";
+export { testGlobeHighlightById } from "./globe-highlight-by-id.js";
+export { testGlobeClickSelection } from "./globe-click.js";
+export { testGlobeSelectEvent } from "./globe-select-event.js";
+export {
+  testGlobeFitSelection,
+  testGlobeFitAfterUrlChange,
+} from "./globe-fit.js";

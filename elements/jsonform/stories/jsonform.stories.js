@@ -240,8 +240,9 @@ export const CodeMarkdownToolbarUpload = CodeMarkdownToolbarUploadStory;
 export const ButtonsEditor = ButtonsEditorStory;
 
 /**
- * MinMax Editor example. Renders a custom min-max range input.
- * Demonstrates custom input integration for range selection.
+ * A dual-handle `minmax` range input with `options.displayUnitMultiplier: 10`.
+ * The selected labels start at 20 and 80, while the form value starts at
+ * `{ vminmax: { vmin: 2, vmax: 8 } }`. Moving a handle still emits raw values.
  */
 export const MinMaxEditor = MinMaxEditorStory;
 

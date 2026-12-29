@@ -2,7 +2,8 @@ import { html } from "lit";
 import { STORIES_LAYERS_ARRAY } from "../src/enums";
 
 /**
- * Component demonstrating the ability to update map through shape file drag-drop, copy-paste and upload
+ * Import shapes by drag and drop, paste, or upload to fit the map to them.
+ * The programmatic-load button passes `{ fitView: false }` to keep the current view.
  */
 export const ImportFeaturesWithEditor = {
   args: {
@@ -27,6 +28,21 @@ export const ImportFeaturesWithEditor = {
       ?show-editor=${args["show-editor"]}
       ?show-list=${args["show-list"]}
     ></eox-drawtools>
+    <button
+      @click=${(event) => {
+        const drawtools = event.currentTarget.previousElementSibling;
+        const geometry = JSON.stringify({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [16.37, 48.21] },
+          properties: {},
+        });
+        drawtools.handleFeatureChange(geometry, true, false, false, {
+          fitView: false,
+        });
+      }}
+    >
+      Load geometry without moving the map
+    </button>
     <eox-map
       id=${args.storyAdditionalComponents["eox-map"].id}
       .layers=${args.storyAdditionalComponents["eox-map"].layers}

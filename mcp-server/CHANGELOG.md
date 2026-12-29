@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.5.0](https://github.com/EOX-A/EOxElements/compare/elements-mcp-server-v1.4.0...elements-mcp-server-v1.5.0) (2026-12-28)
+
+
+### Features
+
+* Add read-only MCP tool annotations ([#2814](https://github.com/EOX-A/EOxElements/issues/2814)) ([8cd0a6f](https://github.com/EOX-A/EOxElements/commit/8cd0a6ff1befd72d1b7937dcefe2777b43e828a1))
+
+## [1.4.0](https://github.com/EOX-A/EOxElements/compare/elements-mcp-server-v1.3.0...elements-mcp-server-v1.4.0) (2026-12-28)
+
+
+### Features
+
+* Add @eox/elements-mcp-app MCP Apps adapter and ui:// preview resource ([#2678](https://github.com/EOX-A/EOxElements/issues/2678)) ([c585976](https://github.com/EOX-A/EOxElements/commit/c5859766728d3da074982814194599c59b45723c))
+
+
+### Bug Fixes
+
+* Allow 0.0.0 workspace version for mcp-app before initial 0.1.0 publish ([#2801](https://github.com/EOX-A/EOxElements/issues/2801)) ([464f0fa](https://github.com/EOX-A/EOxElements/commit/464f0fa8f00388ea01dcf3816d3400b585ab5103))
+* Widen mcp-app dependency range in mcp-server for 0.2.0 release ([#2799](https://github.com/EOX-A/EOxElements/issues/2799)) ([5cdcd3a](https://github.com/EOX-A/EOxElements/commit/5cdcd3ac08ec8e4ae330955590fe5ce471fc2c24))
+
 ## [1.3.0](https://github.com/EOX-A/EOxElements/compare/elements-mcp-server-v1.2.1...elements-mcp-server-v1.3.0) (2026-09-08)
 
 
