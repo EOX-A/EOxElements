@@ -8,7 +8,7 @@
 
 > **TimeControlTimelapseOptions** = `object`
 
-Defined in: [elements/timecontrol/src/types.ts:268](https://github.com/EOX-A/EOxElements/blob/8050e208847b7c1fb6a1a471b12a93b662e18007/elements/timecontrol/src/types.ts#L268)
+Defined in: [elements/timecontrol/src/types.ts:268](https://github.com/EOX-A/EOxElements/blob/da1c9cf839f729fcc4a3397c37637317e2cda1f4/elements/timecontrol/src/types.ts#L268)
 
 Configuration options for the time control timelapse component.
 
@@ -18,7 +18,7 @@ Configuration options for the time control timelapse component.
 
 > `optional` **format?**: `"gif"` \| `"mp4"`
 
-Defined in: [elements/timecontrol/src/types.ts:280](https://github.com/EOX-A/EOxElements/blob/8050e208847b7c1fb6a1a471b12a93b662e18007/elements/timecontrol/src/types.ts#L280)
+Defined in: [elements/timecontrol/src/types.ts:280](https://github.com/EOX-A/EOxElements/blob/da1c9cf839f729fcc4a3397c37637317e2cda1f4/elements/timecontrol/src/types.ts#L280)
 
 Export format: "gif" or "mp4" (default: "gif").
 
@@ -28,7 +28,7 @@ Export format: "gif" or "mp4" (default: "gif").
 
 > `optional` **speed?**: `number`
 
-Defined in: [elements/timecontrol/src/types.ts:276](https://github.com/EOX-A/EOxElements/blob/8050e208847b7c1fb6a1a471b12a93b662e18007/elements/timecontrol/src/types.ts#L276)
+Defined in: [elements/timecontrol/src/types.ts:276](https://github.com/EOX-A/EOxElements/blob/da1c9cf839f729fcc4a3397c37637317e2cda1f4/elements/timecontrol/src/types.ts#L276)
 
 Animation speed in frames per second (default: 1).
 
@@ -38,6 +38,6 @@ Animation speed in frames per second (default: 1).
 
 > `optional` **unstyled?**: `boolean`
 
-Defined in: [elements/timecontrol/src/types.ts:272](https://github.com/EOX-A/EOxElements/blob/8050e208847b7c1fb6a1a471b12a93b662e18007/elements/timecontrol/src/types.ts#L272)
+Defined in: [elements/timecontrol/src/types.ts:272](https://github.com/EOX-A/EOxElements/blob/da1c9cf839f729fcc4a3397c37637317e2cda1f4/elements/timecontrol/src/types.ts#L272)
 
 Whether to disable default styling.
