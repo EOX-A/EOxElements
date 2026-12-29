@@ -1,7 +1,7 @@
 {
   "name": "@eox/elements-mcp-server",
   "mcpName": "io.github.EOX-A/EOxElements",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "type": "module",
   "repository": {
     "type": "git",
@@ -30,7 +30,7 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "@eox/elements-mcp-app": ">=0.2.0 <1.0.0",
+    "@eox/elements-mcp-app": ">=0.3.0 <1.0.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "cors": "^2.8.5",
     "express": "^5.3.0",

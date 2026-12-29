@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.6.0](https://github.com/EOX-A/EOxElements/compare/elements-mcp-server-v1.5.0...elements-mcp-server-v1.6.0) (2026-12-29)
+
+
+### Features
+
+* Expose compare and EOxMapCompare in render_eox_ui schema ([#2825](https://github.com/EOX-A/EOxElements/issues/2825)) ([91c7fce](https://github.com/EOX-A/EOxElements/commit/91c7fce45cc220c8153c8b1d27e7f754856b2a6f))
+* Proxy external geospatial layer origins in MCP UI ([#2824](https://github.com/EOX-A/EOxElements/issues/2824)) ([da1c9cf](https://github.com/EOX-A/EOxElements/commit/da1c9cf839f729fcc4a3397c37637317e2cda1f4))
+
+
+### Bug Fixes
+
+* Bundle advanced map layers and allow EOPF GeoZarr origin in MCP UI ([#2822](https://github.com/EOX-A/EOxElements/issues/2822)) ([8050e20](https://github.com/EOX-A/EOxElements/commit/8050e208847b7c1fb6a1a471b12a93b662e18007))
+
 ## [1.5.0](https://github.com/EOX-A/EOxElements/compare/elements-mcp-server-v1.4.0...elements-mcp-server-v1.5.0) (2026-12-28)
 
 
