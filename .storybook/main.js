@@ -30,6 +30,9 @@ const config = {
   experimental_indexers: (existingIndexers) =>
     [csfIndexer].concat(existingIndexers || []),
   addons: [getAbsolutePath("@storybook/addon-docs")],
+  features: {
+    docgenServer: false,
+  },
   managerEntries: [join(import.meta.dirname, "./custom-panels/manager.js")],
   framework: getAbsolutePath("@storybook/web-components-vite"),
   async viteFinal(config) {

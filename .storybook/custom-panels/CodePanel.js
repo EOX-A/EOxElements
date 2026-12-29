@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useChannel, useGlobals, useStorybookApi } from "storybook/manager-api";
 import {
   AddonPanel,
-  Tabs,
+  TabsView,
   SyntaxHighlighter,
 } from "storybook/internal/components";
 
@@ -19,7 +19,10 @@ export const CodePanel = (props) => {
 
   const storyData = api.getCurrentStoryData();
 
-  const [codeSnippet, setSourceCode] = useState();
+  const [codeSnippet, setSourceCode] = useState(
+    () =>
+      api.getChannel()?.last("storybook/docs/snippet-rendered")?.[0]?.source,
+  );
   useChannel({
     ["storybook/docs/snippet-rendered"]: ({ source }) => {
       setSourceCode(source);
@@ -34,21 +37,28 @@ export const CodePanel = (props) => {
     );
   }
 
+  const snippet = (
+    <SyntaxHighlighter
+      language={selectedCodeLanguage === "react" ? "jsx" : "html"}
+      copyable
+      bordered
+    >
+      {codeSnippet}
+    </SyntaxHighlighter>
+  );
+
   return (
     <AddonPanel {...props}>
-      <Tabs actions={{ onSelect: onSelectTab }} selected={selectedCodeLanguage}>
-        <div id="vanilla" title="Vanilla JS"></div>
-        <div id="react" title="React"></div>
-        <div id="vue" title="Vue"></div>
-        <div id="svelte" title="Svelte"></div>
-      </Tabs>
-      <SyntaxHighlighter
-        language={selectedCodeLanguage === "react" ? "jsx" : "html"}
-        copyable
-        bordered
-      >
-        {codeSnippet}
-      </SyntaxHighlighter>
+      <TabsView
+        selected={selectedCodeLanguage || "vanilla"}
+        onSelectionChange={onSelectTab}
+        tabs={[
+          { id: "vanilla", title: "Vanilla JS", children: snippet },
+          { id: "react", title: "React", children: snippet },
+          { id: "vue", title: "Vue", children: snippet },
+          { id: "svelte", title: "Svelte", children: snippet },
+        ]}
+      />
     </AddonPanel>
   );
 };
