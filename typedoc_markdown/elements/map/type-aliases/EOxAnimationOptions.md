@@ -8,4 +8,4 @@
 
 > **EOxAnimationOptions** = `AnimationOptions` & `FitOptions`
 
-Defined in: [elements/map/src/types.ts:267](https://github.com/EOX-A/EOxElements/blob/777b2d92aaa44e6cef2068bb2727cfd3d67abee5/elements/map/src/types.ts#L267)
+Defined in: [elements/map/src/types.ts:267](https://github.com/EOX-A/EOxElements/blob/8050e208847b7c1fb6a1a471b12a93b662e18007/elements/map/src/types.ts#L267)
