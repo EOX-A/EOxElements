@@ -1,6 +1,9 @@
 /** @type {WeakSet<HTMLElement>} */
 const enhancedWorkspaces = new WeakSet();
 
+/** @type {WeakSet<HTMLElement>} */
+const observedMapCompares = new WeakSet();
+
 const WORKSPACE_STYLE_ID = "eox-mcp-workspace-responsive";
 
 const WORKSPACE_RESPONSIVE_CSS = `
@@ -368,5 +371,244 @@ export function enhanceMapWorkspaceMethod(workspace) {
         rightSidebar.classList.contains("is-collapsed");
       setCollapsedState(rightSidebar, rightBtn, "Panel", !isCurrentlyCollapsed);
     });
+  }
+}
+
+/**
+ * Assign an `<eox-map>` element reference to `targetMap.sync`, deferring prototype
+ * setter invocation if `<eox-map>` has not been defined in `customElements` yet.
+ *
+ * @param {HTMLElement} targetMap
+ * @param {HTMLElement} originMap
+ */
+function assignMapSyncReference(targetMap, originMap) {
+  if (!targetMap || !originMap || targetMap === originMap) return;
+  const anyTarget = /** @type {any} */ (targetMap);
+  if (anyTarget.sync === originMap) return;
+
+  const isDefined =
+    typeof customElements !== "undefined" &&
+    Boolean(customElements.get("eox-map"));
+
+  anyTarget.sync = originMap;
+
+  if (!isDefined && typeof customElements !== "undefined") {
+    customElements.whenDefined("eox-map").then(() => {
+      if (anyTarget.sync !== originMap) return;
+      const proto = Object.getPrototypeOf(targetMap);
+      const desc = proto
+        ? Object.getOwnPropertyDescriptor(proto, "sync")
+        : undefined;
+      if (desc?.set) {
+        delete anyTarget.sync;
+        anyTarget.sync = originMap;
+      }
+    });
+  }
+}
+
+/**
+ * Resolve a map selector (such as `"#map_a"` or `"eox-map#map_a"`) within a scoped root,
+ * falling back to `fallbackMap` so synchronization works reliably across Shadow DOM boundaries.
+ *
+ * @param {ParentNode} scope
+ * @param {string} selector
+ * @param {HTMLElement} fallbackMap
+ * @returns {HTMLElement}
+ */
+function resolveScopedCompareMap(scope, selector, fallbackMap) {
+  const trimmed = selector.trim();
+  if (!trimmed) return fallbackMap;
+
+  try {
+    const direct = scope.querySelector(trimmed);
+    if (direct && direct.tagName?.toLowerCase() === "eox-map") {
+      return /** @type {HTMLElement} */ (direct);
+    }
+  } catch {
+    // Ignore invalid CSS selector syntax and fall back to ID matching
+  }
+
+  const cleanId = trimmed.replace(/^eox-map/i, "").replace(/^#/, "");
+  if (cleanId) {
+    const maps = scope.querySelectorAll("eox-map");
+    for (const mapNode of maps) {
+      if (mapNode.id === cleanId) {
+        return /** @type {HTMLElement} */ (mapNode);
+      }
+    }
+  }
+
+  return fallbackMap;
+}
+
+/**
+ * Ensure an `<eox-map-compare>` element (standalone or inside `<eox-map-workspace>` / A2UI)
+ * has full-area layout sizing, `slot="first"` / `slot="second"` assigned on its two child
+ * maps or `<eox-a2ui-element>` wrappers, and view `sync` wired via direct element reference.
+ *
+ * @param {HTMLElement} compareEl
+ */
+export function enhanceMapCompareMethod(compareEl) {
+  if (!compareEl || typeof document === "undefined") return;
+
+  let isSyncing = false;
+
+  const syncCompareDom = () => {
+    if (isSyncing) return;
+    isSyncing = true;
+    try {
+      const inWorkspace = Boolean(compareEl.closest("eox-map-workspace"));
+      const parentEl = compareEl.parentElement;
+      const parentWrapper =
+        parentEl?.tagName?.toLowerCase() === "eox-a2ui-element"
+          ? parentEl
+          : null;
+
+      if (parentWrapper) {
+        if (
+          inWorkspace &&
+          parentWrapper.parentElement?.tagName?.toLowerCase() ===
+            "eox-map-workspace" &&
+          !parentWrapper.hasAttribute("slot")
+        ) {
+          parentWrapper.setAttribute("slot", "map");
+        }
+        parentWrapper.style.display = "block";
+        parentWrapper.style.width = "100%";
+        parentWrapper.style.flex = "1 1 100%";
+        parentWrapper.style.position = "relative";
+        if (inWorkspace) {
+          parentWrapper.style.height = "100%";
+        } else if (
+          !parentWrapper.style.height ||
+          parentWrapper.style.height === "100%"
+        ) {
+          parentWrapper.style.height = "420px";
+        }
+      }
+
+      compareEl.style.display = "block";
+      compareEl.style.width = "100%";
+      compareEl.style.flex = "1 1 100%";
+      if (inWorkspace || parentWrapper) {
+        compareEl.style.height = "100%";
+      } else if (!compareEl.style.height) {
+        compareEl.style.height = "420px";
+      }
+
+      const directChildren = /** @type {HTMLElement[]} */ (
+        Array.from(compareEl.children)
+      );
+      if (directChildren.length === 0) return;
+
+      for (const child of directChildren) {
+        const rawSlot = child.getAttribute("slot");
+        if (rawSlot === "left") child.setAttribute("slot", "first");
+        else if (rawSlot === "right") child.setAttribute("slot", "second");
+      }
+
+      let hasFirst = directChildren.some(
+        (c) => c.getAttribute("slot") === "first",
+      );
+      let hasSecond = directChildren.some(
+        (c) => c.getAttribute("slot") === "second",
+      );
+
+      for (const child of directChildren.slice(0, 2)) {
+        if (!child.getAttribute("slot")) {
+          if (!hasFirst) {
+            child.setAttribute("slot", "first");
+            hasFirst = true;
+          } else if (!hasSecond) {
+            child.setAttribute("slot", "second");
+            hasSecond = true;
+          }
+        }
+
+        const tag = child.tagName?.toLowerCase();
+        if (tag === "eox-a2ui-element" || tag === "eox-map") {
+          child.style.display = "block";
+          child.style.width = "100%";
+          child.style.height = "100%";
+        }
+        if (tag === "eox-a2ui-element") {
+          const innerMap = /** @type {HTMLElement | null} */ (
+            child.querySelector("eox-map")
+          );
+          if (innerMap) {
+            innerMap.style.display = "block";
+            innerMap.style.width = "100%";
+            innerMap.style.height = "100%";
+            /** @type {any} */ (innerMap).map?.updateSize?.();
+          }
+        } else if (tag === "eox-map") {
+          /** @type {any} */ (child).map?.updateSize?.();
+        }
+      }
+
+      const firstHolder =
+        directChildren.find((c) => c.getAttribute("slot") === "first") ||
+        directChildren[0];
+      const secondHolder =
+        directChildren.find(
+          (c) => c.getAttribute("slot") === "second" && c !== firstHolder,
+        ) || directChildren.find((c) => c !== firstHolder);
+
+      const firstMap = firstHolder
+        ? firstHolder.tagName?.toLowerCase() === "eox-map"
+          ? firstHolder
+          : /** @type {HTMLElement | null} */ (
+              firstHolder.querySelector?.("eox-map") || null
+            )
+        : null;
+      const secondMap = secondHolder
+        ? secondHolder.tagName?.toLowerCase() === "eox-map"
+          ? secondHolder
+          : /** @type {HTMLElement | null} */ (
+              secondHolder.querySelector?.("eox-map") || null
+            )
+        : null;
+
+      if (firstMap && secondMap && firstMap !== secondMap) {
+        const anyFirst = /** @type {any} */ (firstMap);
+        const anySecond = /** @type {any} */ (secondMap);
+        const scope = /** @type {ParentNode} */ (
+          compareEl.closest("a2ui-surface, eox-a2ui-wrapper") || compareEl
+        );
+
+        if (anyFirst.sync && !anySecond.sync) {
+          if (typeof anyFirst.sync === "string") {
+            const target = resolveScopedCompareMap(
+              scope,
+              anyFirst.sync,
+              secondMap,
+            );
+            assignMapSyncReference(firstMap, target);
+          }
+        } else if (anySecond.sync !== firstMap) {
+          const target =
+            typeof anySecond.sync === "string"
+              ? resolveScopedCompareMap(scope, anySecond.sync, firstMap)
+              : firstMap;
+          assignMapSyncReference(secondMap, target);
+        }
+      }
+    } finally {
+      isSyncing = false;
+    }
+  };
+
+  syncCompareDom();
+
+  if (
+    typeof MutationObserver === "function" &&
+    !observedMapCompares.has(compareEl)
+  ) {
+    observedMapCompares.add(compareEl);
+    const observer = new MutationObserver(() => {
+      syncCompareDom();
+    });
+    observer.observe(compareEl, { childList: true, subtree: true });
   }
 }

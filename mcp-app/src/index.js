@@ -44,6 +44,8 @@ export {
 } from "./helpers/index.js";
 export {
   applyPayloadMethod,
+  enhanceMapCompareMethod,
+  enhanceMapWorkspaceMethod,
   resolveTargetElementMethod,
   syncRenderedElementsMethod,
   handleInteractiveEventMethod,

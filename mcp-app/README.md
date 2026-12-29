@@ -2,7 +2,7 @@
 
 MCP Apps (`io.modelcontextprotocol/ui`) adapter and `<eox-mcp-app>` custom element for **EOxElements**.
 
-Allows EOxElements (`<eox-map>`, `<eox-layercontrol>`, `<eox-chart>`, `<eox-stacinfo>`, `<eox-drawtools>`, and A2UI surfaces via `@eox/elements-a2ui`) to run inside any strict-CSP MCP Apps-compatible host (Claude, ChatGPT, VS Code, Goose, etc.) using the official `@modelcontextprotocol/ext-apps` SDK.
+Allows EOxElements (`<eox-map>`, `<eox-map-compare>`, `<eox-layercontrol>`, `<eox-chart>`, `<eox-stacinfo>`, `<eox-drawtools>`, and A2UI surfaces via `@eox/elements-a2ui`) to run inside any strict-CSP MCP Apps-compatible host (Claude, ChatGPT, VS Code, Goose, etc.) using the official `@modelcontextprotocol/ext-apps` SDK.
 
 ## How It Complements `@eox/elements-a2ui`
 
@@ -12,7 +12,7 @@ Allows EOxElements (`<eox-map>`, `<eox-layercontrol>`, `<eox-chart>`, `<eox-stac
 `<eox-mcp-app>` automatically bridges both worlds:
 
 1. If `structuredContent` contains an A2UI `stream`, `messages`, `components`, or A2UI array, it delegates rendering to `<eox-a2ui-wrapper>`.
-2. If `structuredContent` contains direct geospatial, chart, or STAC payloads (`layers`, `center`, `zoom`, `tile_url`, `bbox`, `geojson`; `vega_lite_spec` / `spec`; or `stac` / direct STAC JSON records), it configures a slotted or auto-instantiated `<eox-map>` (with optional `<eox-layercontrol>`), `<eox-chart>`, or `<eox-stacinfo>`.
+2. If `structuredContent` contains direct geospatial, split-screen map comparison, chart, or STAC payloads (`layers`, `compare`, `center`, `zoom`, `tile_url`, `bbox`, `geojson`; `vega_lite_spec` / `spec`; or `stac` / direct STAC JSON records), it configures a slotted or auto-instantiated `<eox-map>` / `<eox-map-compare>` (with optional `<eox-layercontrol>`), `<eox-chart>`, or `<eox-stacinfo>`.
 
 ---
 
@@ -81,6 +81,25 @@ When the MCP host delivers `ui/notifications/tool-result` with `structuredConten
     "layerControl": true
   }
   ```
+- **Split-screen A/B map comparison payload** (renders `<eox-map-compare>` with view-synchronized `<eox-map slot="first">` and `<eox-map slot="second">`, A/B corner pill labels, and dual-section `<eox-layercontrol>`; also accepts `compare: { left, right }` or top-level `leftLayers` / `rightLayers`):
+  ```json
+  {
+    "bbox": [15.8, 47.9, 16.6, 48.4],
+    "layerControl": true,
+    "compare": {
+      "value": 50,
+      "enabled": "true",
+      "first": {
+        "title": "Before Flood (Sentinel-2)",
+        "tile_url": "https://titiler.example.com/cog/tiles/{z}/{x}/{y}.png?url=https://.../before.tif"
+      },
+      "second": {
+        "title": "After Flood (Sentinel-2)",
+        "tile_url": "https://titiler.example.com/cog/tiles/{z}/{x}/{y}.png?url=https://.../after.tif"
+      }
+    }
+  }
+  ```
 - **Chart payload** (evaluated via `vega-interpreter` AST mode — no `unsafe-eval`):
   ```json
   {
@@ -104,15 +123,57 @@ When the MCP host delivers `ui/notifications/tool-result` with `structuredConten
     }
   }
   ```
-- **A2UI payload**:
+- **A2UI payload** (including `EOxMapWorkspace` + `EOxMapCompare`, with automatic `slot="first"` / `slot="second"`, top-level `center` / `zoom` / `projection` forwarding, and Shadow-DOM-safe view `sync`):
   ```json
   {
+    "center": [16.37, 48.21],
+    "zoom": 10,
     "components": [
       {
         "id": "root",
+        "component": "EOxMapWorkspace",
+        "children": ["compare", "layers_a"]
+      },
+      {
+        "id": "compare",
+        "component": "EOxMapCompare",
+        "slot": "map",
+        "value": 50,
+        "children": ["map_a", "map_b"]
+      },
+      {
+        "id": "map_a",
         "component": "EOxMap",
-        "zoom": 6,
-        "center": [16.37, 48.21]
+        "layers": [
+          {
+            "type": "Tile",
+            "properties": { "id": "s2-2024", "title": "Sentinel-2 2024" },
+            "source": {
+              "type": "XYZ",
+              "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg"
+            }
+          }
+        ]
+      },
+      {
+        "id": "map_b",
+        "component": "EOxMap",
+        "layers": [
+          {
+            "type": "Tile",
+            "properties": { "id": "terrain", "title": "EOX Terrain Light" },
+            "source": {
+              "type": "XYZ",
+              "url": "https://tiles.maps.eox.at/wmts/1.0.0/terrain-light_3857/default/g/{z}/{y}/{x}.jpg"
+            }
+          }
+        ]
+      },
+      {
+        "id": "layers_a",
+        "component": "EOxLayercontrol",
+        "slot": "sidebar",
+        "for": "#map_a"
       }
     ]
   }
@@ -240,15 +301,15 @@ MCP Apps hosts render `ui://` HTML inside a sandboxed `<iframe>` with a strict C
 
 ### Supported Now in Strict-CSP MCP UI
 
-| Package / Feature                       | Strict-CSP Status | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| --------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`@eox/map` (2D OpenLayers)**          | **Supported**     | Built-in `EPSG:3857` and `EPSG:4326`, zero `eval` / `new Function` (`deepClone` + JSON animation state parser). Base `@eox/map` does **not** bundle the 3D globe plugin.                                                                                                                                                                                                                                                                           |
-| **`@eox/layercontrol`**                 | **Supported**     | Full layer visibility, ordering, opacity, and group controls bound to `<eox-map>`.                                                                                                                                                                                                                                                                                                                                                                 |
-| **`@eox/drawtools`**                    | **Supported**     | 2D vector AOI drawing/editing; pairs with `<eox-mcp-app forward-drawend>` to send GeoJSON + `bbox` back to the host.                                                                                                                                                                                                                                                                                                                               |
-| **`@eox/chart`**                        | **Supported**     | Uses `vega-embed` with `ast: true` (`vega-interpreter`) by default — evaluates Vega expressions without `new Function()`.                                                                                                                                                                                                                                                                                                                          |
-| **`@eox/stacinfo`**                     | **Supported**     | Pass STAC JSON directly via `.data` (object or JSON string) or object `.for` without client-side `fetch()`; `allowHtml` defaults to `false` and escapes `assets` / `links` / `providers` metadata.                                                                                                                                                                                                                                                 |
-| **`@eox/elements-a2ui`**                | **Supported**     | In-memory A2UI v0.9 catalog + `<eox-a2ui-wrapper>` (no external catalog fetch). Note: `@a2ui/web_core`'s nested Zod performs a one-time `try { new Function(""); } catch {}` feature-detection probe and automatically falls back to `jitless` mode. Direct `EOxStacinfo.data` in A2UI streams will be picked up on the next `a2ui` catalog regeneration (use `<eox-mcp-app>` direct `stac` payloads or slotted `<eox-stacinfo>` in the meantime). |
-| **`@eox/elements-utils` Fonts & Icons** | **Supported**     | Material Symbols Subset icon font is inlined as `data:font/woff2;base64,...` (works with `data:` in `resourceDomains`; opt out via `<meta name="eox-icon-font" content="false" />` for `font-src 'none'`). External Inter font (`https://eox.at/fonts/inter/inter.css`) is opted out via `<meta name="eox-external-fonts" content="false" />` in `<head>` + `eoxMcpAppVitePlugin()` for `@eox/ui` Shadow DOM `@import`s.                           |
+| Package / Feature                        | Strict-CSP Status | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ---------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`@eox/map` (2D OpenLayers + Compare)** | **Supported**     | Built-in `EPSG:3857` and `EPSG:4326`, `<eox-map-compare>` split-screen A/B slider with view `sync`, zero `eval` / `new Function` (`deepClone` + JSON animation state parser). Base `@eox/map` does **not** bundle the 3D globe plugin.                                                                                                                                                                                                             |
+| **`@eox/layercontrol`**                  | **Supported**     | Full layer visibility, ordering, opacity, and group controls bound to `<eox-map>`.                                                                                                                                                                                                                                                                                                                                                                 |
+| **`@eox/drawtools`**                     | **Supported**     | 2D vector AOI drawing/editing; pairs with `<eox-mcp-app forward-drawend>` to send GeoJSON + `bbox` back to the host.                                                                                                                                                                                                                                                                                                                               |
+| **`@eox/chart`**                         | **Supported**     | Uses `vega-embed` with `ast: true` (`vega-interpreter`) by default — evaluates Vega expressions without `new Function()`.                                                                                                                                                                                                                                                                                                                          |
+| **`@eox/stacinfo`**                      | **Supported**     | Pass STAC JSON directly via `.data` (object or JSON string) or object `.for` without client-side `fetch()`; `allowHtml` defaults to `false` and escapes `assets` / `links` / `providers` metadata.                                                                                                                                                                                                                                                 |
+| **`@eox/elements-a2ui`**                 | **Supported**     | In-memory A2UI v0.9 catalog + `<eox-a2ui-wrapper>` (no external catalog fetch). Note: `@a2ui/web_core`'s nested Zod performs a one-time `try { new Function(""); } catch {}` feature-detection probe and automatically falls back to `jitless` mode. Direct `EOxStacinfo.data` in A2UI streams will be picked up on the next `a2ui` catalog regeneration (use `<eox-mcp-app>` direct `stac` payloads or slotted `<eox-stacinfo>` in the meantime). |
+| **`@eox/elements-utils` Fonts & Icons**  | **Supported**     | Material Symbols Subset icon font is inlined as `data:font/woff2;base64,...` (works with `data:` in `resourceDomains`; opt out via `<meta name="eox-icon-font" content="false" />` for `font-src 'none'`). External Inter font (`https://eox.at/fonts/inter/inter.css`) is opted out via `<meta name="eox-external-fonts" content="false" />` in `<head>` + `eoxMcpAppVitePlugin()` for `@eox/ui` Shadow DOM `@import`s.                           |
 
 ### Not Yet Supported / Future Work
 

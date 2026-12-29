@@ -149,6 +149,94 @@ function isDirectVegaLiteSpec(obj) {
 }
 
 /**
+ * Check whether an object (or its nested `mapConfig`) carries split-screen map comparison fields.
+ *
+ * @param {Record<string, unknown>} rawObj
+ * @returns {boolean}
+ */
+function hasCompareMapInput(rawObj) {
+  const check = (/** @type {Record<string, unknown>} */ target) => {
+    if (
+      target.compare &&
+      typeof target.compare === "object" &&
+      (!Array.isArray(target.compare) || target.compare.length > 0)
+    ) {
+      return true;
+    }
+    if (
+      target.compareLayers &&
+      typeof target.compareLayers === "object" &&
+      (!Array.isArray(target.compareLayers) || target.compareLayers.length > 0)
+    ) {
+      return true;
+    }
+    return (
+      target.leftLayers !== undefined ||
+      target.rightLayers !== undefined ||
+      target.firstLayers !== undefined ||
+      target.secondLayers !== undefined ||
+      target.beforeLayers !== undefined ||
+      target.afterLayers !== undefined
+    );
+  };
+
+  if (check(rawObj)) return true;
+  if (
+    rawObj.mapConfig &&
+    typeof rawObj.mapConfig === "object" &&
+    !Array.isArray(rawObj.mapConfig)
+  ) {
+    return check(/** @type {Record<string, unknown>} */ (rawObj.mapConfig));
+  }
+  return false;
+}
+
+/**
+ * Clamp and normalize a comparison slider split percentage (`0` to `100`, default `50`).
+ *
+ * @param {unknown} rawValue
+ * @returns {number}
+ */
+function normalizeCompareSliderValue(rawValue) {
+  const parsed =
+    typeof rawValue === "number"
+      ? rawValue
+      : typeof rawValue === "string" && rawValue.trim() !== ""
+        ? Number(rawValue)
+        : NaN;
+  if (!Number.isFinite(parsed)) return 50;
+  return Math.min(100, Math.max(0, parsed));
+}
+
+/**
+ * Normalize comparison `enabled` mode to `"true" | "first" | "second"`.
+ *
+ * @param {unknown} rawEnabled
+ * @returns {import("../types.ts").NormalizedMapCompareEnabled}
+ */
+function normalizeCompareEnabled(rawEnabled) {
+  if (
+    rawEnabled === "first" ||
+    rawEnabled === "left" ||
+    rawEnabled === "before" ||
+    rawEnabled === "a" ||
+    rawEnabled === false ||
+    rawEnabled === "false"
+  ) {
+    return "first";
+  }
+  if (
+    rawEnabled === "second" ||
+    rawEnabled === "right" ||
+    rawEnabled === "after" ||
+    rawEnabled === "b"
+  ) {
+    return "second";
+  }
+  return "true";
+}
+
+/**
  * Determine which EOxElements rendering mode matches a `structuredContent` payload.
  *
  * @param {unknown} payload
@@ -184,11 +272,13 @@ export function detectPayloadMode(payload) {
     obj.tile_url !== undefined ||
     obj.tileUrl !== undefined ||
     obj.zoomExtent !== undefined ||
+    Array.isArray(obj.extent) ||
     obj.center !== undefined ||
     obj.zoom !== undefined ||
     obj.geojson !== undefined ||
     obj.mapConfig !== undefined ||
-    (configObj && Array.isArray(configObj.layers));
+    hasCompareMapInput(obj) ||
+    Boolean(configObj && Array.isArray(configObj.layers));
 
   const hasChartPayload =
     obj.vega_lite_spec !== undefined ||
@@ -231,6 +321,10 @@ const COMPONENT_NAME_ALIASES = Object.freeze({
   EOxItemFilter: "EOxItemfilter",
   EOxJsonForm: "EOxJsonform",
   EOxStacInfo: "EOxStacinfo",
+  EOxMapcompare: "EOxMapCompare",
+  EoxMapCompare: "EOxMapCompare",
+  EOxMapworkspace: "EOxMapWorkspace",
+  EoxMapWorkspace: "EOxMapWorkspace",
 });
 
 const STRICT_BASIC_CATALOG_COMPONENTS = new Set([
@@ -384,11 +478,12 @@ export function normalizeA2uiComponents(rawComponents) {
     }
   }
 
-  // Ensure a component with id="root" exists when a top-level EOxMapWorkspace or root-like element was given another id
+  // Ensure a component with id="root" exists when a top-level EOxMapWorkspace, EOxMapCompare, or root-like element was given another id
   const hasRoot = components.some((c) => c.id === "root");
   if (!hasRoot && components.length > 0) {
     const workspace = components.find((c) => c.component === "EOxMapWorkspace");
-    const candidate = workspace || components[0];
+    const compareRoot = components.find((c) => c.component === "EOxMapCompare");
+    const candidate = workspace || compareRoot || components[0];
     if (candidate && typeof candidate.id === "string") {
       const oldId = candidate.id;
       const isReferenced = components.some(
@@ -405,6 +500,106 @@ export function normalizeA2uiComponents(rawComponents) {
           component: "Column",
           children: [oldId],
         });
+      }
+    }
+  }
+
+  // Enhance EOxMapCompare nodes: full-area layout, slot="map" inside EOxMapWorkspace,
+  // auto slot="first"/"second" on child EOxMap nodes, and automatic view sync.
+  /** @type {Map<string, Record<string, unknown>>} */
+  const compById = new Map();
+  /** @type {Set<string>} */
+  const workspaceChildIds = new Set();
+  for (const comp of components) {
+    if (typeof comp.id === "string" && comp.id) {
+      compById.set(comp.id, comp);
+    }
+    if (comp.component === "EOxMapWorkspace" && Array.isArray(comp.children)) {
+      for (const cid of comp.children) {
+        if (typeof cid === "string") workspaceChildIds.add(cid);
+      }
+    }
+  }
+
+  for (const comp of components) {
+    if (comp.component !== "EOxMapCompare") continue;
+
+    if (
+      typeof comp.id === "string" &&
+      workspaceChildIds.has(comp.id) &&
+      comp.slot === undefined
+    ) {
+      comp.slot = "map";
+    }
+
+    if (typeof comp.style !== "string" || !comp.style.trim()) {
+      comp.style = "width: 100%; height: 100%;";
+    }
+
+    if (comp.value !== undefined) {
+      comp.value = normalizeCompareSliderValue(comp.value);
+    }
+    if (comp.enabled !== undefined) {
+      comp.enabled = normalizeCompareEnabled(comp.enabled);
+    }
+
+    if (!Array.isArray(comp.children)) continue;
+    const childComps = comp.children
+      .map((cid) => (typeof cid === "string" ? compById.get(cid) : undefined))
+      .filter((c) => Boolean(c));
+    const mapChildren =
+      childComps.filter((c) => c?.component === "EOxMap").length > 0
+        ? /** @type {Array<Record<string, unknown>>} */ (
+            childComps.filter((c) => c?.component === "EOxMap")
+          )
+        : /** @type {Array<Record<string, unknown>>} */ (childComps);
+
+    for (const child of mapChildren) {
+      if (child.slot === "left") child.slot = "first";
+      else if (child.slot === "right") child.slot = "second";
+    }
+
+    let hasFirst = mapChildren.some((c) => c.slot === "first");
+    let hasSecond = mapChildren.some((c) => c.slot === "second");
+    for (const child of mapChildren.slice(0, 2)) {
+      if (typeof child.slot === "string" && child.slot) continue;
+      if (!hasFirst) {
+        child.slot = "first";
+        hasFirst = true;
+      } else if (!hasSecond) {
+        child.slot = "second";
+        hasSecond = true;
+      }
+    }
+
+    const firstMap =
+      mapChildren.find((c) => c.slot === "first") || mapChildren[0];
+    const secondMap =
+      mapChildren.find((c) => c.slot === "second" && c !== firstMap) ||
+      mapChildren.find((c) => c !== firstMap);
+
+    if (firstMap && secondMap) {
+      if (
+        secondMap.sync === undefined &&
+        firstMap.sync === undefined &&
+        typeof firstMap.id === "string" &&
+        firstMap.id
+      ) {
+        secondMap.sync = `#${firstMap.id}`;
+      }
+
+      for (const viewKey of ["center", "zoom", "zoomExtent", "projection"]) {
+        if (
+          firstMap[viewKey] !== undefined &&
+          secondMap[viewKey] === undefined
+        ) {
+          secondMap[viewKey] = cloneValue(firstMap[viewKey]);
+        } else if (
+          secondMap[viewKey] !== undefined &&
+          firstMap[viewKey] === undefined
+        ) {
+          firstMap[viewKey] = cloneValue(secondMap[viewKey]);
+        }
       }
     }
   }
@@ -569,28 +764,44 @@ export function normalizeA2uiStream(payload) {
       /** @type {Array<Record<string, unknown>>} */ (obj.components),
     );
 
-    // If top-level map properties (`layers`, `center`, `zoom`, `bbox`, `tile_url`, `geojson`)
-    // were provided alongside `components` while an `EOxMap` node has no `layers`, hydrate it.
+    // If top-level map properties (`layers`, `compare`, `center`, `zoom`, `bbox`, `extent`, `tile_url`, `geojson`, `projection`)
+    // were provided alongside `components` while `EOxMap` nodes omit them, hydrate them.
     const hasTopLevelMap =
       Array.isArray(obj.layers) ||
       obj.tile_url !== undefined ||
       obj.tileUrl !== undefined ||
       obj.geojson !== undefined ||
       obj.bbox !== undefined ||
+      obj.extent !== undefined ||
       obj.center !== undefined ||
       obj.zoom !== undefined ||
       obj.zoomExtent !== undefined ||
-      obj.mapConfig !== undefined;
+      obj.projection !== undefined ||
+      obj.mapConfig !== undefined ||
+      hasCompareMapInput(obj);
 
     if (hasTopLevelMap) {
       const topMap = normalizeMapPayload(obj);
       for (const comp of normalizedComponents) {
         if (comp.component === "EOxMap") {
-          if (!Array.isArray(comp.layers) && topMap.layers.length > 0) {
-            comp.layers = topMap.layers;
+          if (!Array.isArray(comp.layers)) {
+            if (
+              topMap.compare &&
+              comp.slot === "second" &&
+              topMap.compare.second.layers.length > 0
+            ) {
+              comp.layers = cloneValue(topMap.compare.second.layers);
+            } else if (
+              topMap.compare &&
+              topMap.compare.first.layers.length > 0
+            ) {
+              comp.layers = cloneValue(topMap.compare.first.layers);
+            } else if (topMap.layers.length > 0) {
+              comp.layers = cloneValue(topMap.layers);
+            }
           }
           if (comp.center === undefined && topMap.center !== undefined) {
-            comp.center = topMap.center;
+            comp.center = cloneValue(topMap.center);
           }
           if (comp.zoom === undefined && topMap.zoom !== undefined) {
             comp.zoom = topMap.zoom;
@@ -599,7 +810,7 @@ export function normalizeA2uiStream(payload) {
             comp.zoomExtent === undefined &&
             topMap.zoomExtent !== undefined
           ) {
-            comp.zoomExtent = topMap.zoomExtent;
+            comp.zoomExtent = cloneValue(topMap.zoomExtent);
           }
           if (
             comp.projection === undefined &&
@@ -608,7 +819,7 @@ export function normalizeA2uiStream(payload) {
             comp.projection = topMap.projection;
           }
           if (comp.controls === undefined && topMap.controls !== undefined) {
-            comp.controls = topMap.controls;
+            comp.controls = cloneValue(topMap.controls);
           }
         }
       }
@@ -665,10 +876,12 @@ export function normalizeA2uiStream(payload) {
     obj.tileUrl !== undefined ||
     obj.geojson !== undefined ||
     obj.bbox !== undefined ||
+    obj.extent !== undefined ||
     obj.center !== undefined ||
     obj.zoom !== undefined ||
     obj.zoomExtent !== undefined ||
-    obj.mapConfig !== undefined;
+    obj.mapConfig !== undefined ||
+    hasCompareMapInput(obj);
 
   if (hasTopChart && hasTopMap) {
     const mapCfg = normalizeMapPayload(obj);
@@ -678,6 +891,120 @@ export function normalizeA2uiStream(payload) {
         ? mapCfg.layerControlProps
         : {};
     const wantsLc = !mapCfg.hideLayerControl;
+    const sharedViewProps = {
+      ...(mapCfg.center ? { center: mapCfg.center } : {}),
+      ...(mapCfg.zoom !== undefined ? { zoom: mapCfg.zoom } : {}),
+      ...(mapCfg.zoomExtent ? { zoomExtent: mapCfg.zoomExtent } : {}),
+      ...(mapCfg.projection ? { projection: mapCfg.projection } : {}),
+      ...(mapCfg.controls ? { controls: mapCfg.controls } : {}),
+    };
+
+    if (mapCfg.compare) {
+      const wsChildren = wantsLc
+        ? ["auto_compare", "left_col", "right_col"]
+        : ["auto_compare", "right_col"];
+      /** @type {Array<Record<string, unknown>>} */
+      const compareComponents = [
+        {
+          id: "root",
+          component: "EOxMapWorkspace",
+          children: wsChildren,
+        },
+        {
+          id: "auto_compare",
+          component: "EOxMapCompare",
+          slot: "map",
+          value: mapCfg.compare.value,
+          enabled: mapCfg.compare.enabled,
+          style: "width: 100%; height: 100%;",
+          children: ["auto_map_first", "auto_map_second"],
+        },
+        {
+          id: "auto_map_first",
+          component: "EOxMap",
+          slot: "first",
+          layers: mapCfg.compare.first.layers,
+          ...sharedViewProps,
+        },
+        {
+          id: "auto_map_second",
+          component: "EOxMap",
+          slot: "second",
+          sync: "#auto_map_first",
+          layers: mapCfg.compare.second.layers,
+          ...sharedViewProps,
+        },
+        ...(wantsLc
+          ? [
+              {
+                id: "left_col",
+                component: "Column",
+                children: [
+                  ...(mapCfg.compare.first.title ? ["auto_lc_first_hdr"] : []),
+                  "auto_lc_first",
+                  ...(mapCfg.compare.second.title
+                    ? ["auto_lc_second_hdr"]
+                    : []),
+                  "auto_lc_second",
+                ],
+              },
+              ...(mapCfg.compare.first.title
+                ? [
+                    {
+                      id: "auto_lc_first_hdr",
+                      component: "Text",
+                      variant: "caption",
+                      text: mapCfg.compare.first.title,
+                    },
+                  ]
+                : []),
+              {
+                id: "auto_lc_first",
+                component: "EOxLayercontrol",
+                for: "#auto_map_first",
+                ...lcProps,
+              },
+              ...(mapCfg.compare.second.title
+                ? [
+                    {
+                      id: "auto_lc_second_hdr",
+                      component: "Text",
+                      variant: "caption",
+                      text: mapCfg.compare.second.title,
+                    },
+                  ]
+                : []),
+              {
+                id: "auto_lc_second",
+                component: "EOxLayercontrol",
+                for: "#auto_map_second",
+                ...lcProps,
+              },
+            ]
+          : []),
+        {
+          id: "right_col",
+          component: "Column",
+          children: ["auto_chart_card"],
+        },
+        {
+          id: "auto_chart_card",
+          component: "Card",
+          child: "auto_chart",
+        },
+        {
+          id: "auto_chart",
+          component: "EOxChart",
+          spec: makeSidebarChartSpec(chartCfg.spec),
+          ...(chartCfg.dataValues !== undefined
+            ? { dataValues: chartCfg.dataValues }
+            : {}),
+          ...(chartCfg.opt ? { opt: chartCfg.opt } : {}),
+        },
+      ];
+      return normalizeA2uiStream({ components: compareComponents });
+    }
+
     const wsChildren = wantsLc
       ? ["auto_map", "auto_lc", "right_col"]
       : ["auto_map", "right_col"];
@@ -693,11 +1020,7 @@ export function normalizeA2uiStream(payload) {
         component: "EOxMap",
         slot: "map",
         layers: mapCfg.layers,
-        ...(mapCfg.center ? { center: mapCfg.center } : {}),
-        ...(mapCfg.zoom !== undefined ? { zoom: mapCfg.zoom } : {}),
-        ...(mapCfg.zoomExtent ? { zoomExtent: mapCfg.zoomExtent } : {}),
-        ...(mapCfg.projection ? { projection: mapCfg.projection } : {}),
-        ...(mapCfg.controls ? { controls: mapCfg.controls } : {}),
+        ...sharedViewProps,
       },
       ...(wantsLc
         ? [
@@ -939,10 +1262,318 @@ function buildTileLayer(entry, index, payload) {
 }
 
 /**
- * Normalize geospatial payload options into `<eox-map>` and `<eox-layercontrol>` properties.
+ * Build normalized `<eox-map>` layers from a payload or comparison side object.
  *
- * Supports `layers`, `center`, `zoom`, `tile_url` / `tileUrl`, `bbox`, `zoomExtent`,
- * `geojson`, `projection`, `controls`, `config`, and `layerControl`.
+ * @param {Record<string, unknown>} sidePayload
+ * @param {boolean | undefined} inheritedBasemap
+ * @param {Record<string, unknown> | undefined} [configObj]
+ * @param {unknown} [inheritedGeoJson]
+ * @param {string | undefined} [inheritedGeoJsonTitle]
+ * @returns {Record<string, unknown>[]}
+ */
+function buildNormalizedMapLayers(
+  sidePayload,
+  inheritedBasemap,
+  configObj,
+  inheritedGeoJson,
+  inheritedGeoJsonTitle,
+) {
+  const hasExplicitLayers =
+    Array.isArray(sidePayload.layers) ||
+    Boolean(configObj && Array.isArray(configObj.layers));
+
+  /** @type {Record<string, unknown>[]} */
+  const layers = hasExplicitLayers
+    ? cloneValue(
+        /** @type {Record<string, unknown>[]} */ (
+          sidePayload.layers || configObj?.layers
+        ),
+      )
+    : [];
+
+  const tileUrlInput = sidePayload.tile_url ?? sidePayload.tileUrl;
+  if (tileUrlInput) {
+    const entries = Array.isArray(tileUrlInput) ? tileUrlInput : [tileUrlInput];
+    entries.forEach((entry, idx) => {
+      layers.push(buildTileLayer(entry, idx, sidePayload));
+    });
+  }
+
+  const geojsonInput =
+    sidePayload.geojson !== undefined ? sidePayload.geojson : inheritedGeoJson;
+  if (geojsonInput) {
+    const geojsonTitle =
+      typeof sidePayload.geojsonTitle === "string"
+        ? sidePayload.geojsonTitle
+        : sidePayload.geojson !== undefined &&
+            typeof sidePayload.title === "string" &&
+            !tileUrlInput
+          ? sidePayload.title
+          : inheritedGeoJsonTitle || "GeoJSON Layer";
+
+    if (typeof geojsonInput === "string") {
+      layers.push({
+        type: "Vector",
+        properties: {
+          id: "geojson-layer",
+          title: geojsonTitle,
+        },
+        source: {
+          type: "Vector",
+          url: geojsonInput,
+          format: "GeoJSON",
+        },
+      });
+    } else if (typeof geojsonInput === "object") {
+      layers.push({
+        type: "Vector",
+        properties: {
+          id: "geojson-layer",
+          title: geojsonTitle,
+        },
+        source: {
+          type: "Vector",
+          features: normalizeGeoJsonInput(geojsonInput),
+        },
+      });
+    }
+  }
+
+  const hasRasterOrGroupLayer = layers.some(
+    (l) =>
+      l &&
+      typeof l === "object" &&
+      (l.type === "Tile" ||
+        l.type === "WebGLTile" ||
+        l.type === "Image" ||
+        l.type === "Group"),
+  );
+
+  const alreadyHasDefaultBasemap = layers.some(
+    (l) =>
+      l &&
+      typeof l === "object" &&
+      /** @type {Record<string, any>} */ (l).properties?.id ===
+        DEFAULT_EOX_BASEMAP_LAYER.properties.id,
+  );
+
+  const effectiveBasemap =
+    typeof sidePayload.basemap === "boolean"
+      ? sidePayload.basemap
+      : inheritedBasemap;
+
+  const shouldAddDefaultBasemap =
+    !alreadyHasDefaultBasemap &&
+    (effectiveBasemap === true ||
+      (effectiveBasemap !== false &&
+        (!hasExplicitLayers || !hasRasterOrGroupLayer)));
+
+  if (shouldAddDefaultBasemap) {
+    layers.unshift(cloneValue(DEFAULT_EOX_BASEMAP_LAYER));
+  }
+
+  return layers;
+}
+
+/**
+ * Coerce a comparison side input (`Layer[]`, tile URL string, single layer object,
+ * or `{ layers, tile_url, geojson, title, basemap }` descriptor) into a plain object.
+ *
+ * @param {unknown} sideRaw
+ * @returns {Record<string, unknown>}
+ */
+function coerceCompareSideObject(sideRaw) {
+  if (!sideRaw) return {};
+  if (typeof sideRaw === "string") {
+    return { tile_url: sideRaw };
+  }
+  if (Array.isArray(sideRaw)) {
+    return { layers: sideRaw };
+  }
+  if (typeof sideRaw === "object") {
+    const obj = /** @type {Record<string, unknown>} */ (sideRaw);
+    const isSingleMapLayer =
+      typeof obj.type === "string" &&
+      (obj.source !== undefined ||
+        (obj.type === "Group" && Array.isArray(obj.layers))) &&
+      obj.tile_url === undefined &&
+      obj.tileUrl === undefined &&
+      obj.geojson === undefined;
+    if (isSingleMapLayer) {
+      return { layers: [obj] };
+    }
+    return obj;
+  }
+  return {};
+}
+
+/**
+ * Pick the first non-empty trimmed string from candidate label values.
+ *
+ * @param {...unknown} candidates
+ * @returns {string | undefined}
+ */
+function pickCompareLabel(...candidates) {
+  for (const candidate of candidates) {
+    if (typeof candidate === "string" && candidate.trim()) {
+      return candidate.trim();
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Build a canonical `{ first, second, value, enabled }` comparison descriptor
+ * when split-screen compare fields are present on `payload`.
+ *
+ * @param {Record<string, unknown>} payload
+ * @returns {import("../types.ts").NormalizedMapCompare | undefined}
+ */
+function normalizeMapCompareDescriptor(payload) {
+  if (!hasCompareMapInput(payload)) return undefined;
+
+  const compareObj =
+    payload.compare &&
+    typeof payload.compare === "object" &&
+    !Array.isArray(payload.compare)
+      ? /** @type {Record<string, unknown>} */ (payload.compare)
+      : undefined;
+
+  const compareArr = Array.isArray(payload.compare)
+    ? payload.compare
+    : undefined;
+
+  const compareLayersObj =
+    payload.compareLayers &&
+    typeof payload.compareLayers === "object" &&
+    !Array.isArray(payload.compareLayers)
+      ? /** @type {Record<string, unknown>} */ (payload.compareLayers)
+      : undefined;
+
+  const compareLayersArr = Array.isArray(payload.compareLayers)
+    ? payload.compareLayers
+    : undefined;
+
+  const firstRaw =
+    compareObj?.first ??
+    compareObj?.left ??
+    compareObj?.before ??
+    compareObj?.a ??
+    compareArr?.[0] ??
+    compareLayersObj?.first ??
+    compareLayersObj?.left ??
+    compareLayersObj?.before ??
+    compareLayersObj?.a ??
+    compareLayersArr?.[0] ??
+    payload.leftLayers ??
+    payload.firstLayers ??
+    payload.beforeLayers;
+
+  const secondRaw =
+    compareObj?.second ??
+    compareObj?.right ??
+    compareObj?.after ??
+    compareObj?.b ??
+    compareArr?.[1] ??
+    compareLayersObj?.second ??
+    compareLayersObj?.right ??
+    compareLayersObj?.after ??
+    compareLayersObj?.b ??
+    compareLayersArr?.[1] ??
+    payload.rightLayers ??
+    payload.secondLayers ??
+    payload.afterLayers;
+
+  const firstSideObj = coerceCompareSideObject(firstRaw);
+  const secondSideObj = coerceCompareSideObject(secondRaw);
+
+  const inheritedBasemap =
+    typeof payload.basemap === "boolean" ? payload.basemap : undefined;
+  const inheritedGeoJsonTitle =
+    typeof payload.geojsonTitle === "string"
+      ? payload.geojsonTitle
+      : typeof payload.title === "string" &&
+          !(payload.tile_url ?? payload.tileUrl)
+        ? payload.title
+        : undefined;
+
+  const firstLayers = buildNormalizedMapLayers(
+    firstSideObj,
+    inheritedBasemap,
+    undefined,
+    payload.geojson,
+    inheritedGeoJsonTitle,
+  );
+  const secondLayers = buildNormalizedMapLayers(
+    secondSideObj,
+    inheritedBasemap,
+    undefined,
+    payload.geojson,
+    inheritedGeoJsonTitle,
+  );
+
+  const firstTitle = pickCompareLabel(
+    firstSideObj.title,
+    firstSideObj.label,
+    compareObj?.firstTitle,
+    compareObj?.leftTitle,
+    compareObj?.beforeTitle,
+    compareObj?.firstLabel,
+    compareObj?.leftLabel,
+    compareObj?.beforeLabel,
+    payload.firstTitle,
+    payload.leftTitle,
+    payload.firstLabel,
+    payload.leftLabel,
+    payload.beforeLabel,
+  );
+
+  const secondTitle = pickCompareLabel(
+    secondSideObj.title,
+    secondSideObj.label,
+    compareObj?.secondTitle,
+    compareObj?.rightTitle,
+    compareObj?.afterTitle,
+    compareObj?.secondLabel,
+    compareObj?.rightLabel,
+    compareObj?.afterLabel,
+    payload.secondTitle,
+    payload.rightTitle,
+    payload.secondLabel,
+    payload.rightLabel,
+    payload.afterLabel,
+  );
+
+  const value = normalizeCompareSliderValue(
+    compareObj?.value ??
+      compareObj?.split ??
+      compareObj?.position ??
+      payload.compareValue,
+  );
+
+  const enabled = normalizeCompareEnabled(
+    compareObj?.enabled ?? payload.compareEnabled,
+  );
+
+  return {
+    first: {
+      layers: firstLayers,
+      ...(firstTitle ? { title: firstTitle } : {}),
+    },
+    second: {
+      layers: secondLayers,
+      ...(secondTitle ? { title: secondTitle } : {}),
+    },
+    value,
+    enabled,
+  };
+}
+
+/**
+ * Normalize geospatial payload options into `<eox-map>`, `<eox-map-compare>`, and `<eox-layercontrol>` properties.
+ *
+ * Supports `layers`, `compare` (and aliases `compareLayers`, `leftLayers`/`rightLayers`), `center`, `zoom`,
+ * `tile_url` / `tileUrl`, `bbox`, `extent`, `zoomExtent`, `geojson`, `projection`, `controls`, `config`, and `layerControl`.
  *
  * @param {Record<string, unknown>} rawPayload
  * @returns {import("../types.ts").NormalizedMapPayload}
@@ -961,81 +1592,22 @@ export function normalizeMapPayload(rawPayload) {
       ? cloneValue(/** @type {Record<string, unknown>} */ (payload.config))
       : undefined;
 
-  const hasExplicitLayers =
+  const compare = normalizeMapCompareDescriptor(payload);
+
+  const hasDirectTopLayers =
     Array.isArray(payload.layers) ||
-    Boolean(configObj && Array.isArray(configObj.layers));
+    Boolean(configObj && Array.isArray(configObj.layers)) ||
+    payload.tile_url !== undefined ||
+    payload.tileUrl !== undefined;
 
-  /** @type {Record<string, unknown>[]} */
-  const layers = hasExplicitLayers
-    ? cloneValue(
-        /** @type {Record<string, unknown>[]} */ (
-          payload.layers || configObj?.layers
-        ),
-      )
-    : [];
-
-  const tileUrlInput = payload.tile_url ?? payload.tileUrl;
-  if (tileUrlInput) {
-    const entries = Array.isArray(tileUrlInput) ? tileUrlInput : [tileUrlInput];
-    entries.forEach((entry, idx) => {
-      layers.push(buildTileLayer(entry, idx, payload));
-    });
-  }
-
-  if (payload.geojson) {
-    const geojsonTitle =
-      typeof payload.geojsonTitle === "string"
-        ? payload.geojsonTitle
-        : typeof payload.title === "string" && !tileUrlInput
-          ? payload.title
-          : "GeoJSON Layer";
-
-    if (typeof payload.geojson === "string") {
-      layers.push({
-        type: "Vector",
-        properties: {
-          id: "geojson-layer",
-          title: geojsonTitle,
-        },
-        source: {
-          type: "Vector",
-          url: payload.geojson,
-          format: "GeoJSON",
-        },
-      });
-    } else if (typeof payload.geojson === "object") {
-      layers.push({
-        type: "Vector",
-        properties: {
-          id: "geojson-layer",
-          title: geojsonTitle,
-        },
-        source: {
-          type: "Vector",
-          features: normalizeGeoJsonInput(payload.geojson),
-        },
-      });
-    }
-  }
-
-  const hasRasterOrGroupLayer = layers.some(
-    (l) =>
-      l &&
-      typeof l === "object" &&
-      (l.type === "Tile" ||
-        l.type === "WebGLTile" ||
-        l.type === "Image" ||
-        l.type === "Group"),
-  );
-
-  const shouldAddDefaultBasemap =
-    payload.basemap === true ||
-    (payload.basemap !== false &&
-      (!hasExplicitLayers || !hasRasterOrGroupLayer));
-
-  if (shouldAddDefaultBasemap) {
-    layers.unshift(cloneValue(DEFAULT_EOX_BASEMAP_LAYER));
-  }
+  const layers =
+    compare && !hasDirectTopLayers
+      ? cloneValue(compare.first.layers)
+      : buildNormalizedMapLayers(
+          payload,
+          typeof payload.basemap === "boolean" ? payload.basemap : undefined,
+          configObj,
+        );
 
   const projection =
     typeof payload.projection === "string"
@@ -1068,7 +1640,11 @@ export function normalizeMapPayload(rawPayload) {
         ? viewObj.zoom
         : undefined;
 
-  const rawBbox = Array.isArray(payload.bbox) ? [...payload.bbox] : undefined;
+  const rawBbox = Array.isArray(payload.bbox)
+    ? [...payload.bbox]
+    : Array.isArray(payload.extent)
+      ? [...payload.extent]
+      : undefined;
 
   let zoomExtent = Array.isArray(payload.zoomExtent)
     ? [...payload.zoomExtent]
@@ -1118,6 +1694,7 @@ export function normalizeMapPayload(rawPayload) {
 
   return {
     layers,
+    ...(compare ? { compare } : {}),
     ...(center ? { center } : {}),
     ...(zoom !== undefined ? { zoom } : {}),
     ...(rawBbox ? { bbox: rawBbox } : {}),

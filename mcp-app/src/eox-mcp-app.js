@@ -15,17 +15,19 @@ const INTERACTIVE_EVENTS = [
   "drawupdate",
 ];
 
+let nextMcpAppInstanceId = 0;
+
 /**
  * Declarative MCP Apps (`io.modelcontextprotocol/ui`) adapter element for EOxElements.
  *
  * Connects to an MCP Apps host via `@modelcontextprotocol/ext-apps`, listens for
  * `toolresult` (`structuredContent`) notifications, and automatically renders either:
  * - **A2UI mode** (`stream`, `messages`, `components`, or A2UI array) via `<eox-a2ui-wrapper>`
- * - **Direct Geospatial / Chart / STAC mode** (`layers`, `center`, `zoom`, `tile_url`, `bbox`,
- *   `geojson` via `<eox-map>` + optional `<eox-layercontrol>`; `vega_lite_spec`/`spec` via `<eox-chart>`;
- *   or direct `stac` / STAC JSON records via `<eox-stacinfo>` without client-side `fetch()`)
+ * - **Direct Geospatial / Chart / STAC mode** (`layers`, `compare`, `center`, `zoom`, `tile_url`, `bbox`,
+ *   `geojson` via `<eox-map>` / `<eox-map-compare>` + optional `<eox-layercontrol>`; `vega_lite_spec`/`spec`
+ *   via `<eox-chart>`; or direct `stac` / STAC JSON records via `<eox-stacinfo>` without client-side `fetch()`)
  *
- * Also supports slotted `<eox-map>`, `<eox-layercontrol>`, `<eox-chart>`, `<eox-stacinfo>`, or
+ * Also supports slotted `<eox-map>`, `<eox-map-compare>`, `<eox-layercontrol>`, `<eox-chart>`, `<eox-stacinfo>`, or
  * `<eox-a2ui-wrapper>` children and forwards interactive events back to the host.
  *
  * @element eox-mcp-app
@@ -258,6 +260,8 @@ export class EOxMcpApp extends LitElement {
      */
     this.layerControlOpen = true;
 
+    /** @type {number} */
+    this._instanceId = ++nextMcpAppInstanceId;
     /** @type {number} */
     this._payloadGeneration = 0;
     /** @type {Array<Record<string, unknown>> | null} */
@@ -609,7 +613,10 @@ export class EOxMcpApp extends LitElement {
     }
 
     if (this.mode === MCP_APP_MODES.MAP) {
-      const hasSlottedMap = Boolean(this.querySelector("eox-map"));
+      const compareCfg = this._normalizedMap?.compare;
+      const hasSlottedMap = Boolean(
+        this.querySelector("eox-map, eox-map-compare"),
+      );
       const hasSlottedLc = Boolean(this.querySelector("eox-layercontrol"));
       const hasSlottedStac = Boolean(this.querySelector("eox-stacinfo"));
       const wantsLayerControl = this._normalizedMap?.hideLayerControl
@@ -622,9 +629,48 @@ export class EOxMcpApp extends LitElement {
 
       if (hasSlottedMap) return nothing;
 
+      const firstMapId = `eox-mcp-map-a-${this._instanceId}`;
+      const secondMapId = `eox-mcp-map-b-${this._instanceId}`;
+      const showFirstBadge =
+        Boolean(compareCfg?.first.title) && compareCfg?.enabled !== "second";
+      const showSecondBadge =
+        Boolean(compareCfg?.second.title) && compareCfg?.enabled !== "first";
+
       return html`
         <div class="eox-mcp-map-shell">
-          <eox-map class="eox-mcp-stage-item eox-mcp-map"></eox-map>
+          ${compareCfg
+            ? html`
+                <eox-map-compare
+                  class="eox-mcp-stage-item eox-mcp-map-compare"
+                  style="width: 100%; height: 100%;"
+                >
+                  <eox-map
+                    slot="first"
+                    id=${firstMapId}
+                    class="eox-mcp-map eox-mcp-map-first"
+                  ></eox-map>
+                  <eox-map
+                    slot="second"
+                    id=${secondMapId}
+                    class="eox-mcp-map eox-mcp-map-second"
+                  ></eox-map>
+                </eox-map-compare>
+                ${showFirstBadge
+                  ? html`<span
+                      class="eox-mcp-compare-badge is-first"
+                      data-compare-badge="first"
+                      >${compareCfg.first.title}</span
+                    >`
+                  : nothing}
+                ${showSecondBadge
+                  ? html`<span
+                      class="eox-mcp-compare-badge is-second"
+                      data-compare-badge="second"
+                      >${compareCfg.second.title}</span
+                    >`
+                  : nothing}
+              `
+            : html`<eox-map class="eox-mcp-stage-item eox-mcp-map"></eox-map>`}
           ${wantsLayerControl && !hasSlottedLc
             ? html`
                 <div
@@ -675,12 +721,48 @@ export class EOxMcpApp extends LitElement {
                       <polyline points="6 9 12 15 18 9"></polyline>
                     </svg>
                   </button>
-                  <eox-layercontrol
-                    class="eox-mcp-layercontrol"
-                    ?hidden=${!this.layerControlOpen}
-                  >
-                    <span slot="layerstitle"></span>
-                  </eox-layercontrol>
+                  ${compareCfg
+                    ? html`
+                        <div
+                          class="eox-mcp-lc-compare-body"
+                          ?hidden=${!this.layerControlOpen}
+                        >
+                          <div
+                            class="eox-mcp-lc-section"
+                            data-compare-side="first"
+                          >
+                            <div class="eox-mcp-lc-section-title">
+                              ${compareCfg.first.title || "Left (A)"}
+                            </div>
+                            <eox-layercontrol
+                              class="eox-mcp-layercontrol eox-mcp-layercontrol-first"
+                            >
+                              <span slot="layerstitle"></span>
+                            </eox-layercontrol>
+                          </div>
+                          <div
+                            class="eox-mcp-lc-section"
+                            data-compare-side="second"
+                          >
+                            <div class="eox-mcp-lc-section-title">
+                              ${compareCfg.second.title || "Right (B)"}
+                            </div>
+                            <eox-layercontrol
+                              class="eox-mcp-layercontrol eox-mcp-layercontrol-second"
+                            >
+                              <span slot="layerstitle"></span>
+                            </eox-layercontrol>
+                          </div>
+                        </div>
+                      `
+                    : html`
+                        <eox-layercontrol
+                          class="eox-mcp-layercontrol"
+                          ?hidden=${!this.layerControlOpen}
+                        >
+                          <span slot="layerstitle"></span>
+                        </eox-layercontrol>
+                      `}
                 </div>
               `
             : nothing}
@@ -722,11 +804,51 @@ export class EOxMcpApp extends LitElement {
               height: 420px;
             }
             .eox-mcp-map,
+            .eox-mcp-map-compare,
             .eox-mcp-chart,
             .eox-mcp-stage-item {
               display: block;
               width: 100%;
               height: 100%;
+            }
+            .eox-mcp-compare-badge {
+              position: absolute;
+              bottom: 10px;
+              z-index: 8;
+              max-width: calc(50% - 24px);
+              padding: 3px 9px;
+              border-radius: 999px;
+              font-size: 11px;
+              font-weight: 600;
+              line-height: 1.3;
+              letter-spacing: 0.01em;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              pointer-events: none;
+              user-select: none;
+              color: var(--on-surface, var(--color-text-primary, #0f172a));
+              background: color-mix(
+                in srgb,
+                var(
+                    --surface-container-lowest,
+                    var(--surface, var(--color-background-primary, #ffffff))
+                  )
+                  88%,
+                transparent
+              );
+              backdrop-filter: blur(10px);
+              -webkit-backdrop-filter: blur(10px);
+              border: 1px solid
+                var(--outline-variant, rgba(148, 163, 184, 0.35));
+              box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+              box-sizing: border-box;
+            }
+            .eox-mcp-compare-badge.is-first {
+              left: 10px;
+            }
+            .eox-mcp-compare-badge.is-second {
+              right: 10px;
             }
             .eox-mcp-chart {
               height: 340px;
@@ -823,6 +945,34 @@ export class EOxMcpApp extends LitElement {
             .eox-mcp-layercontrol[hidden] {
               display: none;
             }
+            .eox-mcp-lc-compare-body {
+              display: flex;
+              flex-direction: column;
+              width: 100%;
+              max-height: calc(100% - 28px);
+              overflow: auto;
+              box-sizing: border-box;
+            }
+            .eox-mcp-lc-compare-body[hidden] {
+              display: none;
+            }
+            .eox-mcp-lc-section + .eox-mcp-lc-section {
+              border-top: 1px solid
+                var(--outline-variant, rgba(148, 163, 184, 0.25));
+            }
+            .eox-mcp-lc-section-title {
+              padding: 5px 8px 2px;
+              font-size: 10px;
+              font-weight: 700;
+              text-transform: uppercase;
+              letter-spacing: 0.04em;
+              opacity: 0.78;
+            }
+            .eox-mcp-lc-compare-body .eox-mcp-layercontrol {
+              max-height: none;
+              overflow: visible;
+              padding-top: 2px;
+            }
             eox-a2ui-wrapper eox-map-workspace {
               display: block;
               width: 100%;
@@ -843,6 +993,7 @@ export class EOxMcpApp extends LitElement {
             eox-a2ui-wrapper a2ui-basic-tabs,
             eox-a2ui-wrapper button,
             eox-a2ui-wrapper eox-map-workspace [slot="map"],
+            eox-a2ui-wrapper eox-map-compare,
             eox-a2ui-wrapper eox-map {
               pointer-events: auto !important;
             }
@@ -907,7 +1058,17 @@ export class EOxMcpApp extends LitElement {
               width: 100%;
               height: 320px;
             }
-            eox-a2ui-wrapper eox-map-workspace eox-map {
+            eox-a2ui-wrapper eox-map-compare {
+              display: block;
+              width: 100%;
+              height: 420px;
+            }
+            eox-a2ui-wrapper eox-map-workspace eox-map,
+            eox-a2ui-wrapper eox-map-workspace eox-map-compare,
+            eox-a2ui-wrapper eox-map-compare > eox-a2ui-element,
+            eox-a2ui-wrapper eox-map-compare eox-map {
+              display: block;
+              width: 100%;
               height: 100%;
             }
             eox-a2ui-wrapper eox-chart {
@@ -920,6 +1081,12 @@ export class EOxMcpApp extends LitElement {
             @container (max-width: 640px) {
               .eox-mcp-map-shell {
                 height: 340px;
+              }
+              eox-a2ui-wrapper eox-map-compare {
+                height: 340px;
+              }
+              eox-a2ui-wrapper eox-map-workspace eox-map-compare {
+                height: 100%;
               }
               eox-a2ui-wrapper eox-map-workspace {
                 height: auto !important;
