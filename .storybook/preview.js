@@ -73,7 +73,18 @@ const preview = {
             vanilla: renderVanilla,
           };
           const renderer = renderers[language] || renderVanilla;
-          return await renderer(storyContext);
+          const argTypes =
+            extractArgTypes(
+              storyContext.component,
+              customElements,
+              typedocJson,
+            ) || {};
+          return await renderer({
+            component: storyContext.component,
+            parent: storyContext.parent,
+            args: storyContext.args,
+            argTypes,
+          });
         },
       },
     },

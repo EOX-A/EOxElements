@@ -27,7 +27,7 @@ export const parseElements = (storyData) => {
     const attributes = Object.entries(elementArgs).filter(([key, value]) => {
       const isBaseAttr = ["id", "style", "class"].includes(key);
       const isCategoryAttr =
-        storyData.argTypes[key]?.table?.category === "attributes";
+        storyData.argTypes?.[key]?.table?.category === "attributes";
       if (!isBaseAttr && !isCategoryAttr) return false;
       if (!value) return false;
       if (typeof value === "object") {
@@ -36,7 +36,7 @@ export const parseElements = (storyData) => {
       return true;
     });
     const events = Object.entries(elementArgs).filter(
-      ([key, value]) => storyData.argTypes[key]?.table?.category === "events",
+      ([key, value]) => storyData.argTypes?.[key]?.table?.category === "events",
     );
 
     // List of internal args to filter out from properties
