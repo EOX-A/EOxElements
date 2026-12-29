@@ -491,6 +491,7 @@ export function enhanceMapCompareMethod(compareEl) {
       compareEl.style.display = "block";
       compareEl.style.width = "100%";
       compareEl.style.flex = "1 1 100%";
+      compareEl.style.overflow = "hidden";
       if (inWorkspace || parentWrapper) {
         compareEl.style.height = "100%";
       } else if (!compareEl.style.height) {

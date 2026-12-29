@@ -802,6 +802,7 @@ export class EOxMcpApp extends LitElement {
               position: relative;
               width: 100%;
               height: 420px;
+              overflow: hidden;
             }
             .eox-mcp-map,
             .eox-mcp-map-compare,
@@ -810,6 +811,9 @@ export class EOxMcpApp extends LitElement {
               display: block;
               width: 100%;
               height: 100%;
+            }
+            .eox-mcp-map-compare {
+              overflow: hidden;
             }
             .eox-mcp-compare-badge {
               position: absolute;
@@ -1062,6 +1066,7 @@ export class EOxMcpApp extends LitElement {
               display: block;
               width: 100%;
               height: 420px;
+              overflow: hidden;
             }
             eox-a2ui-wrapper eox-map-workspace eox-map,
             eox-a2ui-wrapper eox-map-workspace eox-map-compare,
