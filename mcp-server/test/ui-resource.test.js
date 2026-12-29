@@ -12,6 +12,7 @@ import {
   EOX_APP_RESOURCE_URI,
   getEoxAppCspMeta,
   registerEoxUiApp,
+  RENDER_EOX_UI_INPUT_SCHEMA,
   validateRenderEoxUiPayload,
 } from "../ui-resource.js";
 import {
@@ -690,5 +691,329 @@ describe("mcp-server interactive EOxElements MCP App (render_eox_ui)", () => {
       [11, 22, 33, 44],
     );
     assert.equal(asyncBlockedPool.workerWrappers, null);
+  });
+
+  it("exposes compare and EOxMapCompare in RENDER_EOX_UI_INPUT_SCHEMA without stripping compare fields", () => {
+    const componentsDescription =
+      RENDER_EOX_UI_INPUT_SCHEMA.shape.components.description || "";
+    assert.ok(componentsDescription.includes("EOxMapCompare"));
+    assert.ok(componentsDescription.includes("slot='map'"));
+
+    const parsedCompare = RENDER_EOX_UI_INPUT_SCHEMA.parse({
+      title: "Before & After",
+      center: [16.37, 48.21],
+      zoom: 11,
+      compare: {
+        first: {
+          title: "2020",
+          tile_url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        },
+        second: {
+          title: "2024",
+          layers: [
+            {
+              type: "Tile",
+              properties: { id: "s2", title: "S2 Cloudless" },
+              source: {
+                type: "XYZ",
+                url: "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg",
+              },
+            },
+          ],
+        },
+        value: 35,
+        enabled: "true",
+      },
+    });
+    assert.equal(parsedCompare.compare?.value, 35);
+    assert.equal(parsedCompare.compare?.enabled, "true");
+    assert.equal(
+      /** @type {any} */ (parsedCompare.compare)?.first?.tile_url,
+      "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    );
+
+    const parsedAliases = RENDER_EOX_UI_INPUT_SCHEMA.parse({
+      leftLayers: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      rightLayers: [
+        {
+          type: "Tile",
+          properties: { id: "terrain" },
+          source: {
+            type: "XYZ",
+            url: "https://tiles.maps.eox.at/wmts/1.0.0/terrain-light_3857/default/g/{z}/{y}/{x}.jpg",
+          },
+        },
+      ],
+      leftLabel: "OSM",
+      rightLabel: "Terrain",
+      compareValue: 60,
+      compareEnabled: "second",
+    });
+    assert.equal(
+      parsedAliases.leftLayers,
+      "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    );
+    assert.equal(parsedAliases.leftLabel, "OSM");
+    assert.equal(parsedAliases.rightLabel, "Terrain");
+    assert.equal(parsedAliases.compareValue, 60);
+    assert.equal(parsedAliases.compareEnabled, "second");
+
+    const parsedA2uiCompare = RENDER_EOX_UI_INPUT_SCHEMA.parse({
+      components: [
+        {
+          id: "root",
+          component: "EOxMapWorkspace",
+          children: ["cmp", "lc"],
+        },
+        {
+          id: "cmp",
+          component: "EOxMapCompare",
+          slot: "map",
+          value: 50,
+          enabled: "true",
+          children: ["map_a", "map_b"],
+        },
+        { id: "map_a", component: "EOxMap", slot: "first", zoom: 8 },
+        { id: "map_b", component: "EOxMap", slot: "second", zoom: 8 },
+        { id: "lc", component: "EOxLayercontrol", slot: "sidebar" },
+      ],
+    });
+    assert.equal(parsedA2uiCompare.components?.length, 5);
+  });
+
+  it("validates and rewrites external URLs inside compare (first/second, left/right, array, compareLayers, leftLayers/rightLayers) and A2UI EOxMapCompare", () => {
+    const prevCsp = process.env.EOX_MCP_CSP_ORIGINS;
+    const prevPub = process.env.EOX_MCP_PUBLIC_URL;
+    delete process.env.EOX_MCP_CSP_ORIGINS;
+    delete process.env.EOX_MCP_PUBLIC_URL;
+    try {
+      const defaultCspMeta = getEoxAppCspMeta();
+
+      // 1. compare: { first, second } with layers, tile_url, geojson, and string shorthand
+      const firstSecondRes = validateRenderEoxUiPayload(
+        {
+          center: [16.37, 48.21],
+          zoom: 10,
+          compare: {
+            first: {
+              title: "OSM + GeoJSON",
+              tile_url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+              geojson:
+                "https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth.geojson",
+            },
+            second: {
+              title: "EOxMaps + COG",
+              layers: [
+                {
+                  type: "Tile",
+                  properties: { id: "basemap" },
+                  source: {
+                    type: "XYZ",
+                    url: "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg",
+                  },
+                },
+                {
+                  type: "WebGLTile",
+                  properties: { id: "cog" },
+                  source: {
+                    type: "GeoTIFF",
+                    sources: [
+                      {
+                        url: "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/TCI.tif",
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+            value: 45,
+          },
+        },
+        defaultCspMeta,
+        { proxyBaseUrl: "http://localhost:3000" },
+      );
+      assert.equal(firstSecondRes.valid, true);
+      assert.equal(firstSecondRes.mode, "map");
+      const outCompare = /** @type {any} */ (firstSecondRes.payload.compare);
+      assert.equal(
+        outCompare.first.tile_url,
+        "http://localhost:3000/proxy/https/tile.openstreetmap.org/{z}/{x}/{y}.png",
+      );
+      assert.equal(
+        outCompare.first.geojson,
+        "http://localhost:3000/proxy/https/d2ad6b4ur7yvpq.cloudfront.net/naturalearth.geojson",
+      );
+      assert.equal(
+        outCompare.second.layers[0].source.url,
+        "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg",
+      );
+      assert.equal(
+        outCompare.second.layers[1].source.sources[0].url,
+        "http://localhost:3000/proxy/https/sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/TCI.tif",
+      );
+
+      // 2. compare: { left, right } with string URL shorthand and single layer object
+      const leftRightRes = validateRenderEoxUiPayload(
+        {
+          compare: {
+            left: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            right: {
+              type: "STAC",
+              properties: { id: "stac" },
+              url: "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A",
+            },
+          },
+        },
+        defaultCspMeta,
+        { proxyBaseUrl: "http://localhost:3000" },
+      );
+      assert.equal(leftRightRes.valid, true);
+      const outLr = /** @type {any} */ (leftRightRes.payload.compare);
+      assert.equal(
+        outLr.left,
+        "http://localhost:3000/proxy/https/tile.openstreetmap.org/{z}/{x}/{y}.png",
+      );
+      assert.equal(
+        outLr.right.url,
+        "http://localhost:3000/proxy/https/earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A",
+      );
+
+      // 3. leftLayers / rightLayers + compareLayers array
+      const aliasesRes = validateRenderEoxUiPayload(
+        {
+          leftLayers: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+          rightLayers: [
+            {
+              type: "Vector",
+              properties: { id: "fgb" },
+              source: {
+                type: "FlatGeoBuf",
+                url: "https://flatgeobuf.org/test/data/countries.fgb",
+              },
+            },
+          ],
+          compareLayers: [
+            "https://tiles.maps.eox.at/wmts/1.0.0/terrain-light_3857/default/g/{z}/{y}/{x}.jpg",
+            "https://osc.earthcode.eox.at/data/cube.zarr/measurements/reflectance",
+          ],
+        },
+        defaultCspMeta,
+        { proxyBaseUrl: "http://localhost:3000" },
+      );
+      assert.equal(aliasesRes.valid, true);
+      assert.equal(
+        aliasesRes.payload.leftLayers,
+        "http://localhost:3000/proxy/https/tile.openstreetmap.org/{z}/{x}/{y}.png",
+      );
+      assert.equal(
+        /** @type {any[]} */ (aliasesRes.payload.rightLayers)[0].source.url,
+        "http://localhost:3000/proxy/https/flatgeobuf.org/test/data/countries.fgb",
+      );
+      assert.equal(
+        /** @type {any[]} */ (aliasesRes.payload.compareLayers)[0],
+        "https://tiles.maps.eox.at/wmts/1.0.0/terrain-light_3857/default/g/{z}/{y}/{x}.jpg",
+      );
+      assert.equal(
+        /** @type {any[]} */ (aliasesRes.payload.compareLayers)[1],
+        "http://localhost:3000/proxy/https/osc.earthcode.eox.at/data/cube.zarr/measurements/reflectance",
+      );
+
+      // 4. A2UI EOxMapCompare with two EOxMap children
+      const a2uiCompareRes = validateRenderEoxUiPayload(
+        {
+          components: [
+            {
+              id: "root",
+              component: "EOxMapCompare",
+              value: 50,
+              enabled: "true",
+              children: ["map_first", "map_second"],
+            },
+            {
+              id: "map_first",
+              component: "EOxMap",
+              slot: "first",
+              tile_url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            },
+            {
+              id: "map_second",
+              component: "EOxMap",
+              slot: "second",
+              tile_url:
+                "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg",
+            },
+          ],
+        },
+        defaultCspMeta,
+        { proxyBaseUrl: "http://localhost:3000" },
+      );
+      assert.equal(a2uiCompareRes.valid, true);
+      const a2uiComps = /** @type {any[]} */ (
+        a2uiCompareRes.payload.components
+      );
+      assert.equal(
+        a2uiComps[1].tile_url,
+        "http://localhost:3000/proxy/https/tile.openstreetmap.org/{z}/{x}/{y}.png",
+      );
+      assert.equal(
+        a2uiComps[2].tile_url,
+        "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg",
+      );
+
+      // 5. SSRF targets inside compare / leftLayers are rejected
+      const ssrfCompare = validateRenderEoxUiPayload(
+        {
+          compare: {
+            first: "https://169.254.169.254/latest/meta-data/",
+            second:
+              "https://tiles.maps.eox.at/wmts/1.0.0/osm_3857/default/g/{z}/{y}/{x}.jpg",
+          },
+        },
+        defaultCspMeta,
+      );
+      assert.equal(ssrfCompare.valid, false);
+      assert.ok(ssrfCompare.errors.some((e) => e.includes("compare.first")));
+
+      const ssrfLeftLayers = validateRenderEoxUiPayload(
+        {
+          leftLayers: {
+            tile_url: "https://127.0.0.1/tiles/{z}/{x}/{y}.png",
+          },
+          rightLayers:
+            "https://tiles.maps.eox.at/wmts/1.0.0/osm_3857/default/g/{z}/{y}/{x}.jpg",
+        },
+        defaultCspMeta,
+      );
+      assert.equal(ssrfLeftLayers.valid, false);
+      assert.ok(
+        ssrfLeftLayers.errors.some((e) => e.includes("leftLayers.tile_url")),
+      );
+
+      // 6. Strict non-proxied CSP opt-out reports field path inside compare
+      const strictCspMeta = getEoxAppCspMeta(undefined, {
+        proxyEnabled: false,
+      });
+      const blockedCompare = validateRenderEoxUiPayload(
+        {
+          compare: {
+            left: "https://untrusted.tiles.example.org/{z}/{x}/{y}.png",
+            right:
+              "https://tiles.maps.eox.at/wmts/1.0.0/osm_3857/default/g/{z}/{y}/{x}.jpg",
+          },
+        },
+        strictCspMeta,
+        { proxyEnabled: false },
+      );
+      assert.equal(blockedCompare.valid, false);
+      assert.ok(
+        blockedCompare.errors.some(
+          (e) =>
+            e.includes("Blocked by strict CSP") && e.includes("compare.left"),
+        ),
+      );
+    } finally {
+      if (prevCsp !== undefined) process.env.EOX_MCP_CSP_ORIGINS = prevCsp;
+      if (prevPub !== undefined) process.env.EOX_MCP_PUBLIC_URL = prevPub;
+    }
   });
 });

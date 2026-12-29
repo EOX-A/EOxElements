@@ -267,6 +267,80 @@ const layerControlOptionsSchema = z.union([
     .passthrough(),
 ]);
 
+const compareSideSchema = z.union([
+  z.string(),
+  z.array(z.record(z.string(), z.unknown())),
+  z
+    .object({
+      layers: z.array(z.record(z.string(), z.unknown())).optional(),
+      tile_url: z
+        .union([
+          z.string(),
+          z.record(z.string(), z.unknown()),
+          z.array(z.union([z.string(), z.record(z.string(), z.unknown())])),
+        ])
+        .optional(),
+      tileUrl: z
+        .union([
+          z.string(),
+          z.record(z.string(), z.unknown()),
+          z.array(z.union([z.string(), z.record(z.string(), z.unknown())])),
+        ])
+        .optional(),
+      geojson: z
+        .union([z.string(), z.record(z.string(), z.unknown())])
+        .optional(),
+      geojsonTitle: z.string().optional(),
+      title: z.string().optional(),
+      label: z.string().optional(),
+      basemap: z.boolean().optional(),
+    })
+    .passthrough(),
+]);
+
+const compareEnabledSchema = z.union([
+  z.enum(["true", "first", "second", "left", "right", "before", "after"]),
+  z.boolean(),
+]);
+
+const compareObjectSchema = z
+  .object({
+    first: compareSideSchema
+      .optional()
+      .describe(
+        "Left/first map side: layer array, { layers, tile_url, geojson, title, basemap } object, or tile URL string.",
+      ),
+    second: compareSideSchema
+      .optional()
+      .describe(
+        "Right/second map side: layer array, { layers, tile_url, geojson, title, basemap } object, or tile URL string.",
+      ),
+    left: compareSideSchema.optional().describe("Alias for 'first'."),
+    right: compareSideSchema.optional().describe("Alias for 'second'."),
+    before: compareSideSchema.optional().describe("Alias for 'first'."),
+    after: compareSideSchema.optional().describe("Alias for 'second'."),
+    value: z
+      .number()
+      .min(0)
+      .max(100)
+      .optional()
+      .describe("Initial split slider position from 0 to 100 (default: 50)."),
+    enabled: compareEnabledSchema
+      .optional()
+      .describe(
+        "Comparison mode: 'true' (split-screen swipe, default), 'first' (first map only), or 'second' (second map only).",
+      ),
+    firstLabel: z.string().optional(),
+    secondLabel: z.string().optional(),
+    leftLabel: z.string().optional(),
+    rightLabel: z.string().optional(),
+    firstTitle: z.string().optional(),
+    secondTitle: z.string().optional(),
+    leftTitle: z.string().optional(),
+    rightTitle: z.string().optional(),
+  })
+  .passthrough();
+
 export const RENDER_EOX_UI_INPUT_SCHEMA = z
   .object({
     title: z
@@ -283,13 +357,60 @@ export const RENDER_EOX_UI_INPUT_SCHEMA = z
       .array(z.record(z.string(), z.unknown()))
       .optional()
       .describe(
-        "A2UI v0.9 component definitions (MUST include an entry with id='root'). Supported components: EOxMapWorkspace (children: [mapId, leftSidebarId, rightColId]), EOxMap (slot='map', layers, center, zoom, projection), EOxLayercontrol (exact lowercase 'c', slot='sidebar', for='eox-map', tools, toolsAsList, toolsAutoExpand), EOxChart (spec), Column, Row, Card (MUST use 'child' string ID, NOT 'children' array), Text (text, variant: 'h1'|'h2'|'h3'|'h4'|'h5'|'body'|'caption'), Button (child: '<textId>'). Right-hand workspace panel should use id='right_col'. Top-level layers/center/zoom are automatically forwarded to EOxMap if omitted on the component.",
+        "A2UI v0.9 component definitions (MUST include an entry with id='root'). Supported components: EOxMapWorkspace (children: [mapId, leftSidebarId, rightColId]), EOxMapCompare (slot='map' inside EOxMapWorkspace, value: 0-100, enabled: 'true'|'first'|'second', children: [mapAId, mapBId] where child maps use slot='first' and slot='second'), EOxMap (slot='map'|'first'|'second', layers, center, zoom, projection), EOxLayercontrol (exact lowercase 'c', slot='sidebar', for='eox-map', tools, toolsAsList, toolsAutoExpand), EOxChart (spec), Column, Row, Card (MUST use 'child' string ID, NOT 'children' array), Text (text, variant: 'h1'|'h2'|'h3'|'h4'|'h5'|'body'|'caption'), Button (child: '<textId>'). Right-hand workspace panel should use id='right_col'. Top-level layers/center/zoom are automatically forwarded to EOxMap if omitted on the component.",
       ),
     stream: z
       .array(z.record(z.string(), z.unknown()))
       .optional()
       .describe(
         "Full A2UI v0.9 message stream (createSurface, updateComponents, updateDataModel).",
+      ),
+    compare: z
+      .union([compareObjectSchema, z.array(compareSideSchema)])
+      .optional()
+      .describe(
+        "Split-screen <eox-map-compare> configuration: { first, second, value, enabled } (also accepts left/right, before/after, or a 2-element [first, second] array). Each side accepts { layers, tile_url, geojson, title, basemap }, a layers array, or a tile URL string.",
+      ),
+    compareLayers: z
+      .union([compareObjectSchema, z.array(compareSideSchema)])
+      .optional()
+      .describe("Alias for 'compare'."),
+    leftLayers: compareSideSchema
+      .optional()
+      .describe(
+        "Left/first side layers or descriptor for split-screen map comparison.",
+      ),
+    rightLayers: compareSideSchema
+      .optional()
+      .describe(
+        "Right/second side layers or descriptor for split-screen map comparison.",
+      ),
+    firstLayers: compareSideSchema.optional(),
+    secondLayers: compareSideSchema.optional(),
+    beforeLayers: compareSideSchema.optional(),
+    afterLayers: compareSideSchema.optional(),
+    leftLabel: z.string().optional(),
+    rightLabel: z.string().optional(),
+    firstLabel: z.string().optional(),
+    secondLabel: z.string().optional(),
+    beforeLabel: z.string().optional(),
+    afterLabel: z.string().optional(),
+    leftTitle: z.string().optional(),
+    rightTitle: z.string().optional(),
+    firstTitle: z.string().optional(),
+    secondTitle: z.string().optional(),
+    compareValue: z
+      .number()
+      .min(0)
+      .max(100)
+      .optional()
+      .describe(
+        "Initial split slider position (0-100) when using leftLayers/rightLayers.",
+      ),
+    compareEnabled: compareEnabledSchema
+      .optional()
+      .describe(
+        "Comparison mode ('true' | 'first' | 'second') when using leftLayers/rightLayers.",
       ),
     layers: z
       .array(z.record(z.string(), z.unknown()))
@@ -575,6 +696,110 @@ function visitTileUrlInput(tileUrlInput, fieldName, transform) {
   return tileUrlInput;
 }
 
+const COMPARE_SIDE_KEYS = [
+  "first",
+  "second",
+  "left",
+  "right",
+  "before",
+  "after",
+  "a",
+  "b",
+];
+
+const TOP_LEVEL_COMPARE_SIDE_KEYS = [
+  "leftLayers",
+  "rightLayers",
+  "firstLayers",
+  "secondLayers",
+  "beforeLayers",
+  "afterLayers",
+];
+
+/**
+ * Visit and optionally rewrite HTTP(S) URLs inside a single split-screen compare side
+ * (tile URL string shorthand, layer array, single layer object, or side descriptor object).
+ *
+ * @param {unknown} side
+ * @param {string} fieldPrefix
+ * @param {(url: string, field: string) => string} transform
+ * @returns {unknown}
+ */
+function visitCompareSideUrls(side, fieldPrefix, transform) {
+  if (!side) return side;
+  if (typeof side === "string") {
+    return transform(side, fieldPrefix);
+  }
+  if (Array.isArray(side)) {
+    visitLayerUrls(side, fieldPrefix, transform);
+    return side;
+  }
+  if (typeof side === "object") {
+    const sideObj = /** @type {Record<string, unknown>} */ (side);
+    visitMapContainerUrls(sideObj, fieldPrefix, transform);
+    if (typeof sideObj.url === "string") {
+      sideObj.url = transform(sideObj.url, `${fieldPrefix}.url`);
+    }
+    if (sideObj.mapboxStyle !== undefined) {
+      sideObj.mapboxStyle = visitMapboxStyleUrls(
+        sideObj.mapboxStyle,
+        `${fieldPrefix}.mapboxStyle`,
+        transform,
+      );
+    }
+    if (sideObj.properties && typeof sideObj.properties === "object") {
+      const props = /** @type {Record<string, unknown>} */ (sideObj.properties);
+      if (props.mapboxStyle !== undefined) {
+        props.mapboxStyle = visitMapboxStyleUrls(
+          props.mapboxStyle,
+          `${fieldPrefix}.properties.mapboxStyle`,
+          transform,
+        );
+      }
+    }
+    if (sideObj.source && typeof sideObj.source === "object") {
+      visitSourceUrls(sideObj.source, `${fieldPrefix}.source`, transform);
+    }
+    if (Array.isArray(sideObj.sources)) {
+      sideObj.sources.forEach((s, sIdx) => {
+        visitSourceUrls(s, `${fieldPrefix}.sources[${sIdx}]`, transform);
+      });
+    }
+  }
+  return side;
+}
+
+/**
+ * Visit and optionally rewrite HTTP(S) URLs inside `compare` or `compareLayers`
+ * (object with `first`/`second`/`left`/`right`/`before`/`after` or 2-element array).
+ *
+ * @param {unknown} compareInput
+ * @param {string} fieldPrefix
+ * @param {(url: string, field: string) => string} transform
+ * @returns {unknown}
+ */
+function visitCompareInputUrls(compareInput, fieldPrefix, transform) {
+  if (!compareInput || typeof compareInput !== "object") {
+    return compareInput;
+  }
+  if (Array.isArray(compareInput)) {
+    return compareInput.map((side, idx) =>
+      visitCompareSideUrls(side, `${fieldPrefix}[${idx}]`, transform),
+    );
+  }
+  const compareObj = /** @type {Record<string, unknown>} */ (compareInput);
+  for (const sideKey of COMPARE_SIDE_KEYS) {
+    if (compareObj[sideKey] !== undefined) {
+      compareObj[sideKey] = visitCompareSideUrls(
+        compareObj[sideKey],
+        `${fieldPrefix}.${sideKey}`,
+        transform,
+      );
+    }
+  }
+  return compareObj;
+}
+
 /**
  * Visit and optionally rewrite all geospatial URL fields on a map container object
  * (top-level payload, `mapConfig`, or an A2UI `EOxMap` component).
@@ -620,6 +845,29 @@ function visitMapContainerUrls(container, prefix, transform) {
     const trimmed = container.geojson.trim();
     if (!trimmed.startsWith("{") && !trimmed.startsWith("[")) {
       container.geojson = transform(container.geojson, qualify("geojson"));
+    }
+  }
+  if (container.compare !== undefined) {
+    container.compare = visitCompareInputUrls(
+      container.compare,
+      qualify("compare"),
+      transform,
+    );
+  }
+  if (container.compareLayers !== undefined) {
+    container.compareLayers = visitCompareInputUrls(
+      container.compareLayers,
+      qualify("compareLayers"),
+      transform,
+    );
+  }
+  for (const sideKey of TOP_LEVEL_COMPARE_SIDE_KEYS) {
+    if (container[sideKey] !== undefined) {
+      container[sideKey] = visitCompareSideUrls(
+        container[sideKey],
+        qualify(sideKey),
+        transform,
+      );
     }
   }
 }
@@ -924,7 +1172,7 @@ export function registerEoxUiApp(server, options = {}) {
     {
       mimeType: MCP_APP_RESOURCE_MIME_TYPE,
       description:
-        "Interactive EOxElements MCP App view supporting 2D maps (<eox-map>), layer controls (<eox-layercontrol>), Vega-Lite charts (<eox-chart>), STAC metadata (<eox-stacinfo>), and A2UI workspaces.",
+        "Interactive EOxElements MCP App view supporting 2D maps (<eox-map>), split-screen map comparisons (<eox-map-compare>), layer controls (<eox-layercontrol>), Vega-Lite charts (<eox-chart>), STAC metadata (<eox-stacinfo>), and A2UI workspaces.",
       _meta: cspMeta,
     },
     async (uri) => ({
@@ -943,7 +1191,7 @@ export function registerEoxUiApp(server, options = {}) {
     "render_eox_ui",
     {
       description:
-        "Render an interactive EOxElements UI inline in the chat (2D OpenLayers map supporting any public https:// GeoZarr, Cloud-Optimized GeoTIFF, STAC, FlatGeoBuf, WMS/WMTS, XYZ, MapboxStyle, or GeoJSON URL; configurable <eox-layercontrol> with legends/groups/tools; Vega-Lite chart; STAC record card; or A2UI EOxMapWorkspace layout) instead of writing a standalone HTML artifact.",
+        "Render an interactive EOxElements UI inline in the chat (2D OpenLayers map or split-screen <eox-map-compare> comparison supporting any public https:// GeoZarr, Cloud-Optimized GeoTIFF, STAC, FlatGeoBuf, WMS/WMTS, XYZ, MapboxStyle, or GeoJSON URL; configurable <eox-layercontrol> with legends/groups/tools; Vega-Lite chart; STAC record card; or A2UI EOxMapWorkspace layout) instead of writing a standalone HTML artifact.",
       inputSchema: RENDER_EOX_UI_INPUT_SCHEMA,
       annotations: {
         readOnlyHint: true,
