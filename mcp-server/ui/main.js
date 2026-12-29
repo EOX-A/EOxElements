@@ -1,6 +1,7 @@
 // Import @eox/elements-mcp-app first so Zod v4 jitless mode is active before @eox/elements-a2ui loads
 import "@eox/elements-mcp-app";
 import "@eox/map";
+import "@eox/map/src/plugins/advancedLayersAndSources";
 import "@eox/layercontrol";
 import "color-legend-element";
 import "@eox/layout";
