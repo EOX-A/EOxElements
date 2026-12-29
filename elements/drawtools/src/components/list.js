@@ -172,12 +172,14 @@ export class EOxDrawToolsList extends LitElement {
           // Determine feature number and ID
           const featureNumber = i + 1;
           const featureId = Object.values(
-            this.eoxMap.selectInteractions,
-          )[0].getId(feature);
+            this.eoxMap?.selectInteractions || {},
+          )[0]?.getId?.(feature);
 
           // Check if the feature is hovered or clicked
-          const isFeatureHovered = this.hoverId === featureId;
-          const isFeatureClicked = this.clickId === featureId;
+          const isFeatureHovered =
+            featureId !== undefined && this.hoverId === featureId;
+          const isFeatureClicked =
+            featureId !== undefined && this.clickId === featureId;
           const selectionClass = isFeatureHovered
             ? "surface-container-low"
             : isFeatureClicked
