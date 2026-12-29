@@ -95,9 +95,208 @@ export function numcodecsCspVitePlugin() {
   };
 }
 
+const GEOTIFF_POOL_ID_RE = /[/\\]geotiff[/\\]dist-module[/\\]pool\.js(?:\?|$)/;
+
+const CSP_SAFE_GEOTIFF_POOL_MODULE = `import { getDecoder, preferWorker } from './compression/index.js';
+import create from './worker/create.js';
+
+const defaultPoolSize = typeof navigator !== 'undefined' ? (navigator.hardwareConcurrency || 2) : 2;
+
+class WorkerWrapper {
+  constructor(worker) {
+    this.worker = worker;
+    this.jobIdCounter = 0;
+    this.jobs = new Map();
+    this.verified = false;
+    this.failed = false;
+    if (this.worker && typeof this.worker.addEventListener === 'function') {
+      this.worker.addEventListener('message', (e) => this._onWorkerMessage(e));
+      this.worker.addEventListener('error', (e) => this._onWorkerError(e));
+    }
+  }
+  newJobId() {
+    return this.jobIdCounter++;
+  }
+  getJobCount() {
+    return this.jobs.size;
+  }
+  _onWorkerMessage(e) {
+    const { jobId, error, ...result } = e.data || {};
+    const job = this.jobs.get(jobId);
+    if (!job) return;
+    this.jobs.delete(jobId);
+    this.verified = true;
+    if (error) {
+      job.reject(new Error(error));
+    } else {
+      job.resolve(result);
+    }
+  }
+  _onWorkerError(e) {
+    this.failed = true;
+    const err =
+      (e && e.error instanceof Error && e.error) ||
+      new Error((e && e.message) || 'GeoTIFF Web Worker blocked or failed');
+    for (const [, job] of this.jobs) {
+      job.reject(err);
+    }
+    this.jobs.clear();
+    this.terminate();
+  }
+  submitJob(message, transferables) {
+    if (this.failed) {
+      return Promise.reject(new Error('GeoTIFF Web Worker is unavailable'));
+    }
+    const jobId = this.newJobId();
+    let resolve;
+    let reject;
+    const promise = new Promise((_resolve, _reject) => {
+      resolve = _resolve;
+      reject = _reject;
+    });
+    this.jobs.set(jobId, { resolve, reject });
+    try {
+      if (transferables) {
+        this.worker.postMessage({ ...message, jobId }, transferables);
+      } else {
+        this.worker.postMessage({ ...message, jobId });
+      }
+    } catch (err) {
+      this.jobs.delete(jobId);
+      this.failed = true;
+      reject(err);
+    }
+    return promise;
+  }
+  terminate() {
+    try {
+      this.worker.terminate();
+    } catch {
+      // Ignore worker termination errors
+    }
+  }
+}
+
+const finalizationRegistry =
+  typeof FinalizationRegistry === 'function'
+    ? new FinalizationRegistry((worker) => {
+        try {
+          worker.terminate();
+        } catch {
+          // Ignore worker termination errors
+        }
+      })
+    : null;
+
+class Pool {
+  constructor(size = defaultPoolSize, createWorker = create) {
+    this.workerWrappers = null;
+    if (size) {
+      const workerWrappers = [];
+      try {
+        for (let i = 0; i < size; i++) {
+          const worker = createWorker();
+          if (!worker) {
+            throw new Error('GeoTIFF createWorker() returned no worker');
+          }
+          const wrapper = new WorkerWrapper(worker);
+          workerWrappers.push(wrapper);
+          if (finalizationRegistry) {
+            finalizationRegistry.register(wrapper, worker, wrapper);
+          }
+        }
+        this.workerWrappers = Promise.resolve(workerWrappers);
+      } catch {
+        for (const wrapper of workerWrappers) {
+          wrapper.terminate();
+        }
+        this.workerWrappers = null;
+      }
+    }
+  }
+  bindParameters(compression, decoderParameters) {
+    return {
+      decode: async (buffer) => {
+        if (preferWorker(compression) && this.workerWrappers) {
+          const wrappers = await this.workerWrappers;
+          const activeWrappers = Array.isArray(wrappers)
+            ? wrappers.filter((w) => !w.failed)
+            : null;
+          if (activeWrappers && activeWrappers.length > 0) {
+            const workerWrapper = activeWrappers.reduce((a, b) =>
+              a.getJobCount() < b.getJobCount() ? a : b,
+            );
+            const wasVerified = workerWrapper.verified;
+            const jobBuffer = wasVerified ? buffer : buffer.slice(0);
+            try {
+              const { decoded } = await workerWrapper.submitJob(
+                { compression, decoderParameters, buffer: jobBuffer },
+                [jobBuffer],
+              );
+              return decoded;
+            } catch (err) {
+              if (!wasVerified || workerWrapper.failed) {
+                await this.destroy();
+                const decoder = await getDecoder(
+                  compression,
+                  decoderParameters,
+                );
+                return decoder.decode(buffer);
+              }
+              throw err;
+            }
+          } else {
+            this.workerWrappers = null;
+          }
+        }
+        const decoder = await getDecoder(compression, decoderParameters);
+        return decoder.decode(buffer);
+      },
+    };
+  }
+  async destroy() {
+    if (this.workerWrappers) {
+      const pending = this.workerWrappers;
+      this.workerWrappers = null;
+      const wrappers = await pending;
+      if (Array.isArray(wrappers)) {
+        wrappers.forEach((worker) => {
+          worker.terminate();
+        });
+      }
+    }
+  }
+}
+
+export default Pool;
+`;
+
+/**
+ * Vite plugin that hardens `geotiff`'s `Pool` against strict-CSP `worker-src 'none'`
+ * environments so synchronous `new Worker(blob:...)` throws or asynchronous worker
+ * startup errors seamlessly fall back to main-thread `getDecoder()` decoding.
+ *
+ * @returns {import("vite").Plugin}
+ */
+export function geotiffCspVitePlugin() {
+  return {
+    name: "eox-mcp-geotiff-csp",
+    transform(code, id) {
+      if (!GEOTIFF_POOL_ID_RE.test(id)) return null;
+      if (!code.includes("class Pool")) return null;
+      return CSP_SAFE_GEOTIFF_POOL_MODULE;
+    },
+  };
+}
+
 export default defineConfig({
   root: resolve(import.meta.dirname, "ui"),
-  plugins: [eoxMcpAppVitePlugin(), numcodecsCspVitePlugin(), viteSingleFile()],
+  plugins: [
+    eoxMcpAppVitePlugin(),
+    numcodecsCspVitePlugin(),
+    geotiffCspVitePlugin(),
+    viteSingleFile(),
+  ],
   build: {
     outDir: resolve(import.meta.dirname, "dist"),
     emptyOutDir: true,

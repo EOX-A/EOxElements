@@ -8,6 +8,10 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
 import fs from "fs";
+import {
+  createDataProxyMiddleware,
+  resolveRequestPublicBaseUrl,
+} from "./proxy.js";
 import { registerEoxUiApp } from "./ui-resource.js";
 
 const pkg = JSON.parse(
@@ -23,6 +27,10 @@ const port =
 const cspArgIndex = process.argv.indexOf("--csp-origins");
 const cspOriginsArg =
   cspArgIndex > -1 ? process.argv[cspArgIndex + 1] : undefined;
+
+const publicUrlArgIndex = process.argv.indexOf("--public-url");
+const publicUrlArg =
+  publicUrlArgIndex > -1 ? process.argv[publicUrlArgIndex + 1] : undefined;
 
 async function main() {
   let elementsData;
@@ -117,13 +125,13 @@ async function main() {
   };
 
   // Create an MCP server factory and register tools
-  const createMcpServer = () => {
+  const createMcpServer = (sessionOptions = {}) => {
     const server = new McpServer(
       {
         name: pkg.name || "eox-elements-mcp-server",
         version: pkg.version || "1.0.0",
         instructions:
-          "Query EOxElements custom element metadata, members, and story examples, and render interactive EOxElements UIs inline (2D maps, layer controls, Vega-Lite charts, STAC metadata, and A2UI workspaces) via render_eox_ui instead of writing standalone HTML artifacts.",
+          "Query EOxElements custom element metadata, members, and story examples, and render interactive EOxElements UIs inline (2D maps supporting any public https:// GeoZarr, Cloud-Optimized GeoTIFF, STAC, FlatGeoBuf, WMS/WMTS, XYZ, MapboxStyle, or GeoJSON URL, plus layer controls, Vega-Lite charts, STAC metadata, and A2UI workspaces) via render_eox_ui instead of writing standalone HTML artifacts.",
       },
       {
         capabilities: {
@@ -135,7 +143,10 @@ async function main() {
       },
     );
 
-    registerEoxUiApp(server, { cspOrigins: cspOriginsArg });
+    registerEoxUiApp(server, {
+      cspOrigins: cspOriginsArg,
+      proxyBaseUrl: sessionOptions.proxyBaseUrl,
+    });
 
     server.registerTool(
       "list_elements",
@@ -282,6 +293,8 @@ async function main() {
 
   // Create the express app from scratch
   const app = express();
+  // Mount path-preserving read-only geospatial data proxy before cors() and express.json()
+  app.use("/proxy", createDataProxyMiddleware());
   app.use(
     cors({
       origin: "*",
@@ -315,7 +328,8 @@ async function main() {
             };
           },
         });
-        const server = createMcpServer();
+        const proxyBaseUrl = resolveRequestPublicBaseUrl(req, publicUrlArg);
+        const server = createMcpServer({ proxyBaseUrl });
         await server.connect(transport);
         await transport.handleRequest(req, res, req.body);
         return;
