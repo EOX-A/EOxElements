@@ -14,6 +14,7 @@
     "ui",
     "index.js",
     "preview.js",
+    "proxy.js",
     "ui-resource.js",
     "vite.ui.config.js",
     "README.md",
