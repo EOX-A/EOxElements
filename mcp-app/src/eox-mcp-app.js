@@ -212,7 +212,7 @@ export class EOxMcpApp extends LitElement {
     /**
      * Optional custom MCP Transport instance (primarily for testing or custom hosts).
      *
-     * @type {import("@modelcontextprotocol/sdk/shared/transport.js").Transport | undefined}
+     * @type {import("@modelcontextprotocol/client").Transport | undefined}
      */
     this.transport = undefined;
 
@@ -424,7 +424,7 @@ export class EOxMcpApp extends LitElement {
   /**
    * Establish the MCP Apps bridge connection and perform the `ui/initialize` handshake.
    *
-   * @param {import("@modelcontextprotocol/sdk/shared/transport.js").Transport} [transportOverride]
+   * @param {import("@modelcontextprotocol/client").Transport} [transportOverride]
    * @returns {Promise<import("./types.ts").McpAppBridge>}
    */
   async connect(transportOverride) {
@@ -546,7 +546,7 @@ export class EOxMcpApp extends LitElement {
    *
    * @param {string | { name: string; arguments?: Record<string, unknown> }} nameOrParams
    * @param {Record<string, unknown>} [args]
-   * @returns {Promise<import("@modelcontextprotocol/sdk/types.js").CallToolResult>}
+   * @returns {Promise<import("@modelcontextprotocol/client").CallToolResult>}
    */
   callServerTool(nameOrParams, args) {
     if (!this.#bridge) {

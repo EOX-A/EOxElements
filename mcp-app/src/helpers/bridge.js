@@ -600,7 +600,7 @@ export function sendMessage(message) {
  *
  * @param {string | { name: string; arguments?: Record<string, unknown> }} nameOrParams
  * @param {Record<string, unknown>} [args]
- * @returns {Promise<import("@modelcontextprotocol/sdk/types.js").CallToolResult>}
+ * @returns {Promise<import("@modelcontextprotocol/client").CallToolResult>}
  */
 export function callServerTool(nameOrParams, args) {
   if (!activeBridge) {

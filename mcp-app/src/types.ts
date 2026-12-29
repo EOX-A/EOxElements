@@ -14,8 +14,7 @@ import type {
   McpUiToolResultNotification,
   McpUiUpdateModelContextRequest,
 } from "@modelcontextprotocol/ext-apps";
-import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
-import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import type { CallToolResult, Transport } from "@modelcontextprotocol/client";
 
 export type ToolResultParams = McpUiToolResultNotification["params"];
 export type ToolInputParams = McpUiToolInputNotification["params"];
