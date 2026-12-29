@@ -48,6 +48,7 @@ jobs:
           npm run styles
           # Build-time type imports can reference workspaces outside this release.
           npm run types:generate:all
+          npm run generate-manifest
           paths=$(node --input-type=module <<'JS'
           import { readFileSync } from 'node:fs';
           import { readWorkspaces, runtimePublishOrder } from './scripts/release-workspaces.mjs';
