@@ -8,7 +8,7 @@
 
 > **TimeControlConfig** = `object`
 
-Defined in: [elements/timecontrol/src/types.ts:367](https://github.com/EOX-A/EOxElements/blob/2a4c6661e03fcc02efe97a47512a80f2345c67cc/elements/timecontrol/src/types.ts#L367)
+Defined in: [elements/timecontrol/src/types.ts:367](https://github.com/EOX-A/EOxElements/blob/777b2d92aaa44e6cef2068bb2727cfd3d67abee5/elements/timecontrol/src/types.ts#L367)
 
 Main time control component properties and configuration.
 
@@ -18,7 +18,7 @@ Main time control component properties and configuration.
 
 > `optional` **externalMapRendering?**: `boolean`
 
-Defined in: [elements/timecontrol/src/types.ts:387](https://github.com/EOX-A/EOxElements/blob/2a4c6661e03fcc02efe97a47512a80f2345c67cc/elements/timecontrol/src/types.ts#L387)
+Defined in: [elements/timecontrol/src/types.ts:387](https://github.com/EOX-A/EOxElements/blob/777b2d92aaa44e6cef2068bb2727cfd3d67abee5/elements/timecontrol/src/types.ts#L387)
 
 Whether external map rendering is enabled.
 
@@ -28,7 +28,7 @@ Whether external map rendering is enabled.
 
 > `optional` **filters?**: [`FilterConfig`](FilterConfig.md)[]
 
-Defined in: [elements/timecontrol/src/types.ts:383](https://github.com/EOX-A/EOxElements/blob/2a4c6661e03fcc02efe97a47512a80f2345c67cc/elements/timecontrol/src/types.ts#L383)
+Defined in: [elements/timecontrol/src/types.ts:383](https://github.com/EOX-A/EOxElements/blob/777b2d92aaa44e6cef2068bb2727cfd3d67abee5/elements/timecontrol/src/types.ts#L383)
 
 Array of filter configurations.
 
@@ -38,7 +38,7 @@ Array of filter configurations.
 
 > `optional` **for?**: `string` \| `HTMLElement` \| (`string` \| `HTMLElement`)[]
 
-Defined in: [elements/timecontrol/src/types.ts:371](https://github.com/EOX-A/EOxElements/blob/2a4c6661e03fcc02efe97a47512a80f2345c67cc/elements/timecontrol/src/types.ts#L371)
+Defined in: [elements/timecontrol/src/types.ts:371](https://github.com/EOX-A/EOxElements/blob/777b2d92aaa44e6cef2068bb2727cfd3d67abee5/elements/timecontrol/src/types.ts#L371)
 
 Map or comparison selector/reference, or an array of map selectors/references.
 
@@ -48,7 +48,7 @@ Map or comparison selector/reference, or an array of map selectors/references.
 
 > `optional` **layerIdKey?**: `string`
 
-Defined in: [elements/timecontrol/src/types.ts:375](https://github.com/EOX-A/EOxElements/blob/2a4c6661e03fcc02efe97a47512a80f2345c67cc/elements/timecontrol/src/types.ts#L375)
+Defined in: [elements/timecontrol/src/types.ts:375](https://github.com/EOX-A/EOxElements/blob/777b2d92aaa44e6cef2068bb2727cfd3d67abee5/elements/timecontrol/src/types.ts#L375)
 
 Property key used to identify layers (default: "id").
 
@@ -58,7 +58,7 @@ Property key used to identify layers (default: "id").
 
 > `optional` **titleKey?**: `string`
 
-Defined in: [elements/timecontrol/src/types.ts:379](https://github.com/EOX-A/EOxElements/blob/2a4c6661e03fcc02efe97a47512a80f2345c67cc/elements/timecontrol/src/types.ts#L379)
+Defined in: [elements/timecontrol/src/types.ts:379](https://github.com/EOX-A/EOxElements/blob/777b2d92aaa44e6cef2068bb2727cfd3d67abee5/elements/timecontrol/src/types.ts#L379)
 
 Property key used for layer titles (default: "name").
 
@@ -68,6 +68,6 @@ Property key used for layer titles (default: "name").
 
 > `optional` **unstyled?**: `boolean`
 
-Defined in: [elements/timecontrol/src/types.ts:391](https://github.com/EOX-A/EOxElements/blob/2a4c6661e03fcc02efe97a47512a80f2345c67cc/elements/timecontrol/src/types.ts#L391)
+Defined in: [elements/timecontrol/src/types.ts:391](https://github.com/EOX-A/EOxElements/blob/777b2d92aaa44e6cef2068bb2727cfd3d67abee5/elements/timecontrol/src/types.ts#L391)
 
 Whether to disable default styling.

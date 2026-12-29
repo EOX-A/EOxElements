@@ -948,9 +948,8 @@ export const createGlobusLayer = (olLayer, mapPool, EOxMap) => {
     visibility: olLayer.getVisible(),
     async drawTile(material, applyCanvas) {
       const canvasTilesLayer = /** @type {CanvasTiles} */ (material?.layer);
-      if (!material.segment) {
+      if (!material?.segment?.initialized) {
         canvasTilesLayer?.abortMaterialLoading?.(material);
-        material?.textureNotExists?.();
         return;
       }
 
@@ -996,7 +995,9 @@ export const createGlobusLayer = (olLayer, mapPool, EOxMap) => {
           },
           fail: () => {
             canvasTilesLayer?.abortMaterialLoading?.(material);
-            material.textureNotExists?.();
+            if (material?.segment?.initialized) {
+              material.textureNotExists?.();
+            }
           },
         },
       );
