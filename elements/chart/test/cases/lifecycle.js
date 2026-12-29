@@ -99,7 +99,6 @@ const pendingEmbed = (chart) => {
 export const staleChartTest = () => {
   cy.get("eox-chart").then(async ([chart]) => {
     const addListener = cy.spy(chart.ownerDocument, "addEventListener");
-    const removeListener = cy.spy(chart.ownerDocument, "removeEventListener");
     const finalizeView = cy.spy(
       Object.getPrototypeOf(chart._vegaView),
       "finalize",
@@ -118,10 +117,7 @@ export const staleChartTest = () => {
     expect(actionListener, "embed action menu listener").not.to.equal(
       undefined,
     );
-    expect(removeListener).to.have.been.calledWith(
-      "click",
-      actionListener.args[1],
-    );
+    expect(actionListener.args[2]?.signal?.aborted).to.equal(true);
     expect(finalizeView).to.have.been.calledTwice;
     expect(finalizeCurrent).not.to.have.been.called;
     expect(chart._embedResult).to.equal(current);
