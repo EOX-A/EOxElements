@@ -11,6 +11,7 @@ import {
   TimecontrolWithCompareMapsStory,
   ExternalMapRenderingStory,
   TimelapseProjectionStory,
+  TimelapseBatchesStory,
   DateFilterStory,
   ExpertStory,
   SliderStory,
@@ -253,6 +254,15 @@ export const ExternalMapRendering = ExternalMapRenderingStory;
  * and 10 April 2023 while keeping the same area in view.
  */
 export const TimelapseProjection = TimelapseProjectionStory;
+
+/**
+ * Timelapse export with batched map loading
+ *
+ * This example uses `<eox-timecontrol-timelapse map-batch-size="2"></eox-timecontrol-timelapse>`
+ * to load five monthly wind maps in batches of two. Each batch finishes before
+ * the next one starts. Omit `map-batch-size` to load all maps at once.
+ */
+export const TimelapseBatches = TimelapseBatchesStory;
 
 /**
  * Date filtering using eox-itemfilter for filtering timeline items by metadata properties

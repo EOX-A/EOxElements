@@ -274,6 +274,8 @@ export type TimeControlTimelapseOptions = {
    * Animation speed in frames per second (default: 1).
    */
   speed?: number;
+  /** Positive integer number of maps per export batch. Omit to load all at once. */
+  mapBatchSize?: number;
   /**
    * Export format: "gif" or "mp4" (default: "gif").
    */
@@ -725,6 +727,8 @@ declare global {
      * Animation speed in frames per second.
      */
     speed: number;
+    /** Positive integer number of maps per export batch. Omit to load all at once. */
+    mapBatchSize?: number;
     /**
      * Export format.
      */

@@ -8,6 +8,7 @@ import path from "path";
 if (typeof global.window === "undefined") {
   global.window = {
     location: { href: "" },
+    navigator: {},
     addEventListener: () => {},
     matchMedia: () => ({
       matches: false,
@@ -26,6 +27,7 @@ if (typeof global.window === "undefined") {
       appendChild: () => {},
     },
     body: {
+      addEventListener: () => {},
       appendChild: () => {},
       classList: { add: () => {}, remove: () => {}, contains: () => false },
     },

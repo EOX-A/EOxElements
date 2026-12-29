@@ -1,6 +1,6 @@
 import { FFmpeg } from "@ffmpeg/ffmpeg";
 import { toBlobURL } from "@ffmpeg/util";
-import { createGIF } from "gifshot";
+import gifshot from "gifshot";
 
 /**
  * @typedef {import("../types").ExportConfig} ExportConfig
@@ -71,7 +71,7 @@ function imagesToGIF(dataUrls, that, fps, setLoading, updateStatus) {
   const mapWidth = mapBounding.width;
   const mapHeight = mapBounding.height;
 
-  createGIF(
+  gifshot.createGIF(
     {
       gifWidth: mapWidth,
       gifHeight: mapHeight,
