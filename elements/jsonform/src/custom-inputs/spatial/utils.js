@@ -157,11 +157,6 @@ export const valueToFeatureCollection = (value, schema) => {
             },
           },
         ];
-      } else if (
-        value.geometry_ &&
-        Array.isArray(value.geometry_.flatCoordinates)
-      ) {
-        return { type: "FeatureCollection", features: [] };
       } else {
         return { type: "FeatureCollection", features: [] };
       }

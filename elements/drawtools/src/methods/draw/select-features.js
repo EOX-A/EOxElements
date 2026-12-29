@@ -29,8 +29,12 @@ export default function selectFeaturesMethod(
         !(typeof v === "object" && !Object.keys(v).length),
     );
   if (!targets.length) {
-    EoxDrawTool.drawLayer?.getSource().clear();
-    EoxDrawTool.drawnFeatures = [];
+    if (EoxDrawTool.drawLayer) {
+      EoxDrawTool.drawLayer.getSource().clear();
+      onDrawEndMethod(EoxDrawTool, false);
+    } else {
+      EoxDrawTool.drawnFeatures = [];
+    }
     return;
   }
   const eoxMap = EoxDrawTool.eoxMap;
@@ -109,8 +113,7 @@ export default function selectFeaturesMethod(
       const match = candidates.find((c) => matchesTarget(c, target));
       if (match) {
         resolved[i] =
-          typeof (/** @type {any} */ (match.getGeometry())?.getCoordinates) ===
-          "function"
+          "clone" in match && typeof match.clone === "function"
             ? /** @type {import("ol/Feature").default} */ (match).clone()
             : toFeature(
                 /** @type {import("ol/render/Feature").default} */ (match),
@@ -140,7 +143,8 @@ export default function selectFeaturesMethod(
           if (!EoxDrawTool.isConnected || tryResolve()) cleanup();
         })
       : eoxMap.map?.on("rendercomplete", () => {
-          if (!EoxDrawTool.isConnected || tryResolve()) cleanup();
+          if (EoxDrawTool.isConnected) tryResolve();
+          cleanup();
         });
   const cleanup = () => {
     if (key) unByKey(key);

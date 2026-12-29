@@ -61,4 +61,7 @@ export {
 } from "./minmax-precision";
 export { default as setSpatialValueTest } from "./set-spatial-value";
 export { default as preserveSpatialViewport } from "./preserve-spatial-viewport";
-export { default as restoreGeojsonAndFeatureSelection } from "./restore-geojson-and-feature-selection";
+export {
+  default as restoreGeojsonAndFeatureSelection,
+  clearSelectionAndAutoDetectProjection,
+} from "./restore-geojson-and-feature-selection";

@@ -17,6 +17,7 @@ import {
   removeFeatureTest,
   forwardFitView,
   selectFeaturesProgrammatically,
+  selectFeaturesClearAndGeometryEdgeCases,
 } from "./cases";
 
 import { TEST_SELECTORS } from "../src/enums";
@@ -80,4 +81,7 @@ describe("Drawtools", () => {
 
   it("selects features programmatically from the target layer", () =>
     selectFeaturesProgrammatically());
+
+  it("emits drawupdate when clearing selection and clones ol/Feature without getCoordinates", () =>
+    selectFeaturesClearAndGeometryEdgeCases());
 });

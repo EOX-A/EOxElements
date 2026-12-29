@@ -4,6 +4,7 @@ import "@eox/jsonform";
 import {
   preserveSpatialViewport,
   restoreGeojsonAndFeatureSelection,
+  clearSelectionAndAutoDetectProjection,
 } from "./cases";
 
 describe("Jsonform spatial viewport", () => {
@@ -12,4 +13,7 @@ describe("Jsonform spatial viewport", () => {
 
   it("restores geojson bounding-box, wkt, and selected layer features", () =>
     restoreGeojsonAndFeatureSelection());
+
+  it("clears selected features on null and preserves EWKT SRID auto-detection", () =>
+    clearSelectionAndAutoDetectProjection());
 });
