@@ -55,6 +55,10 @@ export class EOxChart extends LitElement {
     /**
      * [Vega-Embed options](https://github.com/vega/vega-embed?tab=readme-ov-file#options)
      *
+     * Note for `vega-embed` 8+:
+     * - When `opt.actions` is enabled (`actions` defaults to `false` in `eox-chart`), `vega-embed` 8+ includes a "View Fullscreen" button by default (can be disabled via `opt.actions = { fullscreen: false }`).
+     * - `vega-embed` 8+ injects its built-in styles via `adoptedStyleSheets` instead of a `<style id="vega-embed-style">` element.
+     *
      * @type {import("vega-embed").EmbedOptions}
      */
     this.opt = undefined;
