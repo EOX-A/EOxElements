@@ -1,12 +1,12 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.EOX-A/EOxElements",
-  "description": "A server to provide information about EOxElements custom elements for coding agents.",
+  "description": "EOxElements custom element docs and interactive MCP Apps UI (render_eox_ui) for coding agents.",
   "repository": {
     "url": "https://github.com/EOX-A/EOxElements",
     "source": "github"
   },
-  "version": "1.3.0",
+  "version": "1.5.0",
   "remotes": [
     {
       "type": "streamable-http",
@@ -18,7 +18,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@eox/elements-mcp-server",
-      "version": "1.3.0",
+      "version": "1.5.0",
       "transport": {
         "type": "streamable-http",
         "url": "http://localhost:{port}"

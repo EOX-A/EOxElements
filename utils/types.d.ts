@@ -3,7 +3,24 @@ declare module "*.css?inline" {
   export default content;
 }
 
-export declare function addCommonStylesheet(): void;
+export interface AddCommonStylesheetOptions {
+  /**
+   * Whether to inject the external Inter font `@import` from `https://eox.at/fonts/inter/inter.css`.
+   * Defaults to `true` unless disabled via `globalThis.__EOX_DISABLE_EXTERNAL_FONTS__ = true`
+   * or `<meta name="eox-external-fonts" content="false">`.
+   */
+  externalFonts?: boolean;
+  /**
+   * Whether to inject the inlined `data:font/woff2;base64,...` `@font-face` for `"Material Symbols Subset"`.
+   * Defaults to `true` unless disabled via `globalThis.__EOX_DISABLE_ICON_FONT__ = true`
+   * or `<meta name="eox-icon-font" content="false">`.
+   */
+  iconFont?: boolean;
+}
+
+export declare function addCommonStylesheet(
+  options?: AddCommonStylesheetOptions,
+): void;
 
 export declare function getElement(
   stringOrElement: string | HTMLElement | undefined,

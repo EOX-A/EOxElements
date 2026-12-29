@@ -10,6 +10,7 @@ import {
   TagsStory,
   UnstyledStory,
   FilterStory,
+  DirectDataStory,
 } from "./";
 
 export default {
@@ -25,6 +26,8 @@ export default {
     (args) => html`
       <eox-stacinfo
         for=${args.for}
+        .data=${args.data}
+        ?allow-html=${args.allowHtml}
         .header=${args.header}
         .tags="${args.tags}"
         .body="${args.body}"
@@ -81,3 +84,10 @@ export const Filter = FilterStory;
  * Shows the unstyled version of the element. By setting the `unstyled` attribute/property, only minimal styles are applied, allowing for full custom styling and integration into different design systems.
  */
 export const Unstyled = UnstyledStory;
+
+/**
+ * Passes a pre-fetched STAC JSON record directly via the `data` property without
+ * making any client-side `fetch()` requests. Useful in sandboxed environments
+ * (e.g. MCP Apps) or when STAC data is already available in memory.
+ */
+export const DirectData = DirectDataStory;

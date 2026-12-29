@@ -55,6 +55,10 @@ export class EOxChart extends LitElement {
     /**
      * [Vega-Embed options](https://github.com/vega/vega-embed?tab=readme-ov-file#options)
      *
+     * Note for `vega-embed` 8+:
+     * - When `opt.actions` is enabled (`actions` defaults to `false` in `eox-chart`), `vega-embed` 8+ includes a "View Fullscreen" button by default (can be disabled via `opt.actions = { fullscreen: false }`).
+     * - `vega-embed` 8+ injects its built-in styles via `adoptedStyleSheets` instead of a `<style id="vega-embed-style">` element.
+     *
      * @type {import("vega-embed").EmbedOptions}
      */
     this.opt = undefined;
@@ -243,16 +247,17 @@ export class EOxChart extends LitElement {
       // Case B: Listen to clicks on vega-embed actions (Save as PNG/SVG, View Source, etc.)
       visContainer.addEventListener("click", (e) => {
         const target = /** @type {HTMLElement | null} */ (e.target);
-        const actionLink = /** @type {HTMLAnchorElement | null} */ (
-          target?.closest(".vega-actions a")
-        );
-        if (actionLink) {
+        const actionItem =
+          /** @type {HTMLAnchorElement | HTMLButtonElement | null} */ (
+            target?.closest(".vega-actions a, .vega-actions button")
+          );
+        if (actionItem) {
           emitActivity(
             this,
             "click:action",
             {
-              action: actionLink.textContent?.trim() || "",
-              href: actionLink.getAttribute("href") || "",
+              action: actionItem.textContent?.trim() || "",
+              href: actionItem.getAttribute("href") || "",
             },
             e,
           );

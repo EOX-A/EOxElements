@@ -1,5 +1,4 @@
-import { dispatchElementEvent } from "@eox/elements-utils";
-import { parseSTAC } from "./index.js";
+import { loadSTAC } from "./index.js";
 
 /**
  * Fetches a STAC file, parses its contents, and updates the component's state.
@@ -9,10 +8,14 @@ import { parseSTAC } from "./index.js";
  * @returns {Promise<void>} A promise that resolves when the STAC data is fetched and processed.
  */
 async function fetchSTAC(that) {
+  if (typeof that.for !== "string" || !that.for) {
+    return;
+  }
+
   /** @type {Response} */
   let response;
 
-  if (that.for?.startsWith("http")) {
+  if (that.for.startsWith("http")) {
     // Fetch the STAC file, appending a timestamp to the URL to prevent caching.
     response = await fetch(`${that.for}?ts=${Date.now()}`);
   } else {
@@ -21,10 +24,7 @@ async function fetchSTAC(that) {
   }
   // Parse the fetched JSON response.
   const stac = await response.json();
-  that.stacInfo = parseSTAC(stac);
-
-  // Dispatch a custom "loaded" event to signal that the STAC data has been loaded.
-  dispatchElementEvent(that, "loaded", { activity: false });
+  loadSTAC(that, stac);
 }
 
 export default fetchSTAC;

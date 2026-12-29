@@ -3,11 +3,11 @@ import { when } from "lit/directives/when.js";
 import {
   fetchSTAC,
   handleLinkClick,
+  loadSTAC,
   parseEntries,
   updateProperties,
 } from "./helpers/index.js";
 import { styleEOX } from "./style.eox.js";
-import { Formatters } from "@radiantearth/stac-fields";
 import parseBody from "./components/body";
 import parseHeader from "./components/header.js";
 import parseTags from "./components/tags.js";
@@ -39,7 +39,7 @@ import "./components/shadow";
  * Under the hood, this element uses [stac-fields](https://github.com/stac-utils/stac-fields) for parsing and pre-formatting properties.
  *
  * #### Usage
- * Place `<eox-stacinfo></eox-stacinfo>` in your application and set the `for` property to a valid STAC resource URL. The element will fetch the file and display its properties in configurable sections.
+ * Place `<eox-stacinfo></eox-stacinfo>` in your application and set the `for` property to a valid STAC resource URL, or pass an already-fetched STAC JSON record directly via the `data` property/stringified JSON attribute (or as an object to `for`) to avoid client-side `fetch()`. The element will parse the STAC resource and display its properties in configurable sections.
  *
  * Each section (`header`, `tags`, `body`, `featured`, `footer`) accepts an array of strings (property keys) or `Filter` objects. These can be passed as properties or stringified JSON attributes.
  *
@@ -76,6 +76,7 @@ export class EOxStacInfo extends LitElement {
       allowHtml: { attribute: "allow-html", type: Boolean },
       unstyled: { attribute: "unstyled", type: Boolean },
       for: { attribute: "for", type: String },
+      data: { type: Object },
       header: { type: Array },
       tags: { type: Array },
       body: { type: Array },
@@ -102,10 +103,23 @@ export class EOxStacInfo extends LitElement {
     this.unstyled = false;
 
     /**
-     * The identifier for the STAC resource to fetch
-     * @type {string}
+     * The identifier (URL) for the STAC resource to fetch, or a STAC record object directly
+     * @type {string | Record<string, any>}
      */
     this.for = "";
+
+    /**
+     * An already-fetched STAC JSON object/record (or stringified JSON attribute) to parse and display directly without fetching
+     * @type {Record<string, any> | string | null}
+     */
+    this.data = null;
+
+    /**
+     * The raw STAC object currently loaded, used to re-parse if `allowHtml` changes
+     * @type {Record<string, any> | null}
+     * @internal
+     */
+    this._rawStac = null;
 
     /**
      * Keys of properties to display in the header
@@ -166,9 +180,23 @@ export class EOxStacInfo extends LitElement {
    * @param {Map} _changedProperties
    */
   updated(_changedProperties) {
-    if (_changedProperties.has("for")) fetchSTAC(this);
+    if (
+      _changedProperties.has("data") &&
+      this.data &&
+      (typeof this.data === "object" || typeof this.data === "string")
+    ) {
+      loadSTAC(this, this.data);
+    } else if (_changedProperties.has("for") && this.for) {
+      if (typeof this.for === "object") {
+        loadSTAC(this, this.for);
+      } else {
+        fetchSTAC(this);
+      }
+    } else if (_changedProperties.has("allowHtml") && this._rawStac) {
+      loadSTAC(this, this._rawStac, { dispatchLoaded: false });
+    }
+
     if (_changedProperties.has("stacInfo")) {
-      Formatters.allowHtmlInCommonMark = this.allowHtml !== undefined;
       updateProperties(this);
     }
   }
