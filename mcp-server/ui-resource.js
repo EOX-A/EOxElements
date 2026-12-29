@@ -11,6 +11,14 @@ import {
 
 export const EOX_APP_RESOURCE_URI = "ui://eox-elements/app.html";
 
+/**
+ * Default CSP `connectDomains` pre-allowlisted by `@eox/elements-mcp-server`
+ * in addition to `@eox/elements-mcp-app` basemap origins (e.g. EOPF Explorer GeoZarr `fetch()`).
+ */
+export const DEFAULT_EOX_MCP_CONNECT_DOMAINS = Object.freeze([
+  "https://s3.explorer.eopf.copernicus.eu",
+]);
+
 const DEFAULT_DIST_HTML_PATH = fileURLToPath(
   new URL("./dist/index.html", import.meta.url),
 );
@@ -45,6 +53,7 @@ export function getEoxAppCspMeta(extraOrigins) {
   const merged = Array.from(new Set([...envOrigins, ...cliOrigins]));
   return buildEoxCspMeta({
     origins: merged,
+    connectDomains: [...DEFAULT_EOX_MCP_CONNECT_DOMAINS],
     prefersBorder: true,
   });
 }
@@ -130,7 +139,7 @@ export const RENDER_EOX_UI_INPUT_SCHEMA = z
       .array(z.record(z.string(), z.unknown()))
       .optional()
       .describe(
-        "Array of EOxMap layer objects ({ type: 'Tile'|'Vector'|'Group', properties: { id, title, description, layerControlHide, layerControlOptional, layerControlExclusive, layerControlExpand, layerControlToolsExpand, layerLegend: { title, domain, range } }, source: { type: 'XYZ'|'OSM'|'TileWMS'|'GeoJSON', url } }). Canonical pre-allowlisted EOxMaps XYZ URLs (note {z}/{y}/{x} order): 'https://tiles.maps.eox.at/wmts/1.0.0/terrain-light_3857/default/g/{z}/{y}/{x}.jpg' (terrain-light_3857), 'https://tiles.maps.eox.at/wmts/1.0.0/terrain_3857/default/g/{z}/{y}/{x}.jpg' (terrain_3857), 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg' (s2cloudless-2024_3857), 'https://tiles.maps.eox.at/wmts/1.0.0/osm_3857/default/g/{z}/{y}/{x}.jpg' (osm_3857), 'https://tiles.maps.eox.at/wmts/1.0.0/overlay_base_3857/default/g/{z}/{y}/{x}.png' (overlay_base_3857).",
+        "Array of EOxMap layer objects ({ type: 'Tile'|'WebGLTile'|'Vector'|'Group'|'STAC'|'MapboxStyle', properties: { id, title, description, layerControlHide, layerControlOptional, layerControlExclusive, layerControlExpand, layerControlToolsExpand, layerLegend: { title, domain, range } }, source: { type: 'XYZ'|'OSM'|'TileWMS'|'WMTSCapabilities'|'GeoZarr'|'GeoTIFF'|'Vector'|'GeoJSON'|'FlatGeoBuf'|'Cluster', url, bands }, style }). Advanced layers/sources (including WebGLTile + GeoZarr/GeoTIFF, STAC, FlatGeoBuf, MapboxStyle, WMTSCapabilities) are pre-bundled. Pre-allowlisted origins include EOxMaps ('https://tiles.maps.eox.at', 'https://s2maps-tiles.eu') and EOPF Explorer GeoZarr ('https://s3.explorer.eopf.copernicus.eu', e.g. { type: 'WebGLTile', properties: { id: 'zarr', title: 'Surface Reflectance' }, source: { type: 'GeoZarr', url: 'https://s3.explorer.eopf.copernicus.eu/.../measurements/reflectance', bands: ['b04', 'b03', 'b02'] }, style: { color: [...] } }). Canonical pre-allowlisted EOxMaps XYZ URLs (note {z}/{y}/{x} order): 'https://tiles.maps.eox.at/wmts/1.0.0/terrain-light_3857/default/g/{z}/{y}/{x}.jpg' (terrain-light_3857), 'https://tiles.maps.eox.at/wmts/1.0.0/terrain_3857/default/g/{z}/{y}/{x}.jpg' (terrain_3857), 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg' (s2cloudless-2024_3857), 'https://tiles.maps.eox.at/wmts/1.0.0/osm_3857/default/g/{z}/{y}/{x}.jpg' (osm_3857), 'https://tiles.maps.eox.at/wmts/1.0.0/overlay_base_3857/default/g/{z}/{y}/{x}.png' (overlay_base_3857).",
       ),
     tile_url: z
       .union([
@@ -225,6 +234,120 @@ function extractHttpOrigin(urlStr) {
 }
 
 /**
+ * Collect HTTP(S) URLs from a Mapbox Style URL or style JSON object.
+ *
+ * @param {unknown} mapboxStyle
+ * @param {string} fieldPrefix
+ * @param {Array<{ field: string; url: string }>} out
+ */
+function collectMapboxStyleUrls(mapboxStyle, fieldPrefix, out) {
+  if (typeof mapboxStyle === "string") {
+    out.push({ field: fieldPrefix, url: mapboxStyle });
+    return;
+  }
+  if (!mapboxStyle || typeof mapboxStyle !== "object") return;
+  const styleObj = /** @type {Record<string, unknown>} */ (mapboxStyle);
+  if (typeof styleObj.sprite === "string") {
+    out.push({ field: `${fieldPrefix}.sprite`, url: styleObj.sprite });
+  }
+  if (typeof styleObj.glyphs === "string") {
+    out.push({ field: `${fieldPrefix}.glyphs`, url: styleObj.glyphs });
+  }
+  if (styleObj.sources && typeof styleObj.sources === "object") {
+    for (const [srcKey, rawSrc] of Object.entries(
+      /** @type {Record<string, unknown>} */ (styleObj.sources),
+    )) {
+      if (!rawSrc || typeof rawSrc !== "object") continue;
+      const src = /** @type {Record<string, unknown>} */ (rawSrc);
+      if (typeof src.url === "string") {
+        out.push({
+          field: `${fieldPrefix}.sources.${srcKey}.url`,
+          url: src.url,
+        });
+      }
+      if (typeof src.data === "string") {
+        out.push({
+          field: `${fieldPrefix}.sources.${srcKey}.data`,
+          url: src.data,
+        });
+      }
+      if (Array.isArray(src.tiles)) {
+        src.tiles.forEach((tileUrl, tIdx) => {
+          if (typeof tileUrl === "string") {
+            out.push({
+              field: `${fieldPrefix}.sources.${srcKey}.tiles[${tIdx}]`,
+              url: tileUrl,
+            });
+          }
+        });
+      }
+    }
+  }
+}
+
+/**
+ * Collect HTTP(S) URLs from an EOxMap source definition recursively.
+ *
+ * @param {unknown} rawSource
+ * @param {string} fieldPrefix
+ * @param {Array<{ field: string; url: string }>} out
+ */
+function collectSourceUrls(rawSource, fieldPrefix, out) {
+  if (!rawSource || typeof rawSource !== "object") return;
+  const source = /** @type {Record<string, unknown>} */ (rawSource);
+  if (typeof source.url === "string") {
+    out.push({
+      field: `${fieldPrefix}.url`,
+      url: source.url,
+    });
+  } else if (Array.isArray(source.url)) {
+    source.url.forEach((u, uIdx) => {
+      if (typeof u === "string") {
+        out.push({
+          field: `${fieldPrefix}.url[${uIdx}]`,
+          url: u,
+        });
+      }
+    });
+  }
+  if (Array.isArray(source.urls)) {
+    source.urls.forEach((u, uIdx) => {
+      if (typeof u === "string") {
+        out.push({
+          field: `${fieldPrefix}.urls[${uIdx}]`,
+          url: u,
+        });
+      }
+    });
+  }
+  if (Array.isArray(source.sources)) {
+    source.sources.forEach((entry, sIdx) => {
+      if (!entry || typeof entry !== "object") return;
+      const entryObj = /** @type {Record<string, unknown>} */ (entry);
+      if (typeof entryObj.url === "string") {
+        out.push({
+          field: `${fieldPrefix}.sources[${sIdx}].url`,
+          url: entryObj.url,
+        });
+      }
+      if (Array.isArray(entryObj.overviews)) {
+        entryObj.overviews.forEach((ov, ovIdx) => {
+          if (typeof ov === "string") {
+            out.push({
+              field: `${fieldPrefix}.sources[${sIdx}].overviews[${ovIdx}]`,
+              url: ov,
+            });
+          }
+        });
+      }
+    });
+  }
+  if (source.source && typeof source.source === "object") {
+    collectSourceUrls(source.source, `${fieldPrefix}.source`, out);
+  }
+}
+
+/**
  * Collect HTTP(S) URLs from an EOxMap layer definition recursively.
  *
  * @param {unknown} layers
@@ -236,27 +359,36 @@ function collectLayerUrls(layers, fieldPrefix, out) {
   layers.forEach((layer, idx) => {
     if (!layer || typeof layer !== "object") return;
     const l = /** @type {Record<string, unknown>} */ (layer);
-    const source =
-      l.source && typeof l.source === "object"
-        ? /** @type {Record<string, unknown>} */ (l.source)
-        : null;
-    if (source) {
-      if (typeof source.url === "string") {
-        out.push({
-          field: `${fieldPrefix}[${idx}].source.url`,
-          url: source.url,
-        });
+    if (typeof l.url === "string") {
+      out.push({
+        field: `${fieldPrefix}[${idx}].url`,
+        url: l.url,
+      });
+    }
+    if (l.mapboxStyle !== undefined) {
+      collectMapboxStyleUrls(
+        l.mapboxStyle,
+        `${fieldPrefix}[${idx}].mapboxStyle`,
+        out,
+      );
+    }
+    if (l.properties && typeof l.properties === "object") {
+      const props = /** @type {Record<string, unknown>} */ (l.properties);
+      if (props.mapboxStyle !== undefined) {
+        collectMapboxStyleUrls(
+          props.mapboxStyle,
+          `${fieldPrefix}[${idx}].properties.mapboxStyle`,
+          out,
+        );
       }
-      if (Array.isArray(source.urls)) {
-        source.urls.forEach((u, uIdx) => {
-          if (typeof u === "string") {
-            out.push({
-              field: `${fieldPrefix}[${idx}].source.urls[${uIdx}]`,
-              url: u,
-            });
-          }
-        });
-      }
+    }
+    if (l.source && typeof l.source === "object") {
+      collectSourceUrls(l.source, `${fieldPrefix}[${idx}].source`, out);
+    }
+    if (Array.isArray(l.sources)) {
+      l.sources.forEach((s, sIdx) => {
+        collectSourceUrls(s, `${fieldPrefix}[${idx}].sources[${sIdx}]`, out);
+      });
     }
     if (Array.isArray(l.layers)) {
       collectLayerUrls(l.layers, `${fieldPrefix}[${idx}].layers`, out);
@@ -334,6 +466,20 @@ export function validateRenderEoxUiPayload(rawInput, cspMeta) {
   /** @type {Array<{ field: string; url: string }>} */
   const urlsToCheck = [];
   collectLayerUrls(rawPayload.layers, "layers", urlsToCheck);
+  if (rawPayload.config && typeof rawPayload.config === "object") {
+    collectLayerUrls(
+      /** @type {Record<string, unknown>} */ (rawPayload.config).layers,
+      "config.layers",
+      urlsToCheck,
+    );
+  }
+  if (rawPayload.mapConfig && typeof rawPayload.mapConfig === "object") {
+    collectLayerUrls(
+      /** @type {Record<string, unknown>} */ (rawPayload.mapConfig).layers,
+      "mapConfig.layers",
+      urlsToCheck,
+    );
+  }
   collectTileUrlInput(rawPayload.tile_url, "tile_url", urlsToCheck);
   collectTileUrlInput(rawPayload.tileUrl, "tileUrl", urlsToCheck);
   if (typeof rawPayload.geojson === "string") {
@@ -416,6 +562,13 @@ export function validateRenderEoxUiPayload(rawInput, cspMeta) {
                 `components[${c.id}].layers`,
                 urlsToCheck,
               );
+              if (c.config && typeof c.config === "object") {
+                collectLayerUrls(
+                  /** @type {Record<string, unknown>} */ (c.config).layers,
+                  `components[${c.id}].config.layers`,
+                  urlsToCheck,
+                );
+              }
               collectTileUrlInput(
                 c.tile_url,
                 `components[${c.id}].tile_url`,
