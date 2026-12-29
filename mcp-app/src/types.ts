@@ -144,8 +144,58 @@ export interface NormalizedStacPayload {
   useDefaultSections: boolean;
 }
 
+export type NormalizedMapCompareEnabled = "true" | "first" | "second";
+
+export interface MapCompareSideInput {
+  layers?: Record<string, unknown>[];
+  tile_url?:
+    | string
+    | Record<string, unknown>
+    | Array<string | Record<string, unknown>>;
+  tileUrl?:
+    | string
+    | Record<string, unknown>
+    | Array<string | Record<string, unknown>>;
+  geojson?: string | Record<string, unknown>;
+  geojsonTitle?: string;
+  title?: string;
+  label?: string;
+  basemap?: boolean;
+  layer_id?: string;
+  layerId?: string;
+  layer_title?: string;
+}
+
+export interface MapCompareInput {
+  first?: Record<string, unknown>[] | MapCompareSideInput | string;
+  second?: Record<string, unknown>[] | MapCompareSideInput | string;
+  left?: Record<string, unknown>[] | MapCompareSideInput | string;
+  right?: Record<string, unknown>[] | MapCompareSideInput | string;
+  before?: Record<string, unknown>[] | MapCompareSideInput | string;
+  after?: Record<string, unknown>[] | MapCompareSideInput | string;
+  value?: number;
+  enabled?: NormalizedMapCompareEnabled;
+  leftLabel?: string;
+  rightLabel?: string;
+  firstLabel?: string;
+  secondLabel?: string;
+}
+
+export interface NormalizedMapCompareSide {
+  layers: Record<string, unknown>[];
+  title?: string;
+}
+
+export interface NormalizedMapCompare {
+  first: NormalizedMapCompareSide;
+  second: NormalizedMapCompareSide;
+  value: number;
+  enabled: NormalizedMapCompareEnabled;
+}
+
 export interface NormalizedMapPayload {
   layers: Record<string, unknown>[];
+  compare?: NormalizedMapCompare;
   center?: number[];
   zoom?: number;
   bbox?: number[];

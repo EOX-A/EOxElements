@@ -638,4 +638,239 @@ describe("<eox-mcp-app> custom element", () => {
       globalThis.window.innerWidth = prevInnerWidth;
     }
   });
+
+  it("renders split-screen <eox-map-compare> with synced <eox-map> slots, A/B labels, and dual <eox-layercontrol> sections", async () => {
+    const el = /** @type {any} */ (document.createElement("eox-mcp-app"));
+    el.autoConnect = false;
+    document.body.appendChild(el);
+
+    el.payload = {
+      center: [16.37, 48.21],
+      zoom: 11,
+      bbox: [16.0, 48.0, 16.6, 48.4],
+      layerControl: { tools: ["opacity"] },
+      compare: {
+        value: 40,
+        enabled: "true",
+        first: {
+          title: "Before Flood",
+          tile_url: "https://titiler.xyz/before/{z}/{x}/{y}.png",
+        },
+        second: {
+          title: "After Flood",
+          tile_url: "https://titiler.xyz/after/{z}/{x}/{y}.png",
+        },
+      },
+    };
+
+    await el.updateComplete;
+    assert.equal(el.mode, "map");
+
+    const compareEl = /** @type {any} */ (
+      el.shadowRoot.querySelector("eox-map-compare")
+    );
+    assert.ok(compareEl, "<eox-map-compare> should be rendered");
+    assert.equal(compareEl.value, 40);
+    assert.equal(compareEl.enabled, "true");
+
+    const firstMap = /** @type {any} */ (
+      compareEl.querySelector('eox-map[slot="first"]')
+    );
+    const secondMap = /** @type {any} */ (
+      compareEl.querySelector('eox-map[slot="second"]')
+    );
+    assert.ok(firstMap);
+    assert.ok(secondMap);
+    assert.notEqual(firstMap.id, secondMap.id);
+    assert.equal(secondMap.sync, firstMap);
+
+    assert.equal(firstMap.layers.length, 2);
+    assert.equal(secondMap.layers.length, 2);
+    assert.equal(
+      firstMap.layers[1].source.url,
+      "https://titiler.xyz/before/{z}/{x}/{y}.png",
+    );
+    assert.equal(
+      secondMap.layers[1].source.url,
+      "https://titiler.xyz/after/{z}/{x}/{y}.png",
+    );
+    assert.deepEqual(firstMap.center, [16.37, 48.21]);
+    assert.deepEqual(secondMap.center, [16.37, 48.21]);
+    assert.equal(firstMap.zoom, 11);
+    assert.equal(secondMap.zoom, 11);
+
+    // A/B corner pill labels
+    const firstBadge = el.shadowRoot.querySelector(
+      '[data-compare-badge="first"]',
+    );
+    const secondBadge = el.shadowRoot.querySelector(
+      '[data-compare-badge="second"]',
+    );
+    assert.ok(firstBadge);
+    assert.ok(secondBadge);
+    assert.equal(firstBadge.textContent?.trim(), "Before Flood");
+    assert.equal(secondBadge.textContent?.trim(), "After Flood");
+
+    // Dual <eox-layercontrol> sections targeting first and second maps
+    const lcFirst = /** @type {any} */ (
+      el.shadowRoot.querySelector(".eox-mcp-layercontrol-first")
+    );
+    const lcSecond = /** @type {any} */ (
+      el.shadowRoot.querySelector(".eox-mcp-layercontrol-second")
+    );
+    assert.ok(lcFirst);
+    assert.ok(lcSecond);
+    assert.equal(lcFirst.for, firstMap);
+    assert.equal(lcSecond.for, secondMap);
+    assert.deepEqual(lcFirst.tools, ["opacity"]);
+    assert.deepEqual(lcSecond.tools, ["opacity"]);
+
+    // Simulate user dragging slider to 72 and toggling layer control — slider value stays at 72
+    compareEl.value = 72;
+    const toggleBtn = /** @type {HTMLButtonElement} */ (
+      el.shadowRoot.querySelector(".eox-mcp-lc-toggle")
+    );
+    toggleBtn.click();
+    await el.updateComplete;
+    assert.equal(compareEl.value, 72);
+
+    // Updating payload with enabled: "first" hides the second side's badge and updates compareEl
+    el.payload = {
+      ...el.payload,
+      compare: {
+        ...el.payload.compare,
+        value: 25,
+        enabled: "first",
+      },
+    };
+    await el.updateComplete;
+    assert.equal(compareEl.value, 25);
+    assert.equal(compareEl.enabled, "first");
+    assert.ok(el.shadowRoot.querySelector('[data-compare-badge="first"]'));
+    assert.equal(
+      el.shadowRoot.querySelector('[data-compare-badge="second"]'),
+      null,
+    );
+
+    el.remove();
+  });
+
+  it("enhances A2UI <eox-map-compare> inside <eox-map-workspace> with auto slots, full-area layout, and element-reference sync", async () => {
+    const el = /** @type {any} */ (document.createElement("eox-mcp-app"));
+    el.autoConnect = false;
+    const wrapper = /** @type {any} */ (
+      document.createElement("eox-a2ui-wrapper")
+    );
+    wrapper.updated = () => {};
+
+    const workspace = document.createElement("eox-map-workspace");
+    const wsShadow = workspace.attachShadow({ mode: "open" });
+    wsShadow.innerHTML = `
+      <slot name="map"></slot>
+      <div class="sidebar sidebar-left"><slot name="sidebar"></slot></div>
+      <div class="sidebar-right"><slot name="sidebar-right"></slot></div>
+    `;
+
+    // Simulate A2UI rendered DOM where EOxMap.schema omitted slot on child <eox-a2ui-element> wrappers
+    const compareWrapper = document.createElement("eox-a2ui-element");
+    const compareEl = document.createElement("eox-map-compare");
+    const mapWrapperA = document.createElement("eox-a2ui-element");
+    const mapA = /** @type {any} */ (document.createElement("eox-map"));
+    mapA.id = "map_a";
+    mapWrapperA.appendChild(mapA);
+
+    const mapWrapperB = document.createElement("eox-a2ui-element");
+    const mapB = /** @type {any} */ (document.createElement("eox-map"));
+    mapB.id = "map_b";
+    mapB.sync = "#map_a";
+    mapWrapperB.appendChild(mapB);
+
+    compareEl.append(mapWrapperA, mapWrapperB);
+    compareWrapper.appendChild(compareEl);
+
+    const lcWrapper = document.createElement("eox-a2ui-element");
+    lcWrapper.setAttribute("slot", "sidebar");
+    const lcB = /** @type {any} */ (document.createElement("eox-layercontrol"));
+    lcB.for = "#map_b";
+    lcWrapper.appendChild(lcB);
+
+    workspace.append(compareWrapper, lcWrapper);
+    wrapper.appendChild(workspace);
+    el.appendChild(wrapper);
+    document.body.appendChild(el);
+
+    el.payload = {
+      components: [
+        {
+          id: "root",
+          component: "EOxMapWorkspace",
+          children: ["cmp", "lc_b"],
+        },
+        {
+          id: "cmp",
+          component: "EOxMapCompare",
+          children: ["map_a", "map_b"],
+        },
+        { id: "map_a", component: "EOxMap" },
+        { id: "map_b", component: "EOxMap" },
+        {
+          id: "lc_b",
+          component: "EOxLayercontrol",
+          slot: "sidebar",
+          for: "#map_b",
+        },
+      ],
+    };
+
+    await el.updateComplete;
+    wrapper.updated(new Map());
+
+    assert.equal(compareWrapper.getAttribute("slot"), "map");
+    assert.equal(compareWrapper.style.width, "100%");
+    assert.equal(compareWrapper.style.height, "100%");
+    assert.equal(compareEl.style.width, "100%");
+    assert.equal(compareEl.style.height, "100%");
+    assert.equal(mapWrapperA.getAttribute("slot"), "first");
+    assert.equal(mapWrapperB.getAttribute("slot"), "second");
+    assert.equal(mapA.style.height, "100%");
+    assert.equal(mapB.style.height, "100%");
+    assert.equal(mapB.sync, mapA);
+    assert.equal(lcB.for, mapB);
+
+    el.remove();
+
+    // Also verify slotted <eox-map-compare> configures slotted maps in-place without auto-stage duplication
+    const slottedHost = /** @type {any} */ (
+      document.createElement("eox-mcp-app")
+    );
+    slottedHost.autoConnect = false;
+    const slottedCompare = /** @type {any} */ (
+      document.createElement("eox-map-compare")
+    );
+    const slottedFirst = /** @type {any} */ (document.createElement("eox-map"));
+    const slottedSecond = /** @type {any} */ (
+      document.createElement("eox-map")
+    );
+    slottedCompare.append(slottedFirst, slottedSecond);
+    slottedHost.appendChild(slottedCompare);
+    document.body.appendChild(slottedHost);
+
+    slottedHost.payload = {
+      basemap: false,
+      compare: {
+        left: [{ type: "Tile", source: { type: "OSM" } }],
+        right: [{ type: "Tile", source: { type: "OSM" } }],
+        value: 60,
+      },
+    };
+    await slottedHost.updateComplete;
+
+    assert.equal(slottedHost.shadowRoot.querySelector("eox-map-compare"), null);
+    assert.equal(slottedCompare.value, 60);
+    assert.equal(slottedFirst.getAttribute("slot"), "first");
+    assert.equal(slottedSecond.getAttribute("slot"), "second");
+    assert.equal(slottedSecond.sync, slottedFirst);
+
+    slottedHost.remove();
+  });
 });

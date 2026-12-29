@@ -552,6 +552,162 @@ const PRESETS = [
       ],
     },
   },
+  {
+    id: "map-compare",
+    title: "8. Split-Screen Map Compare (Direct Mode)",
+    subtitle:
+      "A/B slider <eox-map-compare> + view sync + A/B pill badges & dual LayerControl",
+    defaultTheme: "light",
+    viewUrl: "/view.html",
+    resourceLabel: "ui://eox-elements/map-compare (/view.html)",
+    payload: {
+      center: [16.37, 48.21],
+      zoom: 11,
+      basemap: false,
+      layerControl: {
+        tools: ["opacity", "info"],
+      },
+      compare: {
+        value: 50,
+        enabled: "true",
+        first: {
+          title: "Sentinel-2 Cloudless 2024",
+          layers: [
+            {
+              type: "Tile",
+              properties: {
+                id: "s2cloudless-2024",
+                title: "Sentinel-2 Cloudless 2024",
+                description: "EOX global cloudless optical mosaic (2024).",
+              },
+              source: {
+                type: "XYZ",
+                url: "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg",
+              },
+            },
+          ],
+        },
+        second: {
+          title: "EOX Terrain Light",
+          layers: [
+            {
+              type: "Tile",
+              properties: {
+                id: "terrain-light",
+                title: "EOX Terrain Light",
+                description: "EOX shaded relief & hydrography basemap.",
+              },
+              source: {
+                type: "XYZ",
+                url: "https://tiles.maps.eox.at/wmts/1.0.0/terrain-light_3857/default/g/{z}/{y}/{x}.jpg",
+              },
+            },
+          ],
+        },
+      },
+      geojson: {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: { name: "Danube Island Comparison AOI" },
+            geometry: {
+              type: "Polygon",
+              coordinates: [
+                [
+                  [16.31, 48.17],
+                  [16.46, 48.17],
+                  [16.46, 48.26],
+                  [16.31, 48.26],
+                  [16.31, 48.17],
+                ],
+              ],
+            },
+          },
+        ],
+      },
+      geojsonTitle: "Danube Island AOI",
+    },
+  },
+  {
+    id: "a2ui-map-compare",
+    title: "9. A2UI Workspace + EOxMapCompare",
+    subtitle:
+      "EOxMapWorkspace + EOxMapCompare (slot='map') + auto slot/sync + EOxLayercontrol",
+    defaultTheme: "dark",
+    viewUrl: "/view.html",
+    resourceLabel: "ui://eox-elements/a2ui-compare (/view.html)",
+    payload: {
+      theme: "dark",
+      center: [11.39, 47.26],
+      zoom: 11,
+      components: [
+        {
+          id: "root",
+          component: "EOxMapWorkspace",
+          children: ["ab_compare", "left_col"],
+        },
+        {
+          id: "ab_compare",
+          component: "EOxMapCompare",
+          slot: "map",
+          value: 50,
+          children: ["map_left", "map_right"],
+        },
+        {
+          id: "map_left",
+          component: "EOxMap",
+          layers: [
+            {
+              type: "Tile",
+              properties: {
+                id: "s2-2024",
+                title: "A: Sentinel-2 Cloudless 2024",
+              },
+              source: {
+                type: "XYZ",
+                url: "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg",
+              },
+            },
+          ],
+        },
+        {
+          id: "map_right",
+          component: "EOxMap",
+          layers: [
+            {
+              type: "Tile",
+              properties: {
+                id: "eox-osm",
+                title: "B: EOX OpenStreetMap",
+              },
+              source: {
+                type: "XYZ",
+                url: "https://tiles.maps.eox.at/wmts/1.0.0/osm_3857/default/g/{z}/{y}/{x}.jpg",
+              },
+            },
+          ],
+        },
+        {
+          id: "left_col",
+          component: "Column",
+          children: ["lc_left", "lc_right"],
+        },
+        {
+          id: "lc_left",
+          component: "EOxLayercontrol",
+          for: "#map_left",
+          tools: ["opacity"],
+        },
+        {
+          id: "lc_right",
+          component: "EOxLayercontrol",
+          for: "#map_right",
+          tools: ["opacity"],
+        },
+      ],
+    },
+  },
 ];
 
 const bridgeStatusEl = document.getElementById("bridge-status");

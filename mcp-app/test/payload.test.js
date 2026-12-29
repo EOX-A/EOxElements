@@ -352,4 +352,230 @@ describe("payload detection and normalization", () => {
       { zoom: 7 },
     );
   });
+
+  it("detects and normalizes split-screen compare payloads across compare/left-right/leftLayers aliases", () => {
+    assert.equal(
+      detectPayloadMode({
+        compare: {
+          first: { tile_url: "https://tiles.maps.eox.at/a/{z}/{y}/{x}.jpg" },
+          second: { tile_url: "https://tiles.maps.eox.at/b/{z}/{y}/{x}.jpg" },
+        },
+      }),
+      MCP_APP_MODES.MAP,
+    );
+    assert.equal(
+      detectPayloadMode({
+        compare: {
+          left: [{ type: "Tile", source: { type: "OSM" } }],
+          right: [{ type: "Tile", source: { type: "OSM" } }],
+        },
+      }),
+      MCP_APP_MODES.MAP,
+    );
+    assert.equal(
+      detectPayloadMode({
+        leftLayers: [{ type: "Tile", source: { type: "OSM" } }],
+        rightLayers: [{ type: "Tile", source: { type: "OSM" } }],
+      }),
+      MCP_APP_MODES.MAP,
+    );
+    assert.equal(
+      detectPayloadMode({
+        compareLayers: [
+          [{ type: "Tile", source: { type: "OSM" } }],
+          [{ type: "Tile", source: { type: "OSM" } }],
+        ],
+      }),
+      MCP_APP_MODES.MAP,
+    );
+
+    // Canonical compare: { first, second } with tile_url + default basemap + bbox/center/zoom inheritance
+    const canonical = normalizeMapPayload({
+      center: [16.37, 48.21],
+      zoom: 11,
+      bbox: [16.0, 48.0, 16.6, 48.4],
+      layerControl: true,
+      compare: {
+        first: {
+          title: "Before Flood",
+          tile_url: "https://titiler.xyz/before/{z}/{x}/{y}.png",
+        },
+        second: {
+          title: "After Flood",
+          tile_url: "https://titiler.xyz/after/{z}/{x}/{y}.png",
+          basemap: false,
+        },
+        value: 35,
+        enabled: "true",
+      },
+    });
+
+    assert.ok(canonical.compare);
+    assert.equal(canonical.compare.value, 35);
+    assert.equal(canonical.compare.enabled, "true");
+    assert.equal(canonical.compare.first.title, "Before Flood");
+    assert.equal(canonical.compare.second.title, "After Flood");
+    // First side gets DEFAULT_EOX_BASEMAP_LAYER prepended; second side opted out via basemap: false
+    assert.equal(canonical.compare.first.layers.length, 2);
+    assert.equal(
+      canonical.compare.first.layers[0].properties.id,
+      "eox-basemap",
+    );
+    assert.equal(
+      canonical.compare.first.layers[1].properties.title,
+      "Before Flood",
+    );
+    assert.equal(canonical.compare.second.layers.length, 1);
+    assert.equal(
+      canonical.compare.second.layers[0].source.url,
+      "https://titiler.xyz/after/{z}/{x}/{y}.png",
+    );
+    assert.deepEqual(canonical.center, [16.37, 48.21]);
+    assert.equal(canonical.zoom, 11);
+    assert.deepEqual(
+      canonical.zoomExtent,
+      lonLatExtentToMercator([16.0, 48.0, 16.6, 48.4]),
+    );
+    assert.equal(canonical.showLayerControl, true);
+
+    // left/right alias + value clamping (>100 and <0) + enabled normalization + top-level basemap: false
+    const clampedHigh = normalizeMapPayload({
+      basemap: false,
+      extent: [15.8, 47.9, 16.6, 48.4],
+      projection: "EPSG:4326",
+      leftLabel: "2021 Mosaic",
+      rightLabel: "2024 Mosaic",
+      compare: {
+        left: "https://tiles.maps.eox.at/2021/{z}/{y}/{x}.jpg",
+        right: "https://tiles.maps.eox.at/2024/{z}/{y}/{x}.jpg",
+        value: 145,
+        enabled: "right",
+      },
+    });
+    assert.ok(clampedHigh.compare);
+    assert.equal(clampedHigh.compare.value, 100);
+    assert.equal(clampedHigh.compare.enabled, "second");
+    assert.equal(clampedHigh.compare.first.title, "2021 Mosaic");
+    assert.equal(clampedHigh.compare.second.title, "2024 Mosaic");
+    assert.equal(clampedHigh.compare.first.layers.length, 1);
+    assert.equal(clampedHigh.compare.second.layers.length, 1);
+    assert.deepEqual(clampedHigh.zoomExtent, [15.8, 47.9, 16.6, 48.4]);
+
+    // leftLayers / rightLayers shorthand + negative value clamping + shared GeoJSON overlay
+    const fromTopAliases = normalizeMapPayload({
+      leftLayers: [
+        { type: "Vector", properties: { id: "v-left", title: "Left Vector" } },
+      ],
+      rightLayers: [
+        {
+          type: "Tile",
+          properties: { id: "osm-right", title: "OSM Right" },
+          source: { type: "OSM" },
+        },
+      ],
+      compareValue: -20,
+      compareEnabled: "first",
+      geojson: {
+        type: "Point",
+        coordinates: [16.37, 48.21],
+      },
+    });
+    assert.ok(fromTopAliases.compare);
+    assert.equal(fromTopAliases.compare.value, 0);
+    assert.equal(fromTopAliases.compare.enabled, "first");
+    // Vector-only left side automatically receives default basemap + shared GeoJSON
+    assert.equal(
+      fromTopAliases.compare.first.layers[0].properties.id,
+      "eox-basemap",
+    );
+    assert.equal(fromTopAliases.compare.first.layers.length, 3);
+    // Tile-having right side preserves explicit raster layer without extra basemap + shared GeoJSON
+    assert.equal(
+      fromTopAliases.compare.second.layers[0].properties.id,
+      "osm-right",
+    );
+    assert.equal(fromTopAliases.compare.second.layers.length, 2);
+  });
+
+  it("normalizes A2UI EOxMapCompare components (auto slot, full-area style, view forwarding, and sync)", () => {
+    const stream = normalizeA2uiStream({
+      center: [11.39, 47.26],
+      zoom: 12,
+      projection: "EPSG:3857",
+      components: [
+        {
+          id: "ws",
+          component: "EOxMapWorkspace",
+          children: ["cmp", "lc"],
+        },
+        {
+          id: "cmp",
+          component: "EOxMapCompare",
+          value: 120,
+          children: ["map_left", "map_right"],
+        },
+        {
+          id: "map_left",
+          component: "EOxMap",
+          layers: [{ type: "Tile", source: { type: "OSM" } }],
+        },
+        {
+          id: "map_right",
+          component: "EOxMap",
+          layers: [{ type: "Tile", source: { type: "OSM" } }],
+        },
+        {
+          id: "lc",
+          component: "EOxLayerControl",
+          slot: "sidebar",
+          for: "#map_left",
+        },
+      ],
+    });
+
+    const comps = stream[1].updateComponents.components;
+    const root = comps.find((c) => c.id === "root");
+    assert.equal(root.component, "EOxMapWorkspace");
+
+    const cmp = comps.find((c) => c.id === "cmp");
+    assert.equal(cmp.slot, "map");
+    assert.equal(cmp.style, "width: 100%; height: 100%;");
+    assert.equal(cmp.value, 100);
+
+    const mapLeft = comps.find((c) => c.id === "map_left");
+    const mapRight = comps.find((c) => c.id === "map_right");
+    assert.equal(mapLeft.slot, "first");
+    assert.equal(mapRight.slot, "second");
+    assert.equal(mapRight.sync, "#map_left");
+    assert.deepEqual(mapLeft.center, [11.39, 47.26]);
+    assert.deepEqual(mapRight.center, [11.39, 47.26]);
+    assert.equal(mapLeft.zoom, 12);
+    assert.equal(mapRight.zoom, 12);
+    assert.equal(mapLeft.projection, "EPSG:3857");
+    assert.equal(mapRight.projection, "EPSG:3857");
+
+    // Combined compare + vega_lite_spec auto-composes into EOxMapWorkspace + EOxMapCompare + EOxChart
+    const combinedCompareChart = {
+      center: [16.37, 48.21],
+      zoom: 10,
+      compare: {
+        first: {
+          title: "Before",
+          tile_url: "https://tiles.maps.eox.at/a/{z}/{y}/{x}.jpg",
+        },
+        second: {
+          title: "After",
+          tile_url: "https://tiles.maps.eox.at/b/{z}/{y}/{x}.jpg",
+        },
+      },
+      vega_lite_spec: { mark: "bar", data: { values: [{ x: "A", y: 1 }] } },
+    };
+    assert.equal(detectPayloadMode(combinedCompareChart), MCP_APP_MODES.A2UI);
+    const autoStream = normalizeA2uiStream(combinedCompareChart);
+    const autoComps = autoStream[1].updateComponents.components;
+    const autoCompare = autoComps.find((c) => c.component === "EOxMapCompare");
+    assert.ok(autoCompare);
+    assert.equal(autoCompare.slot, "map");
+    assert.ok(autoComps.some((c) => c.component === "EOxChart"));
+  });
 });

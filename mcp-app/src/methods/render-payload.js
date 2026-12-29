@@ -8,7 +8,10 @@ import {
   normalizeMapPayload,
   normalizeStacPayload,
 } from "../helpers/payload.js";
-import { enhanceMapWorkspaceMethod } from "./workspace-responsive.js";
+import {
+  enhanceMapCompareMethod,
+  enhanceMapWorkspaceMethod,
+} from "./workspace-responsive.js";
 
 /**
  * Safely assign a property on a custom element, deferring a re-assignment if
@@ -51,6 +54,55 @@ function assignElementProp(element, prop, value, isCurrent) {
 /** @type {WeakSet<HTMLElement>} */
 const patchedA2uiWrappers = new WeakSet();
 
+/** @type {WeakMap<HTMLElement, number>} */
+const appliedCompareGenerations = new WeakMap();
+
+/**
+ * Resolve a map target inside an A2UI surface for `<eox-layercontrol>` `for` selectors
+ * such as `"#map_a"` or `"eox-map#map_b"`, binding the direct element reference so
+ * resolution succeeds across Shadow DOM boundaries.
+ *
+ * @param {HTMLElement} lcEl
+ */
+function bindA2uiLayerControlTarget(lcEl) {
+  const anyLc = /** @type {any} */ (lcEl);
+  if (typeof anyLc.for !== "string") return;
+  const rawFor = anyLc.for.trim();
+  if (!rawFor || rawFor === "eox-map") return;
+
+  const scope = /** @type {ParentNode | null} */ (
+    lcEl.closest("a2ui-surface, eox-a2ui-wrapper")
+  );
+  if (!scope) return;
+
+  /** @type {HTMLElement | null} */
+  let matchedMap = null;
+  try {
+    const found = scope.querySelector(rawFor);
+    if (found && found.tagName?.toLowerCase() === "eox-map") {
+      matchedMap = /** @type {HTMLElement} */ (found);
+    }
+  } catch {
+    // Ignore invalid selector syntax
+  }
+
+  if (!matchedMap) {
+    const cleanId = rawFor.replace(/^eox-map/i, "").replace(/^#/, "");
+    if (cleanId) {
+      for (const mapNode of scope.querySelectorAll("eox-map")) {
+        if (mapNode.id === cleanId) {
+          matchedMap = /** @type {HTMLElement} */ (mapNode);
+          break;
+        }
+      }
+    }
+  }
+
+  if (matchedMap && anyLc.for !== matchedMap) {
+    assignElementProp(lcEl, "for", matchedMap, () => true);
+  }
+}
+
 /**
  * Guard against exponential O(2^depth) `injectStyles` recursion in `@eox/elements-a2ui` <= 1.4.0
  * by replacing `wrapper.updated` with an iterative O(N) shadow-root style pass.
@@ -84,10 +136,17 @@ function guardA2uiWrapperUpdated(wrapper) {
       overflow-wrap: break-word !important;
       word-break: break-word !important;
     }
-    eox-a2ui-element:has(eox-map-workspace), eox-map-workspace {
+    eox-a2ui-element:has(eox-map-workspace), eox-map-workspace,
+    eox-a2ui-element:has(eox-map-compare), eox-map-compare {
       width: 100% !important;
       height: 100% !important;
       flex: 1 1 100% !important;
+      display: block !important;
+    }
+    eox-map-compare > eox-a2ui-element,
+    eox-map-compare eox-map {
+      width: 100% !important;
+      height: 100% !important;
       display: block !important;
     }
     eox-a2ui-element {
@@ -122,6 +181,10 @@ function guardA2uiWrapperUpdated(wrapper) {
             enhanceMapWorkspaceMethod(ws);
           });
         }
+      } else if (tag === "eox-map-compare") {
+        enhanceMapCompareMethod(/** @type {HTMLElement} */ (el));
+      } else if (tag === "eox-layercontrol") {
+        bindA2uiLayerControlTarget(/** @type {HTMLElement} */ (el));
       }
 
       if (el.shadowRoot && !visited.has(el.shadowRoot)) {
@@ -339,38 +402,170 @@ export function syncRenderedElementsMethod(eoxMcpApp) {
   }
 
   if (eoxMcpApp.mode === MCP_APP_MODES.MAP && eoxMcpApp._normalizedMap) {
-    const mapEl = resolveTargetElementMethod(eoxMcpApp, "eox-map");
-    if (mapEl) {
-      const mapCfg = eoxMcpApp._normalizedMap;
+    const mapCfg = eoxMcpApp._normalizedMap;
+
+    /**
+     * @param {HTMLElement} targetMapEl
+     * @param {Record<string, unknown>[]} layers
+     */
+    const syncSingleMapElement = (targetMapEl, layers) => {
       if (mapCfg.config) {
-        assignElementProp(mapEl, "config", mapCfg.config, isCurrent);
+        assignElementProp(targetMapEl, "config", mapCfg.config, isCurrent);
       }
       if (mapCfg.projection) {
-        assignElementProp(mapEl, "projection", mapCfg.projection, isCurrent);
+        assignElementProp(
+          targetMapEl,
+          "projection",
+          mapCfg.projection,
+          isCurrent,
+        );
       }
       if (mapCfg.controls) {
-        assignElementProp(mapEl, "controls", mapCfg.controls, isCurrent);
+        assignElementProp(targetMapEl, "controls", mapCfg.controls, isCurrent);
       }
-      assignElementProp(mapEl, "layers", mapCfg.layers, isCurrent);
+      assignElementProp(targetMapEl, "layers", layers, isCurrent);
       if (mapCfg.center) {
-        assignElementProp(mapEl, "center", mapCfg.center, isCurrent);
+        assignElementProp(targetMapEl, "center", mapCfg.center, isCurrent);
       }
       if (mapCfg.zoom !== undefined) {
-        assignElementProp(mapEl, "zoom", mapCfg.zoom, isCurrent);
+        assignElementProp(targetMapEl, "zoom", mapCfg.zoom, isCurrent);
       }
       if (mapCfg.zoomExtent) {
-        assignElementProp(mapEl, "zoomExtent", mapCfg.zoomExtent, isCurrent);
+        assignElementProp(
+          targetMapEl,
+          "zoomExtent",
+          mapCfg.zoomExtent,
+          isCurrent,
+        );
       }
-      attachMapTileErrorListener(mapEl, eoxMcpApp);
+      attachMapTileErrorListener(targetMapEl, eoxMcpApp);
+    };
+
+    /**
+     * @param {HTMLElement} lcEl
+     * @param {HTMLElement | null} targetMapEl
+     * @param {boolean} preserveExplicitForAttr
+     */
+    const syncLayerControlElement = (
+      lcEl,
+      targetMapEl,
+      preserveExplicitForAttr = false,
+    ) => {
+      if (
+        targetMapEl &&
+        (!preserveExplicitForAttr || !lcEl.getAttribute("for"))
+      ) {
+        assignElementProp(lcEl, "for", targetMapEl, isCurrent);
+      }
+      if (mapCfg.layerControlProps) {
+        for (const [key, val] of Object.entries(mapCfg.layerControlProps)) {
+          assignElementProp(lcEl, key, val, isCurrent);
+        }
+      }
+    };
+
+    if (mapCfg.compare) {
+      const compareEl = resolveTargetElementMethod(
+        eoxMcpApp,
+        "eox-map-compare",
+      );
+      if (compareEl) {
+        if (appliedCompareGenerations.get(compareEl) !== generation) {
+          appliedCompareGenerations.set(compareEl, generation);
+          assignElementProp(
+            compareEl,
+            "value",
+            mapCfg.compare.value,
+            isCurrent,
+          );
+          assignElementProp(
+            compareEl,
+            "enabled",
+            mapCfg.compare.enabled,
+            isCurrent,
+          );
+        }
+
+        const compareMaps = /** @type {HTMLElement[]} */ (
+          Array.from(compareEl.querySelectorAll("eox-map"))
+        );
+        const firstMapEl =
+          /** @type {HTMLElement | null} */ (
+            compareEl.querySelector('eox-map[slot="first"]')
+          ) ||
+          compareMaps[0] ||
+          null;
+        const secondMapEl =
+          /** @type {HTMLElement | null} */ (
+            compareEl.querySelector('eox-map[slot="second"]')
+          ) ||
+          compareMaps.find((m) => m !== firstMapEl) ||
+          null;
+
+        if (firstMapEl) {
+          if (!firstMapEl.getAttribute("slot")) {
+            firstMapEl.setAttribute("slot", "first");
+          }
+          syncSingleMapElement(firstMapEl, mapCfg.compare.first.layers);
+        }
+        if (secondMapEl) {
+          if (!secondMapEl.getAttribute("slot")) {
+            secondMapEl.setAttribute("slot", "second");
+          }
+          syncSingleMapElement(secondMapEl, mapCfg.compare.second.layers);
+          if (
+            firstMapEl &&
+            /** @type {any} */ (secondMapEl).sync !== firstMapEl
+          ) {
+            assignElementProp(secondMapEl, "sync", firstMapEl, isCurrent);
+          }
+        }
+
+        const autoLcFirst = /** @type {HTMLElement | null} */ (
+          eoxMcpApp.renderRoot?.querySelector(".eox-mcp-layercontrol-first") ||
+            null
+        );
+        const autoLcSecond = /** @type {HTMLElement | null} */ (
+          eoxMcpApp.renderRoot?.querySelector(".eox-mcp-layercontrol-second") ||
+            null
+        );
+
+        if (autoLcFirst || autoLcSecond) {
+          if (autoLcFirst) {
+            syncLayerControlElement(autoLcFirst, firstMapEl);
+          }
+          if (autoLcSecond) {
+            syncLayerControlElement(autoLcSecond, secondMapEl);
+          }
+        } else {
+          const slottedLcs = /** @type {HTMLElement[]} */ (
+            Array.from(eoxMcpApp.querySelectorAll("eox-layercontrol"))
+          );
+          if (slottedLcs[0]) {
+            syncLayerControlElement(slottedLcs[0], firstMapEl, true);
+          }
+          if (slottedLcs[1]) {
+            syncLayerControlElement(slottedLcs[1], secondMapEl, true);
+          }
+        }
+
+        if (mapCfg.stacInfo) {
+          const stacEl = resolveTargetElementMethod(eoxMcpApp, "eox-stacinfo");
+          if (stacEl) {
+            syncStacElement(stacEl, mapCfg.stacInfo);
+          }
+        }
+        return;
+      }
+    }
+
+    const mapEl = resolveTargetElementMethod(eoxMcpApp, "eox-map");
+    if (mapEl) {
+      syncSingleMapElement(mapEl, mapCfg.layers);
 
       const lcEl = resolveTargetElementMethod(eoxMcpApp, "eox-layercontrol");
       if (lcEl) {
-        assignElementProp(lcEl, "for", mapEl, isCurrent);
-        if (mapCfg.layerControlProps) {
-          for (const [key, val] of Object.entries(mapCfg.layerControlProps)) {
-            assignElementProp(lcEl, key, val, isCurrent);
-          }
-        }
+        syncLayerControlElement(lcEl, mapEl);
       }
 
       if (mapCfg.stacInfo) {
