@@ -25,7 +25,8 @@ export const styleEOX = `
     background: var(--surface-container-lowest) !important;
     color: var(--on-surface) !important;
   }
-  .vega-embed .vega-actions a {
+  .vega-embed .vega-actions a,
+  .vega-embed .vega-actions button {
     font-family: inherit !important;
     font-weight: normal !important;
     font-size: small !important;
@@ -33,7 +34,8 @@ export const styleEOX = `
     padding: 0 var(--padding) !important;
     justify-content: flex-start;
   }
-  .vega-embed .vega-actions a:hover {
+  .vega-embed .vega-actions a:hover,
+  .vega-embed .vega-actions button:hover {
     background: color-mix(in srgb, var(--surface) 80%, transparent) !important;
   }
   .vega-embed.has-actions {
