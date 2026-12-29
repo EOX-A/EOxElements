@@ -81,13 +81,13 @@ export class EOxLayerControlLayerLegend extends LitElement {
       this.#layerLegend = null;
     } else if (Array.isArray(value)) {
       this.#layerLegend = value.map((config, idx) => ({
-        id: (this.layer?.get("id") ?? "") + idx,
+        id: String(this.layer?.get("id") ?? "") + idx,
         ...projectLegendValues(config),
       }));
     } else {
       this.#layerLegend = [
         {
-          id: (this.layer?.get("id") ?? "") + 0,
+          id: String(this.layer?.get("id") ?? "") + 0,
           ...projectLegendValues(value),
         },
       ];
