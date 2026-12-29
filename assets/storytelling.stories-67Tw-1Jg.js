@@ -1,4 +1,4 @@
-import{n as e}from"./rolldown-runtime-DJdMvP4l.js";import{d as t,t as n}from"./lit-98sSmjy8.js";import{t as r}from"./color-legend-element-DHMHBo5-.js";var i;function a(){return(a=e((()=>{n(),i={args:{markdown:`## Hello World, Welcome to EOxStoryTelling.`,id:`markdown-str`},render:e=>t`
+import{n as e}from"./rolldown-runtime-DJdMvP4l.js";import{d as t,t as n}from"./lit-98sSmjy8.js";import{t as r}from"./color-legend-element-9SLO5iWf.js";var i;function a(){return(a=e((()=>{n(),i={args:{markdown:`## Hello World, Welcome to EOxStoryTelling.`,id:`markdown-str`},render:e=>t`
     <!-- Render eox-storytelling with basic markdown. -->
     <eox-storytelling
       id=${e.id}

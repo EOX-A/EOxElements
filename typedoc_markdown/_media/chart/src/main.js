@@ -243,16 +243,17 @@ export class EOxChart extends LitElement {
       // Case B: Listen to clicks on vega-embed actions (Save as PNG/SVG, View Source, etc.)
       visContainer.addEventListener("click", (e) => {
         const target = /** @type {HTMLElement | null} */ (e.target);
-        const actionLink = /** @type {HTMLAnchorElement | null} */ (
-          target?.closest(".vega-actions a")
-        );
-        if (actionLink) {
+        const actionItem =
+          /** @type {HTMLAnchorElement | HTMLButtonElement | null} */ (
+            target?.closest(".vega-actions a, .vega-actions button")
+          );
+        if (actionItem) {
           emitActivity(
             this,
             "click:action",
             {
-              action: actionLink.textContent?.trim() || "",
-              href: actionLink.getAttribute("href") || "",
+              action: actionItem.textContent?.trim() || "",
+              href: actionItem.getAttribute("href") || "",
             },
             e,
           );
