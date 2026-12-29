@@ -200,7 +200,7 @@ export default defineConfig({
 MCP servers serving `ui://` resources must declare allowed origins in `_meta.ui.csp`. Use `buildEoxCspMeta(extraOrigins?)` on your server:
 
 ```javascript
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpServer } from "@modelcontextprotocol/server";
 import { registerAppResource } from "@modelcontextprotocol/ext-apps/server";
 import {
   buildEoxCspMeta,

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/EOX-A/EOxElements/compare/elements-mcp-server-v1.4.0...elements-mcp-server-v1.5.0) (2026-12-28)
+
+
+### Features
+
+* Add read-only MCP tool annotations ([#2814](https://github.com/EOX-A/EOxElements/issues/2814)) ([8cd0a6f](https://github.com/EOX-A/EOxElements/commit/8cd0a6ff1befd72d1b7937dcefe2777b43e828a1))
+
 ## [1.4.0](https://github.com/EOX-A/EOxElements/compare/elements-mcp-server-v1.3.0...elements-mcp-server-v1.4.0) (2026-12-28)
 
 

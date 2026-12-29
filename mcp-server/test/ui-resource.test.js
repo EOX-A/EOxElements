@@ -44,6 +44,12 @@ describe("mcp-server interactive EOxElements MCP App (render_eox_ui)", () => {
     const renderTool = tools.find((t) => t.name === "render_eox_ui");
     assert.ok(renderTool);
     assert.equal(renderTool._meta?.ui?.resourceUri, EOX_APP_RESOURCE_URI);
+    assert.deepEqual(renderTool.annotations, {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    });
 
     const readResult = await client.readResource({ uri: EOX_APP_RESOURCE_URI });
     assert.equal(readResult.contents.length, 1);
