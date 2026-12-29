@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/EOX-A/EOxElements/compare/elements-mcp-app-v0.2.0...elements-mcp-app-v0.3.0) (2026-12-29)
+
+
+### Features
+
+* MCP UI map compare ([#2823](https://github.com/EOX-A/EOxElements/issues/2823)) ([44102f4](https://github.com/EOX-A/EOxElements/commit/44102f4c340f1e83d54585aa8d6589dd5d800a6d))
+
 ## [0.2.0](https://github.com/EOX-A/EOxElements/compare/elements-mcp-app-v0.1.0...elements-mcp-app-v0.2.0) (2026-12-28)
 
 
