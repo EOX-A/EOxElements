@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/EOX-A/EOxElements/compare/chart-v1.3.1...chart-v1.4.0) (2026-12-29)
+
+
+### Features
+
+* Document vega-embed 8 actions menu and stylesheet behavior ([#2819](https://github.com/EOX-A/EOxElements/issues/2819)) ([2a4c666](https://github.com/EOX-A/EOxElements/commit/2a4c6661e03fcc02efe97a47512a80f2345c67cc))
+
 ## [1.3.1](https://github.com/EOX-A/EOxElements/compare/chart-v1.3.0...chart-v1.3.1) (2026-12-28)
 
 
