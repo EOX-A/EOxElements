@@ -228,13 +228,21 @@ For working with base64 encoded `spec` or `dataValues` attributes, `eox-chart` e
 - `dataValues` ({[dataSourceName: string]: InlineData} | string): Data values passed on runtime. Requires a [named data source](https://vega.github.io/vega-lite/docs/data.html#named) in the provided `spec`. Either passed as a base64 encoded string or as an object.
 - `spec` (VisualizationSpec | string): [Vega-Lite spec](https://vega.github.io/vega-lite/docs/spec.html) either as an object or base64 encoded string.
 - `opt` (EmbedOptions): [Vega-Embed options](https://github.com/vega/vega-embed?tab=readme-ov-file#options)
+
+Note for `vega-embed` 8+:
+- When `opt.actions` is enabled (`actions` defaults to `false` in `eox-chart`), `vega-embed` 8+ includes a "View Fullscreen" button by default (can be disabled via `opt.actions = { fullscreen: false }`).
+- `vega-embed` 8+ injects its built-in styles via `adoptedStyleSheets` instead of a `<style id="vega-embed-style">` element.
 - `no-shadow` (boolean): Renders the element without a shadow root
 - `unstyled` (boolean): Render the element without additional styles
 
 ### Properties
 
 - `spec` (VisualizationSpec | string): [Vega-Lite spec](https://vega.github.io/vega-lite/docs/spec.html) either as an object or base64 encoded string. (Default: `undefined`)
-- `opt` (EmbedOptions): [Vega-Embed options](https://github.com/vega/vega-embed?tab=readme-ov-file#options) (Default: `undefined`)
+- `opt` (EmbedOptions): [Vega-Embed options](https://github.com/vega/vega-embed?tab=readme-ov-file#options)
+
+Note for `vega-embed` 8+:
+- When `opt.actions` is enabled (`actions` defaults to `false` in `eox-chart`), `vega-embed` 8+ includes a "View Fullscreen" button by default (can be disabled via `opt.actions = { fullscreen: false }`).
+- `vega-embed` 8+ injects its built-in styles via `adoptedStyleSheets` instead of a `<style id="vega-embed-style">` element. (Default: `undefined`)
 - `dataValues` ({[dataSourceName: string]: InlineData} | string): Data values passed on runtime. Requires a [named data source](https://vega.github.io/vega-lite/docs/data.html#named) in the provided `spec`. Either passed as a base64 encoded string or as an object. (Default: `undefined`)
 - `noShadow` (boolean): Renders the element without a shadow root (Default: `false`)
 - `unstyled` (boolean): Render the element without additional styles (Default: `false`)
@@ -14512,7 +14520,7 @@ Shows how to handle form validation and submit events.
             },
             timestamp: {
               type: "string",
-              default: "2026-12-29T08:11:40.018Z",
+              default: "2026-12-29T08:32:22.633Z",
               options: {
                 hidden: true,
               },

@@ -953,7 +953,7 @@
               "type": "string"
             },
             "opt": {
-              "description": "[Vega-Embed options](https://github.com/vega/vega-embed?tab=readme-ov-file#options)",
+              "description": "[Vega-Embed options](https://github.com/vega/vega-embed?tab=readme-ov-file#options)\n\nNote for `vega-embed` 8+:\n- When `opt.actions` is enabled (`actions` defaults to `false` in `eox-chart`), `vega-embed` 8+ includes a \"View Fullscreen\" button by default (can be disabled via `opt.actions = { fullscreen: false }`).\n- `vega-embed` 8+ injects its built-in styles via `adoptedStyleSheets` instead of a `<style id=\"vega-embed-style\">` element.",
               "type": "string"
             },
             "noShadow": {
