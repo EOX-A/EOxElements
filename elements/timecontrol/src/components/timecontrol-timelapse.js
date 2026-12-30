@@ -3,7 +3,6 @@ import { dispatchElementEvent, emitActivity } from "@eox/elements-utils";
 import { style } from "../styles/style.js";
 import { styleEOX } from "../styles/style.eox.js";
 import { styleTimelapse } from "../styles/style.timelapse.js";
-import { snapshotGenerator } from "../helpers/index.js";
 import { when } from "lit/directives/when.js";
 import { map } from "lit/directives/map.js";
 import dayjs from "dayjs";
@@ -12,6 +11,7 @@ import isoWeek from "dayjs/plugin/isoWeek";
 import minMax from "dayjs/plugin/minMax";
 import {
   exportHandlerMethod,
+  renderExportMapsMethod,
   exportAnimationMethod,
   updateExportStatusMethod,
 } from "../methods/timelapse/";
@@ -43,6 +43,7 @@ export class EOxTimeControlTimelapse extends LitElement {
     return {
       unstyled: { type: Boolean, attribute: "unstyled" },
       speed: { type: Number, attribute: "speed" },
+      mapBatchSize: { type: Number, attribute: "map-batch-size" },
       format: { type: String, attribute: "format" },
     };
   }
@@ -67,6 +68,9 @@ export class EOxTimeControlTimelapse extends LitElement {
    * @type {HTMLElement | null}
    */
   #timelapseComponent = null;
+
+  /** @type {(() => void) | undefined} Cleanup for the current export maps. */
+  #releaseMaps;
 
   /**
    * Loading state indicator for export operations.
@@ -101,6 +105,13 @@ export class EOxTimeControlTimelapse extends LitElement {
      * @type {number}
      */
     this.speed = 1;
+
+    /**
+     * Number of export maps to load per batch. Only positive integers enable
+     * batching. Omit `map-batch-size` to load all maps at once.
+     * @type {number | undefined}
+     */
+    this.mapBatchSize = undefined;
 
     /**
      * Export format: "gif" or "mp4" (default: "gif").
@@ -164,6 +175,8 @@ export class EOxTimeControlTimelapse extends LitElement {
    * Closes the export dialog and cleans up resources.
    */
   handleExportClose() {
+    this.#releaseMaps?.();
+    this.#releaseMaps = undefined;
     this.exportConfig = null;
     this.#loading = false;
     if (this.#timelapseComponent) {
@@ -194,12 +207,21 @@ export class EOxTimeControlTimelapse extends LitElement {
    * @param {number} index - Index of the selected preview.
    */
   handleSelectedPreview(index) {
+    const preview = this.timelapseComponent.querySelector("img.map-view-item");
+    const image = this.exportConfig.mapLayers[index]?.img;
+    if (preview && !image) return;
     this.exportConfig.selectedPreview = index;
-    const eoxMaps = this.timelapseComponent.querySelectorAll(".map-view-item");
-    eoxMaps.forEach((eoxMap) => {
-      eoxMap.classList.remove("selected-map");
-    });
-    eoxMaps[index]?.classList.add("selected-map");
+    if (preview) {
+      preview.setAttribute("src", image);
+      preview.removeAttribute("hidden");
+    } else {
+      this.timelapseComponent
+        .querySelector(".selected-map")
+        ?.classList.remove("selected-map");
+      this.timelapseComponent
+        .querySelector(`.map-view-item[data-index="${index}"]`)
+        ?.classList.add("selected-map");
+    }
 
     const previewImg =
       this.timelapseComponent.querySelector(".export-images").children;
@@ -228,6 +250,7 @@ export class EOxTimeControlTimelapse extends LitElement {
    */
   async generateExport(config) {
     if (config && config.mapLayers && config.mapLayers.length) {
+      if (this.#timelapseComponent) this.handleExportClose();
       this.exportConfig = {
         ...config,
         selectedPreview: 0,
@@ -236,7 +259,6 @@ export class EOxTimeControlTimelapse extends LitElement {
       this.#timelapseComponent = document.createElement("div");
       this.#timelapseComponent.classList.add("timelapse-component");
 
-      const view = this.getEOxTimeControl()?.eoxMap?.map.getView();
       render(
         html`
           <style>
@@ -298,28 +320,7 @@ export class EOxTimeControlTimelapse extends LitElement {
                       ></i>
                     </span>
                   </div>
-                  ${when(
-                    this.exportConfig && this.exportConfig.mapLayers?.length,
-                    () => html`
-                      ${map(
-                        this.exportConfig.mapLayers,
-                        (layer, index) => html`
-                          <eox-map
-                            class="map-view-item ${this.exportConfig
-                              .selectedPreview === index
-                              ? "selected-map"
-                              : ""}"
-                            data-index=${index}
-                            .projection=${view?.getProjection().getCode()}
-                            .layers=${layer.layers}
-                            .center=${layer.center ?? view?.getCenter()}
-                            .zoom=${layer.zoom ?? view?.getZoom()}
-                            prevent-scroll
-                          ></eox-map>
-                        `,
-                      )}
-                    `,
-                  )}
+                  <div class="export-maps"></div>
                 </div>
               </div>
               <div class="timecontrol-export-footer flex-center">
@@ -375,10 +376,7 @@ export class EOxTimeControlTimelapse extends LitElement {
       document.body.appendChild(this.#timelapseComponent);
       updateExportStatusMethod(this);
 
-      const dialog = this.#timelapseComponent;
-      setTimeout(() => {
-        if (this.#timelapseComponent === dialog) snapshotGenerator(this);
-      });
+      this.#releaseMaps = renderExportMapsMethod(this);
     }
     this.#loading = false;
     this.requestUpdate();
@@ -396,8 +394,9 @@ export class EOxTimeControlTimelapse extends LitElement {
       element.classList.add("pause-icon");
       element.classList.remove("play-icon");
       this.exportConfig.play = true;
+      const config = this.exportConfig;
       const playNext = (init) => {
-        if (this.exportConfig.play) {
+        if (this.exportConfig === config && config.play) {
           if (!init) {
             if (
               this.exportConfig.selectedPreview + 1 !==
@@ -447,16 +446,24 @@ export class EOxTimeControlTimelapse extends LitElement {
         const mapLayers = [];
         for (const dateKey in detail.selectedRangeItems) {
           const date = detail.selectedRangeItems[dateKey];
-          const layers = [];
+          // Draw the base map below the time-dependent layers.
+          const layers = [detail.eoxMapConfig.layers[0]];
           for (const itemKey in date) {
-            let layer = detail.eoxMapConfig.layers.find(
+            const layer = detail.eoxMapConfig.layers.find(
               (item) => item.properties.id === date[itemKey].group,
             );
-            layer.source.params[date[itemKey].property] = date[itemKey].date;
-            layers.push(layer);
+            // Later batches must retain each frame's own time parameter.
+            const item = date[itemKey];
+            layers.push({
+              ...layer,
+              source: {
+                ...layer.source,
+                params: { ...layer.source.params, [item.property]: item.date },
+              },
+            });
           }
-          layers.push(detail.eoxMapConfig.layers[0]);
           mapLayers.push({
+            date: dateKey,
             layers,
             center: detail.eoxMapConfig.center,
             zoom: detail.eoxMapConfig.zoom,
@@ -475,10 +482,7 @@ export class EOxTimeControlTimelapse extends LitElement {
    */
   disconnectedCallback() {
     super.disconnectedCallback();
-    if (this.#timelapseComponent) {
-      this.#timelapseComponent.remove();
-      this.#timelapseComponent = null;
-    }
+    if (this.#timelapseComponent) this.handleExportClose();
   }
 
   render() {

@@ -29,6 +29,7 @@ import {
   loadNoMapSynchronization,
   loadExpertModeExport,
   exportProjectedTimelapse,
+  exportTimelapseBatches,
   loadDateInUTC,
   loadTimelineWithRangeConfiguration,
   loadDatePickerSelectionModes,
@@ -124,6 +125,9 @@ describe("TimeControl", () => {
   // Test to verify that external timelapse frames inherit the projected map view
   it("inherits the projected map view for external timelapse frames", () =>
     exportProjectedTimelapse());
+
+  it("loads timelapse maps in batches and exports frames in order", () =>
+    exportTimelapseBatches());
 
   // Test to verify that date picker selection styles are applied in all modes (single, first-and-last, ranges)
   it("loads date picker selection styles across modes", () =>

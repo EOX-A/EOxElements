@@ -22,8 +22,9 @@ dayjs.extend(minMax);
  * with the image URLs. Also updates the preview images in the export dialog.
  *
  * @param {EOxTimeControlTimelapse} EOxTimeControlTimelapse - The timelapse component instance.
+ * @param {(index: number) => void} [onSnapshot] - Called after a frame is captured.
  */
-export default function snapshotGenerator(EOxTimeControlTimelapse) {
+export default function snapshotGenerator(EOxTimeControlTimelapse, onSnapshot) {
   const config = EOxTimeControlTimelapse.exportConfig;
   const dialog = EOxTimeControlTimelapse.timelapseComponent;
   if (!config || !dialog) return;
@@ -32,17 +33,11 @@ export default function snapshotGenerator(EOxTimeControlTimelapse) {
       ".eox-timecontrol-date",
     )
   );
-  const EoxMaps = /** @type {Array<HTMLElement>} */ Array.from(
-    EOxTimeControlTimelapse.timelapseComponent.querySelectorAll(
-      ".map-view-item",
-    ),
-  ).map((element) => /** @type {EOxMap} */ (element));
-  const exportImgsComponent =
-    EOxTimeControlTimelapse.timelapseComponent.querySelector(".export-images");
-  EoxMaps.forEach((EoxMap) => {
-    const map = EoxMap.map;
-    const index = EoxMap.getAttribute("data-index");
-    if (config.mapLayers[Number(index)]?.img) return;
+  const exportImgsComponent = dialog.querySelector(".export-images");
+  dialog.querySelectorAll("eox-map.map-view-item").forEach((element) => {
+    const map = /** @type {EOxMap} */ (element).map;
+    const index = Number(element.getAttribute("data-index"));
+    if (config.mapLayers[index]?.img) return;
     const renderComplete = () => {
       if (
         EOxTimeControlTimelapse.exportConfig !== config ||
@@ -94,51 +89,37 @@ export default function snapshotGenerator(EOxTimeControlTimelapse) {
       );
       mapContext.globalAlpha = 1;
       mapContext.setTransform(1, 0, 0, 1, 0, 0);
-      if (
-        EOxTimeControlTimelapse &&
-        EOxTimeControlTimelapse.exportConfig &&
-        Array.isArray(EOxTimeControlTimelapse.exportConfig.mapLayers) &&
-        typeof index !== "undefined"
-      ) {
-        const idx = Number(index);
-        if (
-          !isNaN(idx) &&
-          EOxTimeControlTimelapse.exportConfig.mapLayers[idx]
-        ) {
-          const layer = EOxTimeControlTimelapse.exportConfig.mapLayers[idx];
-          EOxTimeControlTimelapse.exportConfig.mapLayers[idx].img =
-            mapCanvas.toDataURL();
+      const layer = config.mapLayers[index];
+      layer.img = mapCanvas.toDataURL();
 
-          const imgComponent = /** @type {HTMLElement} */ (
-            exportImgsComponent.children[idx]
-          );
-          imgComponent.classList.remove("loader-image");
-          if (EOxTimeControlTimelapse.exportConfig.selectedPreview === idx)
-            imgComponent.classList.add("selected-preview");
-          imgComponent.addEventListener("click", () =>
-            EOxTimeControlTimelapse.handleSelectedPreview(idx),
-          );
-          while (imgComponent.firstChild) {
-            imgComponent.removeChild(imgComponent.firstChild);
-          }
-
-          render(
-            html`<img src=${layer.img} alt="Exported map ${index + 1}" />
-              ${when(
-                layer.date,
-                () =>
-                  html`<span
-                    >${dayjs(layer.date).format(
-                      EOxTimeControlDate?.format || TIME_CONTROL_DATE_FORMAT,
-                    )}</span
-                  >`,
-              )}`,
-            imgComponent,
-          );
-          EOxTimeControlTimelapse.requestUpdate();
-          updateExportStatusMethod(EOxTimeControlTimelapse);
-        }
+      const imgComponent = /** @type {HTMLElement} */ (
+        exportImgsComponent.children[index]
+      );
+      imgComponent.classList.remove("loader-image");
+      if (config.selectedPreview === index)
+        imgComponent.classList.add("selected-preview");
+      imgComponent.addEventListener("click", () =>
+        EOxTimeControlTimelapse.handleSelectedPreview(index),
+      );
+      while (imgComponent.firstChild) {
+        imgComponent.removeChild(imgComponent.firstChild);
       }
+
+      render(
+        html`<img src=${layer.img} alt="Exported map ${index + 1}" /> ${when(
+            layer.date,
+            () =>
+              html`<span
+                >${dayjs(layer.date).format(
+                  EOxTimeControlDate?.format || TIME_CONTROL_DATE_FORMAT,
+                )}</span
+              >`,
+          )}`,
+        imgComponent,
+      );
+      EOxTimeControlTimelapse.requestUpdate();
+      updateExportStatusMethod(EOxTimeControlTimelapse);
+      onSnapshot?.(index);
     };
     map.once("rendercomplete", renderComplete);
     map.renderSync();

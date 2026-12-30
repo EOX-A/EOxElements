@@ -118,6 +118,10 @@ export const styleTimelapse = `
   border-radius: 6px;
   flex-grow: 1;
 }
+.export-maps {
+  position: absolute;
+  inset: 0;
+}
 .map-view-item {
   position: absolute;
   top: 0;
@@ -142,6 +146,7 @@ export const styleTimelapse = `
   object-fit: cover;
 }
 .export-images div {
+  position: relative;
   cursor: pointer;
 }
 .export-images span {
@@ -180,9 +185,6 @@ export const styleTimelapse = `
 }
 .export-images div.selected-preview img {
   border: 3px solid var(--primary);
-}
-.export-images div.selected-preview {
-  position: relative;
 }
 .export-images div.selected-preview::after {
   content: "";
