@@ -439,6 +439,83 @@ export function normalizePublicBaseUrl(rawUrl) {
 }
 
 /**
+ * Extract the first comma-separated value from an incoming HTTP header.
+ *
+ * @param {Record<string, string | string[] | undefined>} headers
+ * @param {string} name
+ * @returns {string}
+ */
+function getHeaderFirstValue(headers, name) {
+  const raw = headers[name];
+  const val = Array.isArray(raw) ? raw[0] : raw;
+  return typeof val === "string" ? val.split(",")[0].trim() : "";
+}
+
+/**
+ * Check whether a `Host` / `X-Forwarded-Host` value refers to a loopback address
+ * (`localhost`, `127.0.0.1` / `127.0.0.0/8`, `[::1]`, or `::1`, with optional `:port`).
+ *
+ * @param {string} rawHost
+ * @returns {boolean}
+ */
+function isLoopbackHost(rawHost) {
+  if (typeof rawHost !== "string") return false;
+  const trimmed = rawHost.trim().toLowerCase();
+  if (!trimmed) return false;
+
+  /** @type {string} */
+  let hostname;
+  if (trimmed.startsWith("[")) {
+    const bracketMatch = /^\[([^\]]+)\](?::\d{1,5})?$/.exec(trimmed);
+    if (!bracketMatch) return false;
+    hostname = bracketMatch[1];
+  } else if (net.isIP(trimmed) === 6) {
+    hostname = trimmed;
+  } else {
+    hostname = trimmed.replace(/:\d{1,5}$/, "").replace(/\.+$/, "");
+  }
+
+  if (hostname === "localhost" || hostname.endsWith(".localhost")) {
+    return true;
+  }
+
+  const ipVersion = net.isIP(hostname);
+  if (ipVersion === 4) {
+    const octets = parseIpv4Octets(hostname);
+    return octets !== null && octets[0] === 127;
+  }
+  if (ipVersion === 6) {
+    const words = expandIpv6ToWords(hostname);
+    if (!words) return false;
+    if (
+      words[0] === 0 &&
+      words[1] === 0 &&
+      words[2] === 0 &&
+      words[3] === 0 &&
+      words[4] === 0 &&
+      words[5] === 0 &&
+      words[6] === 0 &&
+      words[7] === 1
+    ) {
+      return true;
+    }
+    if (
+      words[0] === 0 &&
+      words[1] === 0 &&
+      words[2] === 0 &&
+      words[3] === 0 &&
+      words[4] === 0 &&
+      words[5] === 0xffff &&
+      words[6] >> 8 === 127
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
  * Resolve the MCP server's public base URL for `/proxy/...` URLs and CSP metadata from
  * explicit `--public-url` / `EOX_MCP_PUBLIC_URL` configuration or incoming HTTP headers.
  *
@@ -454,24 +531,40 @@ export function resolveRequestPublicBaseUrl(req, configuredPublicUrl) {
 
   const headers = req?.headers;
   if (headers && typeof headers === "object") {
-    const rawForwardedHost = Array.isArray(headers["x-forwarded-host"])
-      ? headers["x-forwarded-host"][0]
-      : headers["x-forwarded-host"];
-    const rawHost = Array.isArray(headers.host)
-      ? headers.host[0]
-      : headers.host;
-    const hostCandidate = String(rawForwardedHost || rawHost || "")
-      .split(",")[0]
-      .trim();
+    const forwardedHost = getHeaderFirstValue(headers, "x-forwarded-host");
+    const host = getHeaderFirstValue(headers, "host");
+    const forwardedProto = getHeaderFirstValue(
+      headers,
+      "x-forwarded-proto",
+    ).toLowerCase();
+    const forwardedFor = getHeaderFirstValue(headers, "x-forwarded-for");
+    const forwarded = getHeaderFirstValue(headers, "forwarded");
+
+    const hasForwardingHeaders = Boolean(
+      forwardedProto || forwardedFor || forwarded,
+    );
+
+    if (forwardedHost) {
+      if (
+        isLoopbackHost(forwardedHost) &&
+        (forwardedProto === "https" ||
+          Boolean(forwardedFor) ||
+          Boolean(forwarded))
+      ) {
+        return DEFAULT_EOX_MCP_PUBLIC_URL;
+      }
+    } else if (host && isLoopbackHost(host) && hasForwardingHeaders) {
+      return DEFAULT_EOX_MCP_PUBLIC_URL;
+    }
+
+    const hostCandidate = forwardedHost || host;
 
     if (hostCandidate && SAFE_HOST_HEADER_RE.test(hostCandidate)) {
-      const rawForwardedProto = Array.isArray(headers["x-forwarded-proto"])
-        ? headers["x-forwarded-proto"][0]
-        : headers["x-forwarded-proto"];
-      const protoCandidate = String(rawForwardedProto || req?.protocol || "")
-        .split(",")[0]
-        .trim()
-        .toLowerCase();
+      const protoCandidate =
+        forwardedProto ||
+        String(req?.protocol || "")
+          .trim()
+          .toLowerCase();
 
       const hostOnly = hostCandidate.replace(/:\d+$/, "").toLowerCase();
       const proto =

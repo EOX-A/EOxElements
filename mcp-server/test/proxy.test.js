@@ -207,6 +207,107 @@ describe("mcp-server SSRF validation & URL rewriting (proxy.js)", () => {
         "http://localhost:3000",
       );
 
+      assert.equal(
+        resolveRequestPublicBaseUrl({
+          headers: { host: "127.0.0.1:3000" },
+          protocol: "http",
+        }),
+        "http://127.0.0.1:3000",
+      );
+
+      assert.equal(
+        resolveRequestPublicBaseUrl({
+          headers: { host: "[::1]:3000" },
+          protocol: "http",
+        }),
+        "http://[::1]:3000",
+      );
+
+      // Falls back to DEFAULT_EOX_MCP_PUBLIC_URL when reverse-proxied with a loopback Host
+      assert.equal(
+        resolveRequestPublicBaseUrl({
+          headers: {
+            "x-forwarded-proto": "https",
+            host: "[::1]:3000",
+          },
+        }),
+        DEFAULT_EOX_MCP_PUBLIC_URL,
+      );
+
+      assert.equal(
+        resolveRequestPublicBaseUrl({
+          headers: {
+            "x-forwarded-proto": "https",
+            host: "127.0.0.1:3000",
+          },
+        }),
+        DEFAULT_EOX_MCP_PUBLIC_URL,
+      );
+
+      assert.equal(
+        resolveRequestPublicBaseUrl({
+          headers: {
+            "x-forwarded-proto": "https",
+            host: "localhost:3000",
+          },
+        }),
+        DEFAULT_EOX_MCP_PUBLIC_URL,
+      );
+
+      assert.equal(
+        resolveRequestPublicBaseUrl({
+          headers: {
+            "x-forwarded-for": "1.2.3.4",
+            host: "[::1]:3000",
+          },
+        }),
+        DEFAULT_EOX_MCP_PUBLIC_URL,
+      );
+
+      assert.equal(
+        resolveRequestPublicBaseUrl({
+          headers: {
+            forwarded: "for=1.2.3.4;proto=https",
+            host: "[::1]:3000",
+          },
+        }),
+        DEFAULT_EOX_MCP_PUBLIC_URL,
+      );
+
+      // Falls back when x-forwarded-host itself is a loopback host behind https / x-forwarded-for
+      assert.equal(
+        resolveRequestPublicBaseUrl({
+          headers: {
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "localhost:3000",
+            host: "[::1]:3000",
+          },
+        }),
+        DEFAULT_EOX_MCP_PUBLIC_URL,
+      );
+
+      assert.equal(
+        resolveRequestPublicBaseUrl({
+          headers: {
+            "x-forwarded-for": "1.2.3.4",
+            "x-forwarded-host": "127.0.0.1:3000",
+          },
+        }),
+        DEFAULT_EOX_MCP_PUBLIC_URL,
+      );
+
+      // Preserves non-loopback x-forwarded-host even when Host is loopback
+      assert.equal(
+        resolveRequestPublicBaseUrl({
+          headers: {
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "elements.mcp.eox.at",
+            host: "[::1]:3000",
+          },
+        }),
+        "https://elements.mcp.eox.at",
+      );
+
       // Rejects injected/malformed Host headers safely
       assert.equal(
         resolveRequestPublicBaseUrl({
