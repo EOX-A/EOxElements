@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.1](https://github.com/EOX-A/EOxElements/compare/elements-mcp-server-v1.6.0...elements-mcp-server-v1.6.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* Sandbox and block active HTML/script responses on MCP data proxy ([#2829](https://github.com/EOX-A/EOxElements/issues/2829)) ([078a03b](https://github.com/EOX-A/EOxElements/commit/078a03b8f6d53dfde77278d655e8505458918db8))
+* Sanitize HTML and CSS injection sinks in render_eox_ui payloads ([#2827](https://github.com/EOX-A/EOxElements/issues/2827)) ([b408611](https://github.com/EOX-A/EOxElements/commit/b4086113b6691b5ada5f01b9971eab3996b57ae9))
+
 ## [1.6.0](https://github.com/EOX-A/EOxElements/compare/elements-mcp-server-v1.5.0...elements-mcp-server-v1.6.0) (2026-12-29)
 
 
