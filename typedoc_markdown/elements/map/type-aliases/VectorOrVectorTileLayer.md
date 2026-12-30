@@ -8,4 +8,4 @@
 
 > **VectorOrVectorTileLayer** = `Vector` \| `VectorTile`
 
-Defined in: [elements/map/src/types.ts:22](https://github.com/EOX-A/EOxElements/blob/a26845c528bf99c099722b53781160dcfddc7211/elements/map/src/types.ts#L22)
+Defined in: [elements/map/src/types.ts:22](https://github.com/EOX-A/EOxElements/blob/a2a6d0c4c967879a8e56c4cb593e997017ba2787/elements/map/src/types.ts#L22)

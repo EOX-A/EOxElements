@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.14.2](https://github.com/EOX-A/EOxElements/compare/map-v2.14.1...map-v2.14.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* Prevent DOM XSS in WMS GetFeatureInfo Feature tooltip ([#2828](https://github.com/EOX-A/EOxElements/issues/2828)) ([a26845c](https://github.com/EOX-A/EOxElements/commit/a26845c528bf99c099722b53781160dcfddc7211))
+
 ## [2.14.1](https://github.com/EOX-A/EOxElements/compare/map-v2.14.0...map-v2.14.1) (2026-12-28)
 
 
