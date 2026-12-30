@@ -4,11 +4,14 @@ import http from "node:http";
 import zlib from "node:zlib";
 import express from "express";
 import {
+  BLOCKED_UPSTREAM_MIME_TYPES,
   buildProxiedUrl,
   createDataProxyMiddleware,
   DEFAULT_EOX_MCP_PUBLIC_URL,
+  getBlockedUpstreamMimeType,
   isBlockedHostname,
   isBlockedIpAddress,
+  PROXY_SECURITY_HEADERS,
   resolveRequestPublicBaseUrl,
   validateProxyTargetUrl,
 } from "../proxy.js";
@@ -343,6 +346,111 @@ describe("mcp-server /proxy Express 5 middleware integration", () => {
         return;
       }
 
+      if (req.url === "/active/page.html") {
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        res.end(
+          '<!doctype html><html><body><script>document.cookie="pwned=1; domain=.eox.at"</script></body></html>',
+        );
+        return;
+      }
+
+      if (req.url === "/active/page.xhtml") {
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "application/xhtml+xml");
+        res.end(
+          '<html xmlns="http://www.w3.org/1999/xhtml"><script>alert(1)</script></html>',
+        );
+        return;
+      }
+
+      if (req.url === "/active/icon.svg") {
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "image/svg+xml");
+        res.end(
+          '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(document.domain)"/>',
+        );
+        return;
+      }
+
+      if (req.url === "/active/app.js") {
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "application/javascript");
+        res.end("window.__XSS_EXECUTED__ = true;");
+        return;
+      }
+
+      if (req.url?.startsWith("/active/custom-mime?")) {
+        const params = new URL(req.url, "http://127.0.0.1").searchParams;
+        res.statusCode = 200;
+        res.setHeader("Content-Type", params.get("type") || "text/html");
+        res.end("ACTIVE_SCRIPT_PAYLOAD_MARKER");
+        return;
+      }
+
+      if (req.url === "/features.geojson") {
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "application/geo+json; charset=utf-8");
+        res.end(JSON.stringify({ type: "FeatureCollection", features: [] }));
+        return;
+      }
+
+      if (req.url === "/tiles/0/0/0.pbf") {
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "application/vnd.mapbox-vector-tile");
+        res.end(Buffer.from([0x1a, 0x03, 0x6d, 0x76, 0x74]));
+        return;
+      }
+
+      if (req.url === "/wms-caps.xml") {
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "application/xml");
+        res.end('<WMS_Capabilities version="1.3.0"/>');
+        return;
+      }
+
+      if (req.url === "/no-content-type.bin") {
+        res.statusCode = 200;
+        res.removeHeader("Content-Type");
+        res.end(Buffer.from([0xde, 0xad, 0xbe, 0xef]));
+        return;
+      }
+
+      if (req.url === "/redirect-302-html-to-geojson") {
+        res.statusCode = 302;
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        res.setHeader(
+          "Location",
+          `http://127.0.0.1:${upstreamPort}/features.geojson`,
+        );
+        res.end(
+          "<html><body>302 Found: Redirecting to GeoJSON...</body></html>",
+        );
+        return;
+      }
+
+      if (req.url === "/redirect-307-html-to-cog") {
+        res.statusCode = 307;
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        res.setHeader(
+          "Location",
+          `http://127.0.0.1:${upstreamPort}/cog/sample.tif`,
+        );
+        res.end("<html><body>307 Temporary Redirect to COG...</body></html>");
+        return;
+      }
+
+      if (req.url === "/redirect-302-to-html") {
+        res.statusCode = 302;
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        res.setHeader(
+          "Location",
+          `http://127.0.0.1:${upstreamPort}/active/page.html`,
+        );
+        res.end("<html><body>Redirecting to HTML page...</body></html>");
+        return;
+      }
+
       res.statusCode = 404;
       res.end("Not Found");
     });
@@ -569,7 +677,267 @@ describe("mcp-server /proxy Express 5 middleware integration", () => {
         `Expected ${path} to be rejected with 403, got ${res.status}`,
       );
       assert.equal(res.headers.get("access-control-allow-origin"), "*");
+      assert.equal(
+        res.headers.get("content-security-policy"),
+        "default-src 'none'; sandbox",
+      );
+      assert.equal(
+        res.headers.get("cross-origin-resource-policy"),
+        "cross-origin",
+      );
+      assert.equal(res.headers.get("x-content-type-options"), "nosniff");
     }
+  });
+
+  it("sets sandbox CSP, cross-origin CORP, and nosniff headers on upstream and error /proxy responses", async () => {
+    assert.equal(
+      PROXY_SECURITY_HEADERS["Content-Security-Policy"],
+      "default-src 'none'; sandbox",
+    );
+    assert.equal(
+      PROXY_SECURITY_HEADERS["Cross-Origin-Resource-Policy"],
+      "cross-origin",
+    );
+    assert.equal(PROXY_SECURITY_HEADERS["X-Content-Type-Options"], "nosniff");
+
+    const assertSecurityHeaders = (/** @type {Response} */ res) => {
+      assert.equal(
+        res.headers.get("content-security-policy"),
+        "default-src 'none'; sandbox",
+      );
+      assert.equal(
+        res.headers.get("cross-origin-resource-policy"),
+        "cross-origin",
+      );
+      assert.equal(res.headers.get("x-content-type-options"), "nosniff");
+    };
+
+    // 200 GeoJSON response
+    const geojsonRes = await fetch(
+      `${proxyBaseUrl}/proxy/http/127.0.0.1:${upstreamPort}/features.geojson`,
+    );
+    assert.equal(geojsonRes.status, 200);
+    assertSecurityHeaders(geojsonRes);
+    assert.deepEqual(await geojsonRes.json(), {
+      type: "FeatureCollection",
+      features: [],
+    });
+
+    // 206 Partial Content Range response
+    const rangeRes = await fetch(
+      `${proxyBaseUrl}/proxy/http/127.0.0.1:${upstreamPort}/cog/sample.tif`,
+      { headers: { Range: "bytes=0-15" } },
+    );
+    assert.equal(rangeRes.status, 206);
+    assertSecurityHeaders(rangeRes);
+
+    // Vector tile, XML capabilities, and missing Content-Type fallback
+    const mvtRes = await fetch(
+      `${proxyBaseUrl}/proxy/http/127.0.0.1:${upstreamPort}/tiles/0/0/0.pbf`,
+    );
+    assert.equal(mvtRes.status, 200);
+    assert.equal(
+      mvtRes.headers.get("content-type"),
+      "application/vnd.mapbox-vector-tile",
+    );
+    assertSecurityHeaders(mvtRes);
+
+    const xmlRes = await fetch(
+      `${proxyBaseUrl}/proxy/http/127.0.0.1:${upstreamPort}/wms-caps.xml`,
+    );
+    assert.equal(xmlRes.status, 200);
+    assert.equal(xmlRes.headers.get("content-type"), "application/xml");
+    assertSecurityHeaders(xmlRes);
+
+    const fallbackRes = await fetch(
+      `${proxyBaseUrl}/proxy/http/127.0.0.1:${upstreamPort}/no-content-type.bin`,
+    );
+    assert.equal(fallbackRes.status, 200);
+    assert.equal(
+      fallbackRes.headers.get("content-type"),
+      "application/octet-stream",
+    );
+    assertSecurityHeaders(fallbackRes);
+    assert.deepEqual(
+      Buffer.from(await fallbackRes.arrayBuffer()),
+      Buffer.from([0xde, 0xad, 0xbe, 0xef]),
+    );
+
+    // Error responses via sendJsonError (400 bad path, 405 bad method)
+    const badPathRes = await fetch(`${proxyBaseUrl}/proxy/invalid-path`);
+    assert.equal(badPathRes.status, 400);
+    assertSecurityHeaders(badPathRes);
+
+    const badMethodRes = await fetch(
+      `${proxyBaseUrl}/proxy/http/127.0.0.1:${upstreamPort}/features.geojson`,
+      { method: "DELETE" },
+    );
+    assert.equal(badMethodRes.status, 405);
+    assertSecurityHeaders(badMethodRes);
+  });
+
+  it("rejects active web document and script MIME types with HTTP 415 without streaming payload", async () => {
+    // Unit-level MIME classification checks
+    for (const mime of BLOCKED_UPSTREAM_MIME_TYPES) {
+      assert.equal(getBlockedUpstreamMimeType(mime), mime);
+      assert.equal(
+        getBlockedUpstreamMimeType(`  ${mime.toUpperCase()} ; charset=utf-8 `),
+        mime,
+      );
+    }
+    assert.equal(
+      getBlockedUpstreamMimeType("image/png, text/html; charset=utf-8"),
+      "text/html",
+    );
+    for (const allowedMime of [
+      "image/png",
+      "image/jpeg",
+      "image/webp",
+      "image/tiff",
+      "application/json",
+      "application/geo+json",
+      "application/vnd.mapbox-vector-tile",
+      "application/x-protobuf",
+      "application/octet-stream",
+      "application/xml",
+      "text/xml",
+      "text/plain",
+      undefined,
+    ]) {
+      assert.equal(
+        getBlockedUpstreamMimeType(allowedMime),
+        null,
+        `Expected '${allowedMime}' to be permitted`,
+      );
+    }
+
+    // End-to-end HTTP 415 checks for primary active document/script endpoints
+    const blockedEndpoints = [
+      {
+        path: "/active/page.html",
+        expectedMime: "text/html",
+        forbiddenSnippet: "pwned=1",
+      },
+      {
+        path: "/active/page.xhtml",
+        expectedMime: "application/xhtml+xml",
+        forbiddenSnippet: "alert(1)",
+      },
+      {
+        path: "/active/icon.svg",
+        expectedMime: "image/svg+xml",
+        forbiddenSnippet: "onload=",
+      },
+      {
+        path: "/active/app.js",
+        expectedMime: "application/javascript",
+        forbiddenSnippet: "__XSS_EXECUTED__",
+      },
+    ];
+
+    for (const { path, expectedMime, forbiddenSnippet } of blockedEndpoints) {
+      const res = await fetch(
+        `${proxyBaseUrl}/proxy/http/127.0.0.1:${upstreamPort}${path}`,
+      );
+      assert.equal(
+        res.status,
+        415,
+        `Expected ${path} (${expectedMime}) to be rejected with 415`,
+      );
+      assert.equal(
+        res.headers.get("content-type"),
+        "application/json; charset=utf-8",
+      );
+      assert.equal(
+        res.headers.get("content-security-policy"),
+        "default-src 'none'; sandbox",
+      );
+      assert.equal(
+        res.headers.get("cross-origin-resource-policy"),
+        "cross-origin",
+      );
+      assert.equal(res.headers.get("x-content-type-options"), "nosniff");
+
+      const bodyText = await res.text();
+      assert.equal(
+        bodyText.includes(forbiddenSnippet),
+        false,
+        `Expected active payload from ${path} not to be streamed`,
+      );
+      const parsed = JSON.parse(bodyText);
+      assert.ok(parsed.error.includes(expectedMime));
+    }
+
+    // Verify remaining blocked script MIME variants over HTTP as well
+    for (const extraMime of [
+      "text/javascript; charset=utf-8",
+      "application/x-javascript",
+      "text/ecmascript",
+      "application/ecmascript",
+      "text/vbscript",
+    ]) {
+      const res = await fetch(
+        `${proxyBaseUrl}/proxy/http/127.0.0.1:${upstreamPort}/active/custom-mime?type=${encodeURIComponent(extraMime)}`,
+      );
+      assert.equal(res.status, 415);
+      const text = await res.text();
+      assert.equal(text.includes("ACTIVE_SCRIPT_PAYLOAD_MARKER"), false);
+    }
+
+    // HEAD request to active HTML resource is also rejected with 415 and empty body
+    const headHtmlRes = await fetch(
+      `${proxyBaseUrl}/proxy/http/127.0.0.1:${upstreamPort}/active/page.html`,
+      { method: "HEAD" },
+    );
+    assert.equal(headHtmlRes.status, 415);
+    assert.equal(
+      headHtmlRes.headers.get("content-security-policy"),
+      "default-src 'none'; sandbox",
+    );
+    assert.equal((await headHtmlRes.arrayBuffer()).byteLength, 0);
+  });
+
+  it("follows 302 and 307 redirects carrying Content-Type: text/html when final target is geospatial data", async () => {
+    const redirGeojsonRes = await fetch(
+      `${proxyBaseUrl}/proxy/http/127.0.0.1:${upstreamPort}/redirect-302-html-to-geojson`,
+    );
+    assert.equal(redirGeojsonRes.status, 200);
+    assert.equal(
+      redirGeojsonRes.headers.get("content-type"),
+      "application/geo+json; charset=utf-8",
+    );
+    assert.equal(
+      redirGeojsonRes.headers.get("content-security-policy"),
+      "default-src 'none'; sandbox",
+    );
+    assert.equal(
+      redirGeojsonRes.headers.get("cross-origin-resource-policy"),
+      "cross-origin",
+    );
+    assert.deepEqual(await redirGeojsonRes.json(), {
+      type: "FeatureCollection",
+      features: [],
+    });
+
+    const redirCogRes = await fetch(
+      `${proxyBaseUrl}/proxy/http/127.0.0.1:${upstreamPort}/redirect-307-html-to-cog`,
+      { headers: { Range: "bytes=16-47" } },
+    );
+    assert.equal(redirCogRes.status, 206);
+    assert.equal(redirCogRes.headers.get("content-type"), "image/tiff");
+    assert.equal(redirCogRes.headers.get("content-range"), "bytes 16-47/1024");
+    assert.deepEqual(
+      Buffer.from(await redirCogRes.arrayBuffer()),
+      sampleBytes.subarray(16, 48),
+    );
+
+    // Redirect whose final target is text/html is still rejected with 415
+    const redirToHtmlRes = await fetch(
+      `${proxyBaseUrl}/proxy/http/127.0.0.1:${upstreamPort}/redirect-302-to-html`,
+    );
+    assert.equal(redirToHtmlRes.status, 415);
+    const errText = await redirToHtmlRes.text();
+    assert.equal(errText.includes("pwned=1"), false);
   });
 });
 

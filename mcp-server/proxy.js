@@ -17,6 +17,26 @@ export const PROXY_CORS_HEADERS = Object.freeze({
     "Content-Range, Content-Length, Accept-Ranges, ETag, Last-Modified, Content-Type, Content-Encoding",
 });
 
+export const PROXY_SECURITY_HEADERS = Object.freeze({
+  "Content-Security-Policy": "default-src 'none'; sandbox",
+  "Cross-Origin-Resource-Policy": "cross-origin",
+  "X-Content-Type-Options": "nosniff",
+});
+
+export const BLOCKED_UPSTREAM_MIME_TYPES = Object.freeze([
+  "text/html",
+  "application/xhtml+xml",
+  "image/svg+xml",
+  "text/javascript",
+  "application/javascript",
+  "application/x-javascript",
+  "text/ecmascript",
+  "application/ecmascript",
+  "text/vbscript",
+]);
+
+const BLOCKED_UPSTREAM_MIME_SET = new Set(BLOCKED_UPSTREAM_MIME_TYPES);
+
 const REDIRECT_STATUS_CODES = new Set([301, 302, 303, 307, 308]);
 
 const FORWARDED_RESPONSE_HEADERS = [
@@ -556,6 +576,42 @@ function applyProxyCorsHeaders(res) {
 }
 
 /**
+ * Apply sandbox and isolation headers to all `/proxy` responses so proxied payloads
+ * can never execute active scripts under the MCP server's origin.
+ *
+ * @param {import("node:http").ServerResponse} res
+ */
+function applyProxySecurityHeaders(res) {
+  for (const [key, value] of Object.entries(PROXY_SECURITY_HEADERS)) {
+    res.setHeader(key, value);
+  }
+}
+
+/**
+ * Inspect an upstream `Content-Type` header and return the normalized MIME essence if it
+ * represents an active browser document or script media type disallowed on `/proxy`,
+ * or `null` when permitted.
+ *
+ * @param {string | string[] | undefined} contentType
+ * @returns {string | null}
+ */
+export function getBlockedUpstreamMimeType(contentType) {
+  if (contentType === undefined || contentType === null) {
+    return null;
+  }
+  const values = Array.isArray(contentType) ? contentType : [contentType];
+  for (const rawValue of values) {
+    for (const segment of String(rawValue).split(",")) {
+      const essence = String(segment).split(";")[0].trim().toLowerCase();
+      if (BLOCKED_UPSTREAM_MIME_SET.has(essence)) {
+        return essence;
+      }
+    }
+  }
+  return null;
+}
+
+/**
  * Resolve DNS records for `hostname` and verify every returned IPv4/IPv6 address against SSRF rules.
  *
  * @param {string} hostname
@@ -702,9 +758,9 @@ export function createDataProxyMiddleware(options = {}) {
       return;
     }
     applyProxyCorsHeaders(res);
+    applyProxySecurityHeaders(res);
     res.statusCode = statusCode;
     res.setHeader("Content-Type", "application/json; charset=utf-8");
-    res.setHeader("X-Content-Type-Options", "nosniff");
     if (method === "HEAD") {
       res.end();
       return;
@@ -714,6 +770,7 @@ export function createDataProxyMiddleware(options = {}) {
 
   return async (req, res) => {
     applyProxyCorsHeaders(res);
+    applyProxySecurityHeaders(res);
 
     const method = (req.method || "GET").toUpperCase();
     if (method === "OPTIONS") {
@@ -900,6 +957,18 @@ export function createDataProxyMiddleware(options = {}) {
           continue;
         }
 
+        const blockedMime = getBlockedUpstreamMimeType(
+          upstreamRes.headers["content-type"],
+        );
+        if (blockedMime) {
+          upstreamRes.on("error", () => {});
+          upstreamRes.destroy();
+          throw new ProxyHttpError(
+            415,
+            `Upstream Content-Type '${blockedMime}' is not allowed on /proxy.`,
+          );
+        }
+
         const declaredLength = upstreamRes.headers["content-length"];
         if (declaredLength !== undefined) {
           const contentLengthNum = Number(declaredLength);
@@ -921,7 +990,7 @@ export function createDataProxyMiddleware(options = {}) {
         }
 
         res.statusCode = statusCode;
-        res.setHeader("X-Content-Type-Options", "nosniff");
+        applyProxySecurityHeaders(res);
 
         for (const headerName of FORWARDED_RESPONSE_HEADERS) {
           const headerVal = upstreamRes.headers[headerName];
@@ -930,7 +999,7 @@ export function createDataProxyMiddleware(options = {}) {
           }
         }
         if (
-          !res.getHeader("content-type") &&
+          !String(res.getHeader("content-type") || "").trim() &&
           (statusCode === 200 || statusCode === 206)
         ) {
           res.setHeader("Content-Type", "application/octet-stream");
