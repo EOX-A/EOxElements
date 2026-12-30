@@ -68,6 +68,447 @@ function escapeHtmlAttr(str) {
 }
 
 /**
+ * Escape HTML metacharacters so untrusted strings render as inert text inside
+ * `unsafeHTML()` or `innerHTML` sinks.
+ *
+ * @param {string} str
+ * @returns {string}
+ */
+function escapeHtmlText(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
+ * HTML-escape string or string-array `attributions` values for OpenLayers sources.
+ *
+ * @param {unknown} attributions
+ * @returns {unknown}
+ */
+function sanitizeAttributionValue(attributions) {
+  if (typeof attributions === "string") {
+    return escapeHtmlText(attributions);
+  }
+  if (Array.isArray(attributions)) {
+    return attributions.map((entry) =>
+      typeof entry === "string" ? escapeHtmlText(entry) : entry,
+    );
+  }
+  return attributions;
+}
+
+/**
+ * Normalize CSS text by stripping comments, escaped line continuations, and
+ * CSS hex/character backslash escapes so obfuscated tokens can be inspected.
+ *
+ * @param {string} rawCss
+ * @returns {string}
+ */
+function decodeCssForInspection(rawCss) {
+  const withoutComments = rawCss.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, "");
+  const withoutLineContinuations = withoutComments.replace(
+    /\\(?:\r\n|[\r\n\f])/g,
+    "",
+  );
+  return withoutLineContinuations.replace(
+    /\\([0-9a-fA-F]{1,6})(?:\r\n|[ \t\r\n\f])?|\\(.)/g,
+    (_, hex, ch) => {
+      if (hex !== undefined) {
+        const cp = parseInt(hex, 16);
+        if (cp === 0 || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) {
+          return "\ufffd";
+        }
+        return String.fromCodePoint(cp);
+      }
+      return ch;
+    },
+  );
+}
+
+/**
+ * Validate a CSS override or inline style string against `<style>` breakout and
+ * external/scripted CSS primitives (`url(`, `image-set(`, `@import`, `expression(`).
+ *
+ * @param {unknown} rawCss
+ * @param {string} field
+ * @param {string[]} errors
+ */
+function validateCssOverride(rawCss, field, errors) {
+  if (typeof rawCss !== "string" || !rawCss) return;
+  const decoded = decodeCssForInspection(rawCss);
+  if (/<\s*\/\s*style/i.test(rawCss) || /<\s*\/\s*style/i.test(decoded)) {
+    errors.push(
+      `Unsafe CSS in '${field}': '</style' tag breakout sequences are not allowed.`,
+    );
+  }
+  if (
+    /(?:^|[^a-zA-Z0-9_-])url\s*\(/i.test(rawCss) ||
+    /(?:^|[^a-zA-Z0-9_-])url\s*\(/i.test(decoded) ||
+    /(?:^|[^a-zA-Z0-9_])(?:-\w+-)?image-set\s*\(/i.test(rawCss) ||
+    /(?:^|[^a-zA-Z0-9_])(?:-\w+-)?image-set\s*\(/i.test(decoded)
+  ) {
+    errors.push(
+      `Unsafe CSS in '${field}': external resource functions ('url(...)', 'image-set(...)') are not allowed.`,
+    );
+  }
+  if (/@\s*import/i.test(rawCss) || /@\s*import/i.test(decoded)) {
+    errors.push(`Unsafe CSS in '${field}': '@import' rules are not allowed.`);
+  }
+  if (
+    /(?:^|[^a-zA-Z0-9_-])expression\s*\(/i.test(rawCss) ||
+    /(?:^|[^a-zA-Z0-9_-])expression\s*\(/i.test(decoded)
+  ) {
+    errors.push(`Unsafe CSS in '${field}': 'expression(...)' is not allowed.`);
+  }
+}
+
+const CONTACT_STAC_LINK_RELS = new Set([
+  "contact",
+  "email",
+  "author",
+  "support",
+  "help",
+]);
+
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHAR_RE = /[\u0000-\u001f\u007f]/;
+// eslint-disable-next-line no-control-regex
+const UNSAFE_ICON_URL_CHAR_RE = /[<>"'`\u0000-\u0020\u007f]/;
+
+/**
+ * Validate a URL/href inside a STAC record or `<eox-stacinfo>` property against
+ * unsafe schemes (`javascript:`, `vbscript:`, `data:`, `http:` when `!allowHttp`, etc.).
+ *
+ * @param {unknown} rawUrl
+ * @param {string} field
+ * @param {{ allowHttp?: boolean }} options
+ * @param {string[]} errors
+ * @param {{ allowMailto?: boolean; requireHttpScheme?: boolean }} [rules]
+ */
+function validateStacUrlScheme(rawUrl, field, options, errors, rules = {}) {
+  if (typeof rawUrl !== "string") return;
+  if (CONTROL_CHAR_RE.test(rawUrl)) {
+    errors.push(`Unsafe control characters in STAC URL '${field}'.`);
+    return;
+  }
+  const trimmed = rawUrl.trim();
+  if (!trimmed) {
+    if (rules.requireHttpScheme) {
+      errors.push(
+        `Invalid empty STAC URL in '${field}'. Provide a public 'https://' STAC URL.`,
+      );
+    }
+    return;
+  }
+  const schemeMatch = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(trimmed);
+  if (!schemeMatch) {
+    if (rules.requireHttpScheme) {
+      errors.push(
+        `Unsupported relative or schemeless STAC URL in '${field}' ('${rawUrl}'). Only public 'https://' STAC URLs are supported.`,
+      );
+    }
+    return;
+  }
+  const scheme = schemeMatch[1].toLowerCase();
+  if (scheme === "https" && /^https:\/\//i.test(trimmed)) {
+    return;
+  }
+  if (
+    scheme === "http" &&
+    options.allowHttp === true &&
+    /^http:\/\//i.test(trimmed)
+  ) {
+    return;
+  }
+  if (
+    scheme === "mailto" &&
+    rules.allowMailto === true &&
+    !rules.requireHttpScheme
+  ) {
+    return;
+  }
+  errors.push(
+    `Unsafe URL scheme '${scheme}:' in '${field}' ('${rawUrl}'). Only 'https://' STAC URLs are allowed.`,
+  );
+}
+
+/**
+ * Extract custom property keys referenced via `{ key }` filter objects in
+ * `<eox-stacinfo>` section arrays (`header`, `tags`, `body`, `featured`, `footer`).
+ *
+ * @param {Record<string, unknown>} container
+ * @returns {string[]}
+ */
+function extractStacSectionFilterKeys(container) {
+  /** @type {Set<string>} */
+  const keys = new Set();
+  for (const section of ["header", "tags", "body", "featured", "footer"]) {
+    const list = container[section];
+    if (!Array.isArray(list)) continue;
+    for (const entry of list) {
+      if (
+        entry &&
+        typeof entry === "object" &&
+        typeof (/** @type {Record<string, unknown>} */ (entry).key) === "string"
+      ) {
+        keys.add(
+          /** @type {string} */ (
+            /** @type {Record<string, unknown>} */ (entry).key
+          ),
+        );
+      }
+    }
+  }
+  return Array.from(keys);
+}
+
+/**
+ * Validate `href`/`url` entries inside a STAC links, assets, providers, or contacts collection.
+ *
+ * @param {unknown} collection
+ * @param {string} fieldPrefix
+ * @param {{ allowHttp?: boolean }} options
+ * @param {string[]} errors
+ * @param {{ allowMailto?: boolean; checkRelForMailto?: boolean }} [rules]
+ */
+function validateStacLinkCollection(
+  collection,
+  fieldPrefix,
+  options,
+  errors,
+  rules = {},
+) {
+  if (!collection || typeof collection !== "object") return;
+  /**
+   * @param {unknown} entry
+   * @param {string} entryPath
+   */
+  const inspectEntry = (entry, entryPath) => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return;
+    const item = /** @type {Record<string, unknown>} */ (entry);
+    const relAllowMailto =
+      rules.checkRelForMailto === true &&
+      typeof item.rel === "string" &&
+      CONTACT_STAC_LINK_RELS.has(item.rel.trim().toLowerCase());
+    const allowMailto = rules.allowMailto === true || relAllowMailto;
+
+    if (typeof item.href === "string") {
+      validateStacUrlScheme(item.href, `${entryPath}.href`, options, errors, {
+        allowMailto,
+      });
+    }
+    if (typeof item.url === "string") {
+      validateStacUrlScheme(item.url, `${entryPath}.url`, options, errors, {
+        allowMailto,
+      });
+    }
+    if (item.alternate && typeof item.alternate === "object") {
+      validateStacLinkCollection(
+        item.alternate,
+        `${entryPath}.alternate`,
+        options,
+        errors,
+        { allowMailto },
+      );
+    }
+    if (item.links && typeof item.links === "object") {
+      validateStacLinkCollection(
+        item.links,
+        `${entryPath}.links`,
+        options,
+        errors,
+        { allowMailto, checkRelForMailto: true },
+      );
+    }
+  };
+
+  if (Array.isArray(collection)) {
+    collection.forEach((entry, idx) =>
+      inspectEntry(entry, `${fieldPrefix}[${idx}]`),
+    );
+  } else {
+    for (const [key, entry] of Object.entries(
+      /** @type {Record<string, unknown>} */ (collection),
+    )) {
+      inspectEntry(entry, `${fieldPrefix}.${key}`);
+    }
+  }
+}
+
+const BUILTIN_STAC_LINK_COLLECTIONS = new Set([
+  "links",
+  "assets",
+  "item_assets",
+  "providers",
+  "contacts",
+]);
+
+/**
+ * Recursively inspect inline STAC records (or stringified STAC JSON) for unsafe
+ * URL schemes in `links[].href`, `assets[*].href`, `providers[].url`, and contacts.
+ *
+ * @param {unknown} stacInput
+ * @param {string} fieldPrefix
+ * @param {{ allowHttp?: boolean }} options
+ * @param {string[]} errors
+ * @param {string[]} [extraSectionKeys]
+ */
+function validateInlineStacRecord(
+  stacInput,
+  fieldPrefix,
+  options,
+  errors,
+  extraSectionKeys = [],
+) {
+  if (typeof stacInput === "string") {
+    const trimmed = stacInput.trim();
+    if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        validateInlineStacRecord(
+          parsed,
+          fieldPrefix,
+          options,
+          errors,
+          extraSectionKeys,
+        );
+        return;
+      } catch {
+        // Fall through to URL scheme check if not valid JSON
+      }
+    }
+    validateStacUrlScheme(stacInput, fieldPrefix || "stac", options, errors);
+    return;
+  }
+
+  if (!stacInput || typeof stacInput !== "object") return;
+  if (Array.isArray(stacInput)) {
+    stacInput.forEach((item, idx) =>
+      validateInlineStacRecord(
+        item,
+        `${fieldPrefix}[${idx}]`,
+        options,
+        errors,
+        extraSectionKeys,
+      ),
+    );
+    return;
+  }
+
+  const record = /** @type {Record<string, unknown>} */ (stacInput);
+  const qualify = (/** @type {string} */ field) =>
+    fieldPrefix ? `${fieldPrefix}.${field}` : field;
+
+  if (record.links !== undefined) {
+    validateStacLinkCollection(
+      record.links,
+      qualify("links"),
+      options,
+      errors,
+      { checkRelForMailto: true },
+    );
+  }
+  if (record.assets !== undefined) {
+    validateStacLinkCollection(
+      record.assets,
+      qualify("assets"),
+      options,
+      errors,
+    );
+  }
+  if (record.item_assets !== undefined) {
+    validateStacLinkCollection(
+      record.item_assets,
+      qualify("item_assets"),
+      options,
+      errors,
+    );
+  }
+  if (record.providers !== undefined) {
+    validateStacLinkCollection(
+      record.providers,
+      qualify("providers"),
+      options,
+      errors,
+      { allowMailto: true },
+    );
+  }
+  if (record.contacts !== undefined) {
+    validateStacLinkCollection(
+      record.contacts,
+      qualify("contacts"),
+      options,
+      errors,
+      { allowMailto: true, checkRelForMailto: true },
+    );
+  }
+
+  for (const customKey of extraSectionKeys) {
+    if (
+      !BUILTIN_STAC_LINK_COLLECTIONS.has(customKey) &&
+      record[customKey] &&
+      typeof record[customKey] === "object"
+    ) {
+      validateStacLinkCollection(
+        record[customKey],
+        qualify(customKey),
+        options,
+        errors,
+      );
+    }
+  }
+
+  if (
+    record.properties &&
+    typeof record.properties === "object" &&
+    !Array.isArray(record.properties)
+  ) {
+    validateInlineStacRecord(
+      record.properties,
+      qualify("properties"),
+      options,
+      errors,
+      extraSectionKeys,
+    );
+  }
+  if (Array.isArray(record.features)) {
+    validateInlineStacRecord(
+      record.features,
+      qualify("features"),
+      options,
+      errors,
+      extraSectionKeys,
+    );
+  }
+  if (Array.isArray(record.collections)) {
+    validateInlineStacRecord(
+      record.collections,
+      qualify("collections"),
+      options,
+      errors,
+      extraSectionKeys,
+    );
+  }
+  if (
+    record.summaries &&
+    typeof record.summaries === "object" &&
+    !Array.isArray(record.summaries)
+  ) {
+    validateInlineStacRecord(
+      record.summaries,
+      qualify("summaries"),
+      options,
+      errors,
+      extraSectionKeys,
+    );
+  }
+}
+
+/**
  * Parse comma-separated CSP origins from CLI or environment configuration.
  *
  * @param {string | string[] | undefined} input
@@ -485,15 +926,20 @@ export const RENDER_EOX_UI_INPUT_SCHEMA = z
     body: z.array(z.unknown()).optional(),
     featured: z.array(z.unknown()).optional(),
     footer: z.array(z.unknown()).optional(),
-    allowHtml: z
-      .boolean()
-      .optional()
-      .describe("Allow raw HTML in <eox-stacinfo> (defaults to false)."),
   })
   .passthrough();
 
 /**
- * Visit and optionally rewrite HTTP(S) URLs inside a Mapbox Style URL or style JSON object.
+ * @typedef {{
+ *   transform: (url: string, field: string) => string;
+ *   options: { allowHttp?: boolean };
+ *   errors: string[];
+ * }} PayloadSanitizeContext
+ */
+
+/**
+ * Visit and optionally rewrite HTTP(S) URLs and sanitize attributions inside a
+ * Mapbox Style URL or style JSON object.
  *
  * @param {unknown} mapboxStyle
  * @param {string} fieldPrefix
@@ -530,6 +976,12 @@ function visitMapboxStyleUrls(mapboxStyle, fieldPrefix, transform) {
     )) {
       if (!rawSrc || typeof rawSrc !== "object") continue;
       const src = /** @type {Record<string, unknown>} */ (rawSrc);
+      if (src.attribution !== undefined) {
+        src.attribution = sanitizeAttributionValue(src.attribution);
+      }
+      if (src.attributions !== undefined) {
+        src.attributions = sanitizeAttributionValue(src.attributions);
+      }
       if (typeof src.url === "string") {
         src.url = transform(src.url, `${fieldPrefix}.sources.${srcKey}.url`);
       }
@@ -552,7 +1004,8 @@ function visitMapboxStyleUrls(mapboxStyle, fieldPrefix, transform) {
 }
 
 /**
- * Visit and optionally rewrite HTTP(S) URLs inside an EOxMap source definition recursively.
+ * Visit and optionally rewrite HTTP(S) URLs and HTML-escape `attributions` inside an
+ * EOxMap source definition recursively.
  *
  * @param {unknown} rawSource
  * @param {string} fieldPrefix
@@ -561,6 +1014,12 @@ function visitMapboxStyleUrls(mapboxStyle, fieldPrefix, transform) {
 function visitSourceUrls(rawSource, fieldPrefix, transform) {
   if (!rawSource || typeof rawSource !== "object") return;
   const source = /** @type {Record<string, unknown>} */ (rawSource);
+  if (source.attributions !== undefined) {
+    source.attributions = sanitizeAttributionValue(source.attributions);
+  }
+  if (source.attribution !== undefined) {
+    source.attribution = sanitizeAttributionValue(source.attribution);
+  }
   if (typeof source.url === "string") {
     source.url = transform(source.url, `${fieldPrefix}.url`);
   } else if (Array.isArray(source.url)) {
@@ -577,6 +1036,12 @@ function visitSourceUrls(rawSource, fieldPrefix, transform) {
     source.sources.forEach((entry, sIdx) => {
       if (!entry || typeof entry !== "object") return;
       const entryObj = /** @type {Record<string, unknown>} */ (entry);
+      if (entryObj.attributions !== undefined) {
+        entryObj.attributions = sanitizeAttributionValue(entryObj.attributions);
+      }
+      if (entryObj.attribution !== undefined) {
+        entryObj.attribution = sanitizeAttributionValue(entryObj.attribution);
+      }
       if (typeof entryObj.url === "string") {
         entryObj.url = transform(
           entryObj.url,
@@ -601,7 +1066,57 @@ function visitSourceUrls(rawSource, fieldPrefix, transform) {
 }
 
 /**
- * Visit and optionally rewrite HTTP(S) URLs inside an EOxMap layer array recursively.
+ * Sanitize URLs, `properties.description` / `description`, and `source.attributions`
+ * on a single EOxMap layer object (without descending into `layer.layers`).
+ *
+ * @param {Record<string, unknown>} l
+ * @param {string} fieldPrefix
+ * @param {(url: string, field: string) => string} transform
+ */
+function sanitizeSingleLayerProps(l, fieldPrefix, transform) {
+  if (typeof l.description === "string") {
+    l.description = escapeHtmlText(l.description);
+  }
+  if (typeof l.url === "string") {
+    l.url = transform(l.url, `${fieldPrefix}.url`);
+  }
+  if (l.mapboxStyle !== undefined) {
+    l.mapboxStyle = visitMapboxStyleUrls(
+      l.mapboxStyle,
+      `${fieldPrefix}.mapboxStyle`,
+      transform,
+    );
+  }
+  if (
+    l.properties &&
+    typeof l.properties === "object" &&
+    !Array.isArray(l.properties)
+  ) {
+    const props = /** @type {Record<string, unknown>} */ (l.properties);
+    if (typeof props.description === "string") {
+      props.description = escapeHtmlText(props.description);
+    }
+    if (props.mapboxStyle !== undefined) {
+      props.mapboxStyle = visitMapboxStyleUrls(
+        props.mapboxStyle,
+        `${fieldPrefix}.properties.mapboxStyle`,
+        transform,
+      );
+    }
+  }
+  if (l.source && typeof l.source === "object") {
+    visitSourceUrls(l.source, `${fieldPrefix}.source`, transform);
+  }
+  if (Array.isArray(l.sources)) {
+    l.sources.forEach((s, sIdx) => {
+      visitSourceUrls(s, `${fieldPrefix}.sources[${sIdx}]`, transform);
+    });
+  }
+}
+
+/**
+ * Visit and optionally rewrite HTTP(S) URLs and HTML-escape descriptions/attributions
+ * inside an EOxMap layer array recursively (including `Group` `layer.layers`).
  *
  * @param {unknown} layers
  * @param {string} fieldPrefix
@@ -610,40 +1125,9 @@ function visitSourceUrls(rawSource, fieldPrefix, transform) {
 function visitLayerUrls(layers, fieldPrefix, transform) {
   if (!Array.isArray(layers)) return;
   layers.forEach((layer, idx) => {
-    if (!layer || typeof layer !== "object") return;
+    if (!layer || typeof layer !== "object" || Array.isArray(layer)) return;
     const l = /** @type {Record<string, unknown>} */ (layer);
-    if (typeof l.url === "string") {
-      l.url = transform(l.url, `${fieldPrefix}[${idx}].url`);
-    }
-    if (l.mapboxStyle !== undefined) {
-      l.mapboxStyle = visitMapboxStyleUrls(
-        l.mapboxStyle,
-        `${fieldPrefix}[${idx}].mapboxStyle`,
-        transform,
-      );
-    }
-    if (l.properties && typeof l.properties === "object") {
-      const props = /** @type {Record<string, unknown>} */ (l.properties);
-      if (props.mapboxStyle !== undefined) {
-        props.mapboxStyle = visitMapboxStyleUrls(
-          props.mapboxStyle,
-          `${fieldPrefix}[${idx}].properties.mapboxStyle`,
-          transform,
-        );
-      }
-    }
-    if (l.source && typeof l.source === "object") {
-      visitSourceUrls(l.source, `${fieldPrefix}[${idx}].source`, transform);
-    }
-    if (Array.isArray(l.sources)) {
-      l.sources.forEach((s, sIdx) => {
-        visitSourceUrls(
-          s,
-          `${fieldPrefix}[${idx}].sources[${sIdx}]`,
-          transform,
-        );
-      });
-    }
+    sanitizeSingleLayerProps(l, `${fieldPrefix}[${idx}]`, transform);
     if (Array.isArray(l.layers)) {
       visitLayerUrls(l.layers, `${fieldPrefix}[${idx}].layers`, transform);
     }
@@ -651,7 +1135,93 @@ function visitLayerUrls(layers, fieldPrefix, transform) {
 }
 
 /**
- * Visit and optionally rewrite HTTP(S) URLs inside `tile_url` / `tileUrl` inputs.
+ * Strip unsafe HTML sinks (`LoadingIndicator.spinnerSvg`) and validate/rewrite or
+ * strip `Geolocation.buttonIcon` inside an `<eox-map>` `controls` dictionary.
+ *
+ * @param {unknown} rawControls
+ * @param {string} fieldPrefix
+ * @param {PayloadSanitizeContext} context
+ */
+function sanitizeMapControls(rawControls, fieldPrefix, context) {
+  if (
+    !rawControls ||
+    typeof rawControls !== "object" ||
+    Array.isArray(rawControls)
+  ) {
+    return;
+  }
+  const { transform, options, errors } = context;
+  const controls = /** @type {Record<string, unknown>} */ (rawControls);
+
+  if (
+    controls.LoadingIndicator &&
+    typeof controls.LoadingIndicator === "object" &&
+    !Array.isArray(controls.LoadingIndicator)
+  ) {
+    delete (
+      /** @type {Record<string, unknown>} */ (controls.LoadingIndicator)
+        .spinnerSvg
+    );
+  }
+
+  if (
+    controls.Geolocation &&
+    typeof controls.Geolocation === "object" &&
+    !Array.isArray(controls.Geolocation)
+  ) {
+    const geo = /** @type {Record<string, unknown>} */ (controls.Geolocation);
+    if ("buttonIcon" in geo && geo.buttonIcon !== undefined) {
+      if (typeof geo.buttonIcon !== "string") {
+        delete geo.buttonIcon;
+      } else {
+        const trimmed = geo.buttonIcon.trim();
+        const hasAllowedScheme = options.allowHttp
+          ? /^https?:\/\//i.test(trimmed)
+          : /^https:\/\//i.test(trimmed);
+        const hasUnsafeChars = UNSAFE_ICON_URL_CHAR_RE.test(trimmed);
+        if (!trimmed || !hasAllowedScheme || hasUnsafeChars) {
+          delete geo.buttonIcon;
+        } else {
+          const prevErrorCount = errors.length;
+          const rewritten = transform(
+            trimmed,
+            `${fieldPrefix}.Geolocation.buttonIcon`,
+          );
+          if (
+            errors.length > prevErrorCount ||
+            typeof rewritten !== "string" ||
+            UNSAFE_ICON_URL_CHAR_RE.test(rewritten)
+          ) {
+            delete geo.buttonIcon;
+          } else {
+            geo.buttonIcon = rewritten;
+          }
+        }
+      }
+    }
+  }
+
+  if (
+    controls.OverviewMap &&
+    typeof controls.OverviewMap === "object" &&
+    !Array.isArray(controls.OverviewMap)
+  ) {
+    const overview = /** @type {Record<string, unknown>} */ (
+      controls.OverviewMap
+    );
+    if (Array.isArray(overview.layers)) {
+      visitLayerUrls(
+        overview.layers,
+        `${fieldPrefix}.OverviewMap.layers`,
+        transform,
+      );
+    }
+  }
+}
+
+/**
+ * Visit and optionally rewrite HTTP(S) URLs and sanitize layer descriptions/attributions
+ * inside `tile_url` / `tileUrl` inputs.
  *
  * @param {unknown} tileUrlInput
  * @param {string} fieldName
@@ -668,15 +1238,13 @@ function visitTileUrlInput(tileUrlInput, fieldName, transform) {
       if (typeof item === "string") {
         return transform(item, `${fieldName}[${idx}]`);
       }
-      if (item && typeof item === "object") {
+      if (item && typeof item === "object" && !Array.isArray(item)) {
         const itemObj = /** @type {Record<string, unknown>} */ (item);
-        if (typeof itemObj.url === "string") {
-          itemObj.url = transform(itemObj.url, `${fieldName}[${idx}].url`);
-        }
-        if (itemObj.source && typeof itemObj.source === "object") {
-          visitSourceUrls(
-            itemObj.source,
-            `${fieldName}[${idx}].source`,
+        sanitizeSingleLayerProps(itemObj, `${fieldName}[${idx}]`, transform);
+        if (Array.isArray(itemObj.layers)) {
+          visitLayerUrls(
+            itemObj.layers,
+            `${fieldName}[${idx}].layers`,
             transform,
           );
         }
@@ -686,11 +1254,9 @@ function visitTileUrlInput(tileUrlInput, fieldName, transform) {
   }
   if (typeof tileUrlInput === "object") {
     const obj = /** @type {Record<string, unknown>} */ (tileUrlInput);
-    if (typeof obj.url === "string") {
-      obj.url = transform(obj.url, `${fieldName}.url`);
-    }
-    if (obj.source && typeof obj.source === "object") {
-      visitSourceUrls(obj.source, `${fieldName}.source`, transform);
+    sanitizeSingleLayerProps(obj, fieldName, transform);
+    if (Array.isArray(obj.layers)) {
+      visitLayerUrls(obj.layers, `${fieldName}.layers`, transform);
     }
   }
   return tileUrlInput;
@@ -717,74 +1283,49 @@ const TOP_LEVEL_COMPARE_SIDE_KEYS = [
 ];
 
 /**
- * Visit and optionally rewrite HTTP(S) URLs inside a single split-screen compare side
- * (tile URL string shorthand, layer array, single layer object, or side descriptor object).
+ * Visit and optionally rewrite HTTP(S) URLs and sanitize layer descriptions, attributions,
+ * controls, and styles inside a single split-screen compare side (tile URL string shorthand,
+ * layer array, single layer object, or side descriptor object).
  *
  * @param {unknown} side
  * @param {string} fieldPrefix
- * @param {(url: string, field: string) => string} transform
+ * @param {PayloadSanitizeContext} context
  * @returns {unknown}
  */
-function visitCompareSideUrls(side, fieldPrefix, transform) {
+function visitCompareSideUrls(side, fieldPrefix, context) {
   if (!side) return side;
   if (typeof side === "string") {
-    return transform(side, fieldPrefix);
+    return context.transform(side, fieldPrefix);
   }
   if (Array.isArray(side)) {
-    visitLayerUrls(side, fieldPrefix, transform);
+    visitLayerUrls(side, fieldPrefix, context.transform);
     return side;
   }
   if (typeof side === "object") {
     const sideObj = /** @type {Record<string, unknown>} */ (side);
-    visitMapContainerUrls(sideObj, fieldPrefix, transform);
-    if (typeof sideObj.url === "string") {
-      sideObj.url = transform(sideObj.url, `${fieldPrefix}.url`);
-    }
-    if (sideObj.mapboxStyle !== undefined) {
-      sideObj.mapboxStyle = visitMapboxStyleUrls(
-        sideObj.mapboxStyle,
-        `${fieldPrefix}.mapboxStyle`,
-        transform,
-      );
-    }
-    if (sideObj.properties && typeof sideObj.properties === "object") {
-      const props = /** @type {Record<string, unknown>} */ (sideObj.properties);
-      if (props.mapboxStyle !== undefined) {
-        props.mapboxStyle = visitMapboxStyleUrls(
-          props.mapboxStyle,
-          `${fieldPrefix}.properties.mapboxStyle`,
-          transform,
-        );
-      }
-    }
-    if (sideObj.source && typeof sideObj.source === "object") {
-      visitSourceUrls(sideObj.source, `${fieldPrefix}.source`, transform);
-    }
-    if (Array.isArray(sideObj.sources)) {
-      sideObj.sources.forEach((s, sIdx) => {
-        visitSourceUrls(s, `${fieldPrefix}.sources[${sIdx}]`, transform);
-      });
-    }
+    visitMapContainerUrls(sideObj, fieldPrefix, context);
+    sanitizeSingleLayerProps(sideObj, fieldPrefix, context.transform);
   }
   return side;
 }
 
 /**
- * Visit and optionally rewrite HTTP(S) URLs inside `compare` or `compareLayers`
- * (object with `first`/`second`/`left`/`right`/`before`/`after` or 2-element array).
+ * Visit and optionally rewrite HTTP(S) URLs and sanitize layers/controls inside
+ * `compare` or `compareLayers` (object with `first`/`second`/`left`/`right`/`before`/`after`
+ * or 2-element array).
  *
  * @param {unknown} compareInput
  * @param {string} fieldPrefix
- * @param {(url: string, field: string) => string} transform
+ * @param {PayloadSanitizeContext} context
  * @returns {unknown}
  */
-function visitCompareInputUrls(compareInput, fieldPrefix, transform) {
+function visitCompareInputUrls(compareInput, fieldPrefix, context) {
   if (!compareInput || typeof compareInput !== "object") {
     return compareInput;
   }
   if (Array.isArray(compareInput)) {
     return compareInput.map((side, idx) =>
-      visitCompareSideUrls(side, `${fieldPrefix}[${idx}]`, transform),
+      visitCompareSideUrls(side, `${fieldPrefix}[${idx}]`, context),
     );
   }
   const compareObj = /** @type {Record<string, unknown>} */ (compareInput);
@@ -793,7 +1334,7 @@ function visitCompareInputUrls(compareInput, fieldPrefix, transform) {
       compareObj[sideKey] = visitCompareSideUrls(
         compareObj[sideKey],
         `${fieldPrefix}.${sideKey}`,
-        transform,
+        context,
       );
     }
   }
@@ -801,30 +1342,115 @@ function visitCompareInputUrls(compareInput, fieldPrefix, transform) {
 }
 
 /**
- * Visit and optionally rewrite all geospatial URL fields on a map container object
- * (top-level payload, `mapConfig`, or an A2UI `EOxMap` component).
+ * Visit, sanitize, and validate geospatial URLs, layer HTML sinks, map controls,
+ * `layerControl.styleOverride`, and embedded STAC fields on a map container object
+ * (top-level payload, `mapConfig`, compare side, or an A2UI `EOxMap` component).
  *
  * @param {Record<string, unknown>} container
  * @param {string} prefix
- * @param {(url: string, field: string) => string} transform
+ * @param {PayloadSanitizeContext} context
  */
-function visitMapContainerUrls(container, prefix, transform) {
+function visitMapContainerUrls(container, prefix, context) {
+  const { transform, options, errors } = context;
   const qualify = (/** @type {string} */ field) =>
     prefix ? `${prefix}.${field}` : field;
 
   visitLayerUrls(container.layers, qualify("layers"), transform);
-  if (container.config && typeof container.config === "object") {
-    visitLayerUrls(
-      /** @type {Record<string, unknown>} */ (container.config).layers,
-      qualify("config.layers"),
-      transform,
+  if (
+    container.config &&
+    typeof container.config === "object" &&
+    !Array.isArray(container.config)
+  ) {
+    const cfg = /** @type {Record<string, unknown>} */ (container.config);
+    visitLayerUrls(cfg.layers, qualify("config.layers"), transform);
+    sanitizeMapControls(cfg.controls, qualify("config.controls"), context);
+  }
+  sanitizeMapControls(container.controls, qualify("controls"), context);
+
+  if (
+    container.layerControl &&
+    typeof container.layerControl === "object" &&
+    !Array.isArray(container.layerControl)
+  ) {
+    validateCssOverride(
+      /** @type {Record<string, unknown>} */ (container.layerControl)
+        .styleOverride,
+      qualify("layerControl.styleOverride"),
+      errors,
     );
   }
-  if (container.mapConfig && typeof container.mapConfig === "object") {
+  if (
+    container.showLayerControl &&
+    typeof container.showLayerControl === "object" &&
+    !Array.isArray(container.showLayerControl)
+  ) {
+    validateCssOverride(
+      /** @type {Record<string, unknown>} */ (container.showLayerControl)
+        .styleOverride,
+      qualify("showLayerControl.styleOverride"),
+      errors,
+    );
+  }
+  if (typeof container.styleOverride === "string") {
+    validateCssOverride(
+      container.styleOverride,
+      qualify("styleOverride"),
+      errors,
+    );
+  }
+
+  const sectionFilterKeys = extractStacSectionFilterKeys(container);
+  if ("allowHtml" in container) {
+    container.allowHtml = false;
+  }
+  for (const stacKey of ["stac", "stacData", "stac_data"]) {
+    if (container[stacKey] !== undefined) {
+      container.allowHtml = false;
+      validateInlineStacRecord(
+        container[stacKey],
+        qualify(stacKey),
+        options,
+        errors,
+        sectionFilterKeys,
+      );
+    }
+  }
+  if (
+    container.stacInfo &&
+    typeof container.stacInfo === "object" &&
+    !Array.isArray(container.stacInfo)
+  ) {
+    const stacInfoObj = /** @type {Record<string, unknown>} */ (
+      container.stacInfo
+    );
+    stacInfoObj.allowHtml = false;
+    const mergedKeys = Array.from(
+      new Set([
+        ...sectionFilterKeys,
+        ...extractStacSectionFilterKeys(stacInfoObj),
+      ]),
+    );
+    if (stacInfoObj.data !== undefined) {
+      container.allowHtml = false;
+      validateInlineStacRecord(
+        stacInfoObj.data,
+        qualify("stacInfo.data"),
+        options,
+        errors,
+        mergedKeys,
+      );
+    }
+  }
+
+  if (
+    container.mapConfig &&
+    typeof container.mapConfig === "object" &&
+    !Array.isArray(container.mapConfig)
+  ) {
     visitMapContainerUrls(
       /** @type {Record<string, unknown>} */ (container.mapConfig),
       qualify("mapConfig"),
-      transform,
+      context,
     );
   }
   if (container.tile_url !== undefined) {
@@ -851,14 +1477,14 @@ function visitMapContainerUrls(container, prefix, transform) {
     container.compare = visitCompareInputUrls(
       container.compare,
       qualify("compare"),
-      transform,
+      context,
     );
   }
   if (container.compareLayers !== undefined) {
     container.compareLayers = visitCompareInputUrls(
       container.compareLayers,
       qualify("compareLayers"),
-      transform,
+      context,
     );
   }
   for (const sideKey of TOP_LEVEL_COMPARE_SIDE_KEYS) {
@@ -866,9 +1492,217 @@ function visitMapContainerUrls(container, prefix, transform) {
       container[sideKey] = visitCompareSideUrls(
         container[sideKey],
         qualify(sideKey),
-        transform,
+        context,
       );
     }
+  }
+}
+
+/**
+ * Recursively inspect A2UI `dataModel` / `updateDataModel.value` payloads for embedded
+ * STAC objects so data-bound `EOxStacinfo` records cannot smuggle unsafe URL schemes.
+ *
+ * @param {unknown} value
+ * @param {string} fieldPrefix
+ * @param {{ allowHttp?: boolean }} options
+ * @param {string[]} errors
+ */
+function validateA2uiDataModelStac(value, fieldPrefix, options, errors) {
+  if (!value || typeof value !== "object") return;
+  if (Array.isArray(value)) {
+    value.forEach((item, idx) =>
+      validateA2uiDataModelStac(
+        item,
+        `${fieldPrefix}[${idx}]`,
+        options,
+        errors,
+      ),
+    );
+    return;
+  }
+  const obj = /** @type {Record<string, unknown>} */ (value);
+  const looksLikeStac =
+    typeof obj.stac_version === "string" ||
+    (typeof obj.type === "string" &&
+      (obj.type === "Catalog" ||
+        obj.type === "Collection" ||
+        obj.type === "Feature") &&
+      (obj.links !== undefined ||
+        obj.assets !== undefined ||
+        obj.providers !== undefined));
+  if (looksLikeStac) {
+    validateInlineStacRecord(obj, fieldPrefix, options, errors);
+  }
+  for (const [key, child] of Object.entries(obj)) {
+    if (child && typeof child === "object") {
+      validateA2uiDataModelStac(
+        child,
+        `${fieldPrefix}.${key}`,
+        options,
+        errors,
+      );
+    }
+  }
+}
+
+/**
+ * Sanitize and validate a single A2UI component object (`EOxMap`, `EOxStacinfo`,
+ * `EOxLayercontrol`, or any component carrying `styleOverride` / `style`).
+ *
+ * @param {Record<string, unknown>} c
+ * @param {string} compPrefix
+ * @param {PayloadSanitizeContext} context
+ */
+function sanitizeA2uiComponent(c, compPrefix, context) {
+  const { transform, options, errors } = context;
+  const rawType =
+    typeof c.component === "string"
+      ? c.component
+      : typeof c.type === "string"
+        ? c.type
+        : "";
+
+  if (typeof c.style === "string") {
+    validateCssOverride(c.style, `${compPrefix}.style`, errors);
+  }
+
+  if (rawType === "EOxMap") {
+    visitMapContainerUrls(c, compPrefix, context);
+  } else if (typeof c.styleOverride === "string") {
+    validateCssOverride(c.styleOverride, `${compPrefix}.styleOverride`, errors);
+  }
+
+  if (/^eoxstacinfo$/i.test(rawType)) {
+    c.allowHtml = false;
+    delete c.stacInfo;
+    delete c.stacProperties;
+    const sectionKeys = extractStacSectionFilterKeys(c);
+    if (c.data !== undefined) {
+      validateInlineStacRecord(
+        c.data,
+        `${compPrefix}.data`,
+        options,
+        errors,
+        sectionKeys,
+      );
+    }
+    if (c.for !== undefined) {
+      if (typeof c.for === "string") {
+        const prevErrors = errors.length;
+        validateStacUrlScheme(c.for, `${compPrefix}.for`, options, errors, {
+          requireHttpScheme: true,
+        });
+        if (errors.length === prevErrors) {
+          c.for = transform(c.for, `${compPrefix}.for`);
+        }
+      } else if (c.for && typeof c.for === "object") {
+        validateInlineStacRecord(
+          c.for,
+          `${compPrefix}.for`,
+          options,
+          errors,
+          sectionKeys,
+        );
+      }
+    }
+  }
+
+  if (Array.isArray(c.children)) {
+    sanitizeA2uiList(c.children, `${compPrefix}.children`, context);
+  }
+  if (c.child && typeof c.child === "object" && !Array.isArray(c.child)) {
+    sanitizeA2uiComponent(
+      /** @type {Record<string, unknown>} */ (c.child),
+      `${compPrefix}.child`,
+      context,
+    );
+  }
+}
+
+/**
+ * Sanitize and validate an A2UI `components` array or raw message/component stream array.
+ *
+ * @param {unknown} list
+ * @param {string} fieldPrefix
+ * @param {PayloadSanitizeContext} context
+ */
+function sanitizeA2uiList(list, fieldPrefix, context) {
+  if (!Array.isArray(list)) return;
+  list.forEach((item, idx) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return;
+    const entry = /** @type {Record<string, unknown>} */ (item);
+    if (
+      entry.updateComponents &&
+      typeof entry.updateComponents === "object" &&
+      !Array.isArray(entry.updateComponents)
+    ) {
+      const uc = /** @type {Record<string, unknown>} */ (
+        entry.updateComponents
+      );
+      if (Array.isArray(uc.components)) {
+        sanitizeA2uiList(
+          uc.components,
+          `${fieldPrefix}[${idx}].updateComponents.components`,
+          context,
+        );
+      }
+      return;
+    }
+    if (
+      entry.updateDataModel &&
+      typeof entry.updateDataModel === "object" &&
+      !Array.isArray(entry.updateDataModel)
+    ) {
+      const udm = /** @type {Record<string, unknown>} */ (
+        entry.updateDataModel
+      );
+      if (udm.value !== undefined) {
+        validateA2uiDataModelStac(
+          udm.value,
+          `${fieldPrefix}[${idx}].updateDataModel.value`,
+          context.options,
+          context.errors,
+        );
+      }
+      return;
+    }
+    if ("createSurface" in entry || "deleteSurface" in entry) {
+      return;
+    }
+    const compLabel =
+      typeof entry.id === "string" && entry.id ? entry.id : String(idx);
+    sanitizeA2uiComponent(entry, `${fieldPrefix}[${compLabel}]`, context);
+  });
+}
+
+/**
+ * Sanitize and validate an `a2ui` shorthand container (array or object).
+ *
+ * @param {unknown} a2uiInput
+ * @param {string} fieldPrefix
+ * @param {PayloadSanitizeContext} context
+ */
+function sanitizeA2uiContainer(a2uiInput, fieldPrefix, context) {
+  if (!a2uiInput || typeof a2uiInput !== "object") return;
+  if (Array.isArray(a2uiInput)) {
+    sanitizeA2uiList(a2uiInput, fieldPrefix, context);
+    return;
+  }
+  const obj = /** @type {Record<string, unknown>} */ (a2uiInput);
+  visitMapContainerUrls(obj, fieldPrefix, context);
+  sanitizeA2uiList(obj.components, `${fieldPrefix}.components`, context);
+  sanitizeA2uiList(obj.stream, `${fieldPrefix}.stream`, context);
+  sanitizeA2uiList(obj.messages, `${fieldPrefix}.messages`, context);
+  if (obj.dataModel !== undefined) {
+    validateA2uiDataModelStac(
+      obj.dataModel,
+      `${fieldPrefix}.dataModel`,
+      context.options,
+      context.errors,
+    );
+  }
+  if (obj.a2ui !== undefined) {
+    sanitizeA2uiContainer(obj.a2ui, `${fieldPrefix}.a2ui`, context);
   }
 }
 
@@ -1019,21 +1853,49 @@ export function validateRenderEoxUiPayload(rawInput, cspMeta, options = {}) {
   };
 
   let payload = clonePayloadValue(rawPayload);
-  visitMapContainerUrls(payload, "", validateOrRewriteUrl);
+  /** @type {PayloadSanitizeContext} */
+  const sanitizeContext = {
+    transform: validateOrRewriteUrl,
+    options,
+    errors,
+  };
 
-  if (Array.isArray(payload.components)) {
-    payload.components.forEach((comp, idx) => {
-      if (!comp || typeof comp !== "object") return;
-      const c = /** @type {Record<string, unknown>} */ (comp);
-      if (c.component === "EOxMap" || c.type === "EOxMap") {
-        const compLabel = typeof c.id === "string" && c.id ? c.id : String(idx);
-        visitMapContainerUrls(
-          c,
-          `components[${compLabel}]`,
-          validateOrRewriteUrl,
-        );
-      }
-    });
+  visitMapContainerUrls(payload, "", sanitizeContext);
+
+  if (mode === MCP_APP_MODES.STACINFO) {
+    payload.allowHtml = false;
+    const topSectionKeys = extractStacSectionFilterKeys(payload);
+    if (typeof payload.stac_version === "string") {
+      validateInlineStacRecord(payload, "", options, errors, topSectionKeys);
+    }
+    if (payload.data !== undefined) {
+      validateInlineStacRecord(
+        payload.data,
+        "data",
+        options,
+        errors,
+        topSectionKeys,
+      );
+    }
+  } else if (typeof payload.stac_version === "string") {
+    payload.allowHtml = false;
+    validateInlineStacRecord(
+      payload,
+      "",
+      options,
+      errors,
+      extractStacSectionFilterKeys(payload),
+    );
+  }
+
+  sanitizeA2uiList(payload.components, "components", sanitizeContext);
+  sanitizeA2uiList(payload.stream, "stream", sanitizeContext);
+  sanitizeA2uiList(payload.messages, "messages", sanitizeContext);
+  if (payload.dataModel !== undefined) {
+    validateA2uiDataModelStac(payload.dataModel, "dataModel", options, errors);
+  }
+  if (payload.a2ui !== undefined) {
+    sanitizeA2uiContainer(payload.a2ui, "a2ui", sanitizeContext);
   }
 
   if (mode === MCP_APP_MODES.A2UI) {
@@ -1101,17 +1963,18 @@ export function validateRenderEoxUiPayload(rawInput, cspMeta, options = {}) {
                 }
               });
             }
-            if (c.component === "EOxMap") {
-              if (c.projection === "globe") {
-                errors.push(
-                  `A2UI EOxMap '${c.id}' uses 'globe' projection which is not supported in strict CSP; use 'EPSG:3857' or 'EPSG:4326'.`,
-                );
-              }
-              visitMapContainerUrls(
-                /** @type {Record<string, unknown>} */ (c),
-                `components[${c.id}]`,
-                validateOrRewriteUrl,
+            if (c.component === "EOxMap" && c.projection === "globe") {
+              errors.push(
+                `A2UI EOxMap '${c.id}' uses 'globe' projection which is not supported in strict CSP; use 'EPSG:3857' or 'EPSG:4326'.`,
               );
+            }
+            if (
+              typeof c.component === "string" &&
+              /^eoxstacinfo$/i.test(c.component)
+            ) {
+              c.allowHtml = false;
+              delete c.stacInfo;
+              delete c.stacProperties;
             }
           });
         });
