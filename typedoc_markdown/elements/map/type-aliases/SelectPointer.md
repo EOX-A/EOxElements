@@ -8,7 +8,7 @@
 
 > **SelectPointer** = `object`
 
-Defined in: [elements/map/src/types.ts:88](https://github.com/EOX-A/EOxElements/blob/078a03b8f6d53dfde77278d655e8505458918db8/elements/map/src/types.ts#L88)
+Defined in: [elements/map/src/types.ts:88](https://github.com/EOX-A/EOxElements/blob/a26845c528bf99c099722b53781160dcfddc7211/elements/map/src/types.ts#L88)
 
 Where a select interaction was triggered, in 2D or on the globe.
 
@@ -18,7 +18,7 @@ Where a select interaction was triggered, in 2D or on the globe.
 
 > `optional` **coordinate?**: `Coordinate`
 
-Defined in: [elements/map/src/types.ts:92](https://github.com/EOX-A/EOxElements/blob/078a03b8f6d53dfde77278d655e8505458918db8/elements/map/src/types.ts#L92)
+Defined in: [elements/map/src/types.ts:92](https://github.com/EOX-A/EOxElements/blob/a26845c528bf99c099722b53781160dcfddc7211/elements/map/src/types.ts#L92)
 
 Coordinate in the view projection, if the pointer hit the ground.
 
@@ -28,7 +28,7 @@ Coordinate in the view projection, if the pointer hit the ground.
 
 > **originalEvent**: `unknown`
 
-Defined in: [elements/map/src/types.ts:94](https://github.com/EOX-A/EOxElements/blob/078a03b8f6d53dfde77278d655e8505458918db8/elements/map/src/types.ts#L94)
+Defined in: [elements/map/src/types.ts:94](https://github.com/EOX-A/EOxElements/blob/a26845c528bf99c099722b53781160dcfddc7211/elements/map/src/types.ts#L94)
 
 The event that triggered the selection.
 
@@ -38,6 +38,6 @@ The event that triggered the selection.
 
 > **pixel**: `number`[]
 
-Defined in: [elements/map/src/types.ts:90](https://github.com/EOX-A/EOxElements/blob/078a03b8f6d53dfde77278d655e8505458918db8/elements/map/src/types.ts#L90)
+Defined in: [elements/map/src/types.ts:90](https://github.com/EOX-A/EOxElements/blob/a26845c528bf99c099722b53781160dcfddc7211/elements/map/src/types.ts#L90)
 
 Pixel in the map element.

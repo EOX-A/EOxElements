@@ -425,28 +425,25 @@ export class EOxSelectInteraction {
                 let html;
                 if (
                   responseJson.type === "FeatureCollection" &&
-                  responseJson.features.length > 0
+                  responseJson.features?.length > 0
                 ) {
                   html = responseJson.features[0];
                 } else if (responseJson.type === "Feature") {
                   html = responseJson;
-
-                  this.tooltipElement.innerHTML = `<pre>${JSON.stringify(html.properties, null, 2)}</pre>`;
                 } else {
                   overlay?.setPosition(null); // Hide the tooltip if no responseFeature
                 }
+                const props = { ...(html?.properties || {}) };
                 // add the picked coordinates to the html
                 if (options?.coordinates && html) {
-                  Object.assign(html?.properties, pickedCoordinate(event));
+                  Object.assign(props, pickedCoordinate(event));
                 }
 
                 // create a new ol feature from the response
-                const featureData = new Feature({
-                  ...html?.properties,
-                });
+                const featureData = new Feature(props);
                 // @ts-expect-error TODO
                 this.tooltipElement.feature = featureData;
-                overlay.setPosition(html ? event.coordinate : null);
+                overlay?.setPosition(html ? event.coordinate : null);
               }
             });
         }
